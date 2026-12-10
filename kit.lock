@@ -1,10 +1,11 @@
 {
-  "version": "0.5.0",
-  "commit": "a05df81e732486997f2f5d5badb8a56d29861ba7",
+  "version": "0.6.0",
+  "commit": "558d4b198c22a13d5c9bc8bdd806b3647f9c1f1b",
   "blocks": {
     "cap": "40c05a066e0b2868",
     "dbport": "46166a1b6e3c2cb4",
     "duck": "6055c877113d9dc5",
+    "fonts": "1a35ec4fdac578f6",
     "roughlib": "e4890094553bde8a",
     "sessions": "1a1a5ea60e4e5a5f",
     "sketch": "ecea2338d190d65d",
