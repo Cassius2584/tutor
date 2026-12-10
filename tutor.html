@@ -140,6 +140,12 @@ button:focus-visible, textarea:focus-visible, select:focus-visible, input:focus-
 .inputbar textarea { resize: none; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 1rem; line-height: 1.45; padding: 8px 6px; max-height: 9.5em; min-height: 1.45em; outline: none; }
 .send { height: 38px; padding: 0 16px; border-radius: 10px; border: 0; background: var(--accent); color: var(--accent-ink); font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
 .send:disabled { opacity: 0.4; cursor: default; }
+.rtools { display: flex; gap: 6px; align-items: end; }
+.talkbtn { height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-weight: 700; display: inline-flex; align-items: center; gap: 7px; }
+.talkbtn::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+.talkbtn[data-on="1"] { border-color: var(--m-red); color: var(--m-red); }
+.talkbtn[data-on="1"]::before { background: var(--m-red); animation: pulse 0.9s ease-in-out infinite; }
+.talkbtn:disabled { opacity: 0.5; cursor: default; }
 .cam { position: relative; }
 .cam input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 .hint { grid-column: 1 / -1; font-size: 0.75rem; color: var(--muted); padding: 0 6px 2px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
@@ -170,22 +176,11 @@ kbd { font-family: var(--f-mono); font-size: 0.72rem; border: 1px solid var(--li
 .drawer .ctl { display: flex; flex-wrap: wrap; gap: 6px; }
 .drawer .ctl button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 6px 10px; font-size: 0.85rem; }
 .drawer .ctl button.danger { color: var(--bad); }
-.voicepick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-.voicepick button { text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 8px 10px; display: grid; gap: 1px; }
-.voicepick button b { font-size: 0.9rem; }
-.voicepick button span { font-size: 0.75rem; color: var(--muted); }
-.voicepick button[aria-checked="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .log { font-family: var(--f-mono); font-size: 0.74rem; color: var(--muted); display: grid; gap: 2px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; font-size: 0.85rem; }
 .kv span:nth-child(odd) { color: var(--muted); }
 
 /* voice window */
-.voice { height: 100%; display: grid; place-items: center; padding: 14px; box-sizing: border-box; }
-.voice .orb { display: grid; justify-items: center; gap: 10px; text-align: center; }
-.voice .ring { width: 72px; height: 72px; border-radius: 50%; border: 3px solid var(--line); display: grid; place-items: center; font-family: var(--f-hand); font-size: 2rem; color: var(--m-blue); background: var(--board); }
-.voice[data-s="speaking"] .ring { border-color: var(--m-green); box-shadow: 0 0 0 6px color-mix(in srgb, var(--m-green) 20%, transparent); }
-.voice[data-s="listening"] .ring { border-color: var(--m-red); box-shadow: 0 0 0 6px color-mix(in srgb, var(--m-red) 20%, transparent); }
-.voice .line { font-size: 0.85rem; color: var(--muted); max-width: 30ch; min-height: 2.6em; }
 
 @media (max-width: 900px) {
   .main { grid-template-columns: minmax(0, 1fr); }
@@ -251,7 +246,6 @@ mjx-assistive-mml { position: absolute !important; top: 0; left: 0; clip: rect(1
 .sheet h2 { color: var(--accent); }
 .btn { border-radius: 12px; }
 .drawer header { font-family: var(--f-disp); font-weight: 800; }
-.voice .ring { width: 84px; height: 84px; font-size: 0; background: #fff var(--face-tutor) center / cover no-repeat; }
 /* ===== v10: plan checklist, board strip, pin and replay, quiz score, hint ladder, stop ===== */
 .rail { display: flex; flex-direction: column; }
 .chat { flex: 1; min-height: 0; }
@@ -304,7 +298,6 @@ mjx-assistive-mml { position: absolute !important; top: 0; left: 0; clip: rect(1
 .newbtn { height: 36px; padding: 0 12px 0 9px; display: inline-flex; align-items: center; gap: 6px; flex: none; white-space: nowrap; border: 1px solid var(--accent); border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 0.85rem; }
 .newbtn svg { width: 16px; height: 16px; }
 @media (max-width: 900px) { .newbtn .lbl { display: none; } .newbtn { width: 36px; padding: 0; justify-content: center; } }
-@media (max-width: 520px) { #voicepill { display: none; } }
 .keepsheet h2 { overflow-wrap: anywhere; }
 .keepsheet ul { margin: 6px 0 0; padding-left: 1.2em; display: grid; gap: 4px; font-size: 0.9rem; }
 .keepsheet .stays { margin-top: 8px; padding: 8px 10px; border-radius: 10px; color: var(--ink); background: color-mix(in srgb, var(--good) 12%, var(--panel)); font-size: 0.86rem; }
@@ -369,7 +362,6 @@ mjx-assistive-mml { position: absolute !important; top: 0; left: 0; clip: rect(1
     </div>
     <button class="stopbtn" id="stop" type="button" hidden title="Stop the tutor mid-answer">Stop</button>
     <span class="pill quizpill" id="quizpill" hidden title="This session's quiz score"><span><span class="lbl-long">Quiz </span><b id="quiz-score">0/0</b><span id="quiz-streak"></span></span></span>
-    <span class="pill" id="voicepill" data-s="off" title="Claude's voice on your Mac"><span class="dot"></span><span><span class="lbl-long">Mac </span>voice</span></span>
     <span class="pill blockpill" id="blockpill" role="button" tabindex="0" hidden><span id="block-mode"></span><b id="block-left"></b></span>
     <span class="pill" id="status" data-s="offline"><span class="dot"></span><span id="status-text">Connecting</span></span>
     <button class="newbtn" id="newsession" type="button" aria-label="New session" title="New session"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">New session</span></button>
@@ -419,20 +411,11 @@ mjx-assistive-mml { position: absolute !important; top: 0; left: 0; clip: rect(1
     <button class="hintbtn" id="hintbtn" type="button" title="Ask for a hint. Press again for a bigger one: nudge, next step, full solution"><span class="t">Hint</span><span class="lv" aria-hidden="true"><i></i><i></i><i></i></span></button>
     </div>
     <textarea id="msg" rows="1" placeholder="Type to your tutor. Maths in dollars, like $x^2 \equiv a$" aria-label="Message to your tutor"></textarea>
-    <button class="send" id="send" type="submit" disabled>Send</button>
+    <div class="rtools"><button class="talkbtn" id="talk" type="button" hidden title="Talk to your tutor (Control+Option+M). Press again to stop. Talking stops the tutor mid-sentence.">Talk</button><button class="send" id="send" type="submit" disabled>Send</button></div>
     <div class="hint" id="hint"></div>
   </form>
 </div>
 
-<div class="voice" id="voiceview" hidden data-s="off">
-  <div class="orb">
-    <div class="ring" aria-hidden="true">√</div>
-    <b id="v-title">Tutor voice</b>
-    <div class="line" id="v-line">Press Start once. After that this window can sit behind others; just don't minimise it.</div>
-    <button class="btn" id="v-start" type="button">Start voice</button>
-    <div class="log" id="v-log" style="max-width:34ch;text-align:left"></div>
-  </div>
-</div>
 
 <div class="scrim" id="startsheet" hidden>
   <form class="sheet" id="startform">
@@ -479,13 +462,12 @@ mjx-assistive-mml { position: absolute !important; top: 0; left: 0; clip: rect(1
     </div></section>
     <section id="histsec"><h4>Past sessions</h4><div class="hist" id="hist"></div></section>
     <section><h4>Voice</h4>
-      <div class="voicepick" id="voicepick" role="radiogroup" aria-label="Tutor voice"></div>
-      <div class="ctl" style="margin-top:10px;align-items:center">
+      <div class="ctl" style="align-items:center">
         <label for="rate" style="font-size:0.85rem;color:var(--muted)">Speed</label>
         <input id="rate" type="range" min="0.8" max="1.3" step="0.05" value="1.1" style="flex:1;min-width:120px">
         <span id="rate-val" style="font-family:var(--f-mono);font-size:0.8rem;color:var(--muted);width:3.5em">1.10×</span>
       </div>
-      <div class="ctl" style="margin-top:8px"><button type="button" id="sample">Play a sample on the Mac</button></div>
+      <div class="ctl" style="margin-top:8px"><button type="button" id="sample">Play a sample</button></div>
       <p id="voice-note" style="margin:6px 0 0;font-size:0.8rem;color:var(--muted)"></p>
     </section>
     <section><h4>Other sound</h4><div class="ctl"><button type="button" id="duckbtn" role="switch">Turn Spotify and Music down while a voice speaks</button></div></section>
@@ -496,14 +478,9 @@ mjx-assistive-mml { position: absolute !important; top: 0; left: 0; clip: rect(1
     </div></section>
     <section id="mac-ctl" hidden><h4>Mac windows</h4><div class="ctl" id="macactions">
       <button type="button" data-a="share">Share part of my screen</button>
-      <button type="button" data-a="voice-open">Open voice window</button>
-      <button type="button" data-a="voice-other">Tuck voice: other screen</button>
-      <button type="button" data-a="voice-main">Tuck voice: main screen</button>
-      <button type="button" data-a="voice-show">Show voice window</button>
       <button type="button" data-a="board-big">Board: big</button>
       <button type="button" data-a="board-small">Board: small</button>
-    </div>
-    <p style="margin:8px 0 0;font-size:0.82rem;color:var(--muted)"><label for="browser">Voice runs in </label><select id="browser"></select></p></section>
+    </div></section>
     <section><h4>Log</h4><div class="log" id="log"></div></section>
   </div>
 </aside>
@@ -617,11 +594,33 @@ function parseProfile(text, home = "") {
     claudePath: expandHome(strOf(j.claudePath), home),
     workspace: expandHome(strOf(j.workspace) || DEFAULT_WORKSPACE, home).replace(/\/+$/, ""),
     plan: strOf(j.plan),
+    voice: normVoice(j.voice),
     packs: (Array.isArray(j.packs) ? j.packs : []).filter((p) => typeof p === "string" && p.trim()).map((p) => expandHome(p, home).replace(/\/+$/, "")),
     tutor: { subject: /^[a-z0-9][\w.-]*$/.test(subject) ? subject : "maths", timetable: strOf(t.timetable, "none").toLowerCase() || "none", studyFolder: expandHome(strOf(t.studyFolder), home).replace(/\/+$/, ""), timetableConfig: cfg },
   };
   if (subject !== profile.tutor.subject) warnings.push(`tutor.subject "${subject}" isn't a usable name, so "maths" is used`);
   return { profile, warnings };
+}
+// ---- voice: the profile's voice section, who speaks in which voice, and the Tutor's spoken side as a function of a voice client ----
+// provider none (text only) is the default; lines are optional and empty by default (the public repo has no line text)
+function normVoice(raw) {
+  const v = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {}, c = v.cast && typeof v.cast === "object" && !Array.isArray(v.cast) ? v.cast : {}, l = v.lines && typeof v.lines === "object" && !Array.isArray(v.lines) ? v.lines : {};
+  const one = (x, n) => strOf(x).replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").slice(0, n);
+  const cast = {}; for (const [k, x] of Object.entries(c).slice(0, 40)) { const key = one(k, 30).toLowerCase(), name = one(x, 80); if (key && name) cast[key] = name; }
+  return { provider: v.provider === "google-chirp" ? "google-chirp" : "none", helper: one(v.helper, 400), config: one(v.config, 400), defaultVoice: one(v.defaultVoice, 80), cast, lines: { sessionStart: one(l.sessionStart, 300), sessionEnd: one(l.sessionEnd, 300) } };
+}
+const castVoice = (voice, who = "tutor") => ((voice && voice.cast) || {})[String(who).toLowerCase()] || (voice && voice.defaultVoice) || "";
+const sessionLine = (voice, which) => { const l = voice && voice.lines && voice.lines[which === "end" ? "sessionEnd" : "sessionStart"]; return typeof l === "string" ? l.trim() : ""; };
+// vc is an agent-kit voice client. Every call is a no-op that says why when voice is off, so the page never has to check.
+function tutorVoice(vc, voice) {
+  const speak = (text, o = {}) => vc.speak(text, { app: "tutor", voice: castVoice(voice, "tutor") || undefined, ...o });
+  return {
+    speak,
+    focus: () => vc.focus("tutor"), // this window is the one in use: its speech takes priority over Crew Room's
+    sessionStart() { vc.focus("tutor"); const l = sessionLine(voice, "start"); return l ? speak(l, { priority: "high" }) : Promise.resolve(null); },
+    sessionEnd() { const l = sessionLine(voice, "end"); return l ? speak(l, { priority: "high" }) : Promise.resolve(null); },
+    bargeIn() { vc.stop("tutor"); vc.clear("tutor"); },
+  };
 }
 const possessive = (name) => (name ? (/s$/i.test(name) ? name + "'" : name + "'s") : "the student's");
 const englishName = (locale) => { const l = String(locale || "en-GB"); return /^en-(gb|au|nz|ie|za|in)/i.test(l) ? "UK English" : /^en(-us)?$/i.test(l) ? "US English" : /^en/i.test(l) ? "English (" + l + " spelling and dates)" : "the language of the locale " + l; };
@@ -987,7 +986,7 @@ function editGuard(old, next) {
 /* =========================================================================
    Tutor. One page, three roles:
    - Mac app (installed, full access): runs the Tutor (Opus) and Librarian (Haiku), board, menu bar, shortcuts.
-   - #voice… (a Chrome window on the Mac): Claude's voice and dictation.
+   - the voice helper (a background process the Mac app starts): the tutor's spoken replies and push-to-talk, in the Tutor window.
    - anywhere else (iPhone, iPad, browser): board, chat, typing, photos.
    Shared store: state/session, state/engine, state/voice, state/pack, state/modules, state/blocks, requests, sessions/<id>/chat, sessions/<id>/cards.
    ========================================================================= */
@@ -1207,8 +1206,7 @@ function bindSession() {
       const m = { id: ch.doc.id, ...ch.doc.data() };
       if (ch.type === "added" && !msgEls.has(m.id)) addMsg(m);
       else if (ch.type === "modified" && msgEls.has(m.id) && ((m.assetId && !msgEls.get(m.id).querySelector("img")) || (m.cardId && !msgEls.get(m.id).querySelector(".onboard")) || (m.block?.done && msgEls.get(m.id).querySelector(".markdone")))) { msgEls.get(m.id).remove(); msgEls.delete(m.id); addMsg(m); }
-      if (role === "engine" && ch.type === "added") engineOnChat(m);
-      if (role === "voice" && ch.type === "added") voiceOnChat(m);
+      if (role === "engine" && ch.type === "added") { engineOnChat(m); voiceOnChat(m); }
     }
     $("chat-empty").hidden = msgEls.size > 0;
   }, (e) => log("chat error: " + e.code));
@@ -1243,7 +1241,7 @@ function addMsg(m) {
       acts.append(b);
     }
     if (m.say || m.text) {
-      const a = document.createElement("button"); a.type = "button"; a.className = "again"; a.textContent = "Hear again"; a.title = "Plays on your Mac";
+      const a = document.createElement("button"); a.type = "button"; a.className = "again"; a.textContent = "Hear again"; a.title = "Plays on your Mac (needs voice turned on)";
       a.onclick = () => db?.doc("state/preview").set({ at: Date.now(), text: String(m.say || m.text).slice(0, 1900), ...voiceSettings }).catch(() => {});
       acts.append(a);
     }
@@ -1274,9 +1272,6 @@ function renderTop() {
   { const on = !!session?.active; $("empty-title").textContent = on ? "Setting up the board…" : "Ask me anything from your notes."; $("empty-text").textContent = on ? "Your tutor is reading your notes and will write the first step up here." : "Start a session and your tutor writes up here as it goes. Send a photo of your working and it'll mark it."; }
   $("status").dataset.s = s;
   $("status-text").textContent = s === "listening" ? "Listening" : s === "speaking" ? "Speaking" : STATUS[s] || "Ready";
-  const vlive = voiceState && Date.now() - voiceState.at < 15000;
-  $("voicepill").dataset.s = !vlive ? "off" : voiceState.vis === "visible" ? "on" : "offline";
-  $("voicepill").title = !vlive ? "Mac voice is off. Open it from the menu bar: Tutor > Open voice window" : voiceState.vis === "visible" ? "Claude's voice is on, on your Mac" : "The voice window is minimised or in full screen, so it can't speak";
   renderClock();
   $("subtitle").textContent = session?.active ? `${sessLabel(session)} · ${session.mode && session.mode !== "open" ? MODES[modeKey(session.mode)].label : session.moduleTitle || ""}${session.topic ? " · " + session.topic : session.block?.task ? " · " + session.block.task : ""}${session.model ? " · " + (session.model === "sonnet" ? "Sonnet" : "Opus") : ""}` : session?.endedAt ? `Last session saved${session.savedTo ? " in your notes" : ""} · reopen it from the menu` : "No session open";
   $("send").disabled = !$("msg").value.trim();
@@ -1560,21 +1555,13 @@ pop.addEventListener("click", (e) => {
 document.addEventListener("click", (e) => { if (!pop.hidden && !e.target.closest("#askpop") && !e.target.closest("[data-src]")) closePop(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePop(); });
 
-/* ---------- voice settings (shared, so the phone can change the Mac's voice) ---------- */
-const VOICES = [["buttery", "Buttery", "warm, the default"], ["airy", "Airy", "light and bright"], ["glassy", "Glassy", "crisp and clear"], ["rounded", "Rounded", "soft and low-key"]];
-let voiceSettings = { voice: "buttery", rate: 1.1 };
+/* ---------- voice settings (shared, so the phone can change the speed of the Mac's voice) ---------- */
+let voiceSettings = { rate: 1.1 };
 const SAMPLES = ["Right, I've put Euler's criterion on the board. Have a go at the first step before I give you a hint.", "Nice, that's correct. Now, why does p have to be odd here?", "Hmm, not quite. Look at the second line again: you've squared both sides, but a minus one doesn't survive that."];
 function renderVoicePick() {
-  const box = $("voicepick"); box.replaceChildren();
-  for (const [id, name, desc] of VOICES) {
-    const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", voiceSettings.voice === id);
-    const n = document.createElement("b"); n.textContent = name; const d = document.createElement("span"); d.textContent = desc; b.append(n, d);
-    b.onclick = () => { saveVoice({ voice: id }, true); };
-    box.append(b);
-  }
   $("rate").value = voiceSettings.rate; $("rate-val").textContent = Number(voiceSettings.rate).toFixed(2) + "×";
-  const live = voiceState && Date.now() - voiceState.at < 15000;
-  $("voice-note").textContent = live ? "Samples play on your Mac." : "The Mac voice window isn't running, so samples won't play. Open it from the menu bar.";
+  const on = voiceState && Date.now() - voiceState.at < 15000 && voiceState.available;
+  $("voice-note").textContent = on ? "Samples and replies play on your Mac, in the voice set in your profile (voice.cast.tutor)." : voiceState && Date.now() - voiceState.at < 15000 ? "Voice is off: " + (voiceState.reason || "") : "Voice is an optional add-on and is off here. See docs/INSTALL.md to turn it on. Typing always works.";
 }
 let sampleN = 0;
 function saveVoice(patch, sample) {
@@ -1747,74 +1734,72 @@ function reopenAsk(h) { if (session?.active && session.id === h.id) return; askK
 $("newsession").onclick = newSession;
 
 /* =========================================================================
-   VOICE WINDOW (#voice): Claude's voice + dictation, on the Mac
+   VOICE (the background helper): the tutor's replies and push-to-talk, through the voice client. In the Tutor window
+   (the Mac app); no floating window. Typing always works.
    ========================================================================= */
-let voiceQueue = [], voiceBusy = false, tts = null, dict = null, voiceStarted = 0, voiceToken = "", vListening = false, vSpeaking = false;
-// set by the Mac app while the other voice app is speaking (see THE FLOOR); stale after 12 s
-let holdDoc = null;
-const onHold = () => !!(holdDoc?.held && Date.now() - (holdDoc.at || 0) < 12000);
-function vlog(t) { const el = $("v-log"); const s = document.createElement("span"); s.textContent = new Date().toLocaleTimeString("en-GB") + "  " + t; el.prepend(s); while (el.children.length > 5) el.lastChild.remove(); }
-const vReport = () => db?.doc("state/voice").set({ vis: document.visibilityState, at: Date.now(), where: /Electron|Claude\//.test(navigator.userAgent) ? "Claude window" : "browser window", startedAt: voiceStarted, token: voiceToken, listening: vListening, speaking: vSpeaking }).catch(() => {});
+let vc = null, tv = null, voiceStarted = 0, vListening = false, vSpeaking = false, vLastError = "", talkS = { phase: "idle" };
+const vSpeaks = new Map(); // request id -> the chat message it speaks
+function vlog(t) { log("voice: " + t); }
+function vReport() {
+  const st = vc ? vc.state() : { available: false, reason: "Voice hasn't started." };
+  db?.doc("state/voice").set({ at: Date.now(), available: !!st.available, reason: st.reason || "", provider: PROFILE.voice.provider, listening: vListening, speaking: vSpeaking, lastError: vLastError }).catch(() => {});
+  const b = $("talk"); if (b) { b.dataset.on = vListening ? "1" : "0"; b.textContent = vListening ? "Listening…" : "Talk"; }
+}
 function voiceOnChat(m) {
-  if (!voiceStarted) return;
-  if (m.from === "you" && m.at > voiceStarted) { try { tts.stop(); } catch {} voiceQueue = []; return; } // barge-in
-  if (m.from === "system" && m.stop && m.at > voiceStarted) { try { tts.stop(); } catch {} voiceQueue = []; return; }
-  if (m.from === "tutor" && m.say && !m.spokenAt && m.at >= voiceStarted) { voiceQueue.push(m); voiceNext(); }
+  if (!voiceStarted || !tv) return;
+  if (m.from === "you" && m.at > voiceStarted) { tv.bargeIn(); return; } // typing or sending stops the tutor mid-sentence
+  if (m.from === "system" && m.stop && m.at > voiceStarted) { tv.bargeIn(); return; }
+  if (m.from === "tutor" && m.say && !m.spokenAt && m.at >= voiceStarted) tutorSpeak(m);
 }
-async function voiceNext() {
-  if (voiceBusy || !voiceQueue.length) return; voiceBusy = true;
-  if (onHold()) { $("v-line").textContent = "Waiting for Crew Room to finish…"; while (onHold()) await sleep(250); await sleep(400); }
-  const m = voiceQueue.shift(); if (!m) { voiceBusy = false; return; }
-  vSpeaking = true; $("voiceview").dataset.s = "speaking"; $("v-line").textContent = m.say; vReport();
-  try { await tts.speak(String(m.say).slice(0, 1900), { voice: m.voice || voiceSettings.voice, rate: Math.min(1.5, Math.max(0.7, Number(m.rate || voiceSettings.rate) || 1.1)) }); if (m.preview) { voiceBusy = false; vSpeaking = false; $("voiceview").dataset.s = "ready"; vReport(); return voiceNext(); } db.doc(`sessions/${session.id}/chat/${m.id}`).update({ spokenAt: Date.now() }).catch(() => {}); }
-  catch (e) { vlog("couldn't speak: " + (e.code || e.message) + (e.reason ? "/" + e.reason : "")); }
-  vSpeaking = false; $("voiceview").dataset.s = vListening ? "listening" : "ready"; vReport();
-  voiceBusy = false; voiceNext();
+async function tutorSpeak(m, opts = {}) {
+  if (!tv) return null;
+  const id = "m" + String(m.id || Math.random().toString(36).slice(2, 8)) + "-" + Date.now().toString(36);
+  vSpeaks.set(id, m);
+  const r = await tv.speak(String(m.say).slice(0, 1900), { id, rate: Math.min(1.5, Math.max(0.7, Number(m.rate || opts.rate || voiceSettings.rate) || 1.1)) });
+  vSpeaks.delete(id);
+  if (!r.available) return r;
+  if (r.status === "done" && !m.preview && session?.id && m.id) db.doc(`sessions/${session.id}/chat/${m.id}`).update({ spokenAt: Date.now() }).catch(() => {});
+  return r;
 }
-function startVoiceView() {
-  document.body.style.background = "var(--bg)";
-  $("app").hidden = true; $("voiceview").hidden = false;
-  $("v-start").onclick = () => {
-    if (!tts) { $("v-line").textContent = "Claude's voice isn't offered in this window. Use Chrome on the Mac."; return; }
-    tts.speak("Voice is on.", { voice: "buttery" }).catch(() => {});
-    db?.doc("state/hold").onSnapshot((s) => { holdDoc = s.data() || null; }, () => {});
-    voiceStarted = Date.now(); voiceToken = Math.random().toString(36).slice(2, 8);
-    try { location.hash = "voice-" + voiceToken; } catch {}
-    $("v-start").hidden = true; $("voiceview").dataset.s = "ready";
-    $("v-line").textContent = dict ? "Ready. Press Control+Option+M anywhere to talk, or Space here." : "Ready to speak. Dictation isn't offered in this window.";
-    clearInterval(preStart); vReport(); setInterval(vReport, 5000); document.addEventListener("visibilitychange", vReport);
-    if (dict) setupDictation();
-  };
-  // before Start: tell the Mac app this window exists, so it can press Start (F18) for him
-  const preStart = setInterval(() => { if (!voiceStarted) vReport(); }, 3000);
-  document.addEventListener("keydown", (e) => { if (e.key === "F18" && !voiceStarted) { e.preventDefault(); $("v-start").click(); } });
+// a sample or "Hear again" asked for from any device plays here
+function playPreview(d) { if (!tv) return; tv.bargeIn(); tutorSpeak({ id: "", say: d.text || SAMPLES[0], preview: true }, { rate: d.rate }); }
+// start the helper (the Mac app calls this once the profile is loaded); with provider none or no helper this is a quiet no-op that says why
+async function startVoice() {
+  vc = createVoiceClient({ desktop, voice: PROFILE.voice, app: "tutor", home: HOME, log });
+  tv = tutorVoice(vc, PROFILE.voice);
+  vc.on("started", () => { vSpeaking = true; duck(true); vReport(); renderTop(); });
+  const ended = () => { vSpeaking = false; duck(false); vReport(); renderTop(); };
+  vc.on("done", ended); vc.on("stopped", ended);
+  vc.on("first_audio", (m) => vlog(`first audio ${m.ms} ms`));
+  vc.on("error", (m) => { vLastError = `${new Date().toLocaleTimeString("en-GB")} ${m.code}: ${m.message}`; vlog(`error ${m.code}: ${m.message}`); vReport(); });
+  vc.on("status", (m) => { if (m.error) vlog("status: " + m.error.message); else vlog(`ready (${m.provider}): voices ${m.voices_ok ? "ok" : "not ok"}, speech-to-text ${m.stt_enabled === null ? "unknown" : m.stt_enabled ? "on" : "off"}`); });
+  vc.on("unavailable", (m) => { vlog("off: " + m.reason); vReport(); });
+  const r = await vc.start();
+  voiceStarted = Date.now();
+  if (!r.available) vlog("off: " + r.reason); else if (document.hasFocus()) tv.focus();
+  vReport(); setInterval(vReport, 5000);
 }
-function setupDictation() {
-  let buf = "", partial = "", finished = true, reason0 = "";
-  dict.onPartial(({ text }) => { partial = text; $("v-line").textContent = text.slice(-120); });
-  dict.onFinal(({ text }) => { buf += (buf ? " " : "") + text; partial = ""; });
-  dict.onState(({ state, reason }) => {
-    const was = vListening; vListening = state === "listening"; reason0 = reason || "";
-    $("voiceview").dataset.s = vListening ? "listening" : vSpeaking ? "speaking" : "ready";
-    if (vListening) $("v-line").textContent = "Listening…";
-    vReport();
-    if (was && state === "idle") setTimeout(finish, 1200);
-  });
-  async function finish() {
-    if (finished) return; finished = true;
-    const text = (buf + (partial ? (buf ? " " : "") + partial : "")).trim(); buf = ""; partial = "";
-    if (!text) { vlog(`stopped (${reason0 || "no words"})`); $("v-line").textContent = "Didn't catch anything."; return; }
-    $("v-line").textContent = "“" + text.slice(0, 140) + "”";
-    if (session?.active) db.collection(`sessions/${session.id}/chat`).add({ at: Date.now(), from: "you", via: "mac-voice", text, handled: false }).catch(() => {});
-    else vlog("no session running; start one first");
-  }
-  function toggle() {
-    if (vListening) { dict.stop().catch(() => {}).finally(() => setTimeout(finish, 250)); return; }
-    buf = ""; partial = ""; finished = false;
-    try { tts.stop(); } catch {} voiceQueue = [];
-    dict.start().catch((e) => { finished = true; vlog("couldn't listen: " + (e.code || e.message)); });
-  }
-  document.addEventListener("keydown", (e) => { if (e.repeat) return; if (e.key === "F19" || e.code === "Space") { e.preventDefault(); toggle(); } });
+// push-to-talk: a toggle (press to start, press again to stop). Starting stops the tutor's speech (the helper does it); what was heard is sent as if typed.
+async function talkToggle() {
+  if (!vc) return;
+  const step = (ev) => { const r = talkStep(talkS, ev); talkS = r.s; return r.do; };
+  const act = step("press");
+  if (act === "start") {
+    const r = await vc.listenStart();
+    if (!r.available || r.error || !r.listening) { step("failed"); vListening = false; const why = !r.available ? r.reason : r.error?.message || "couldn't start listening"; vlog("can't listen: " + why); log("Can't listen: " + why + " Typing still works."); vReport(); return; }
+    vListening = true; vReport();
+    if (step("started") === "stop") await talkFinish(step);
+  } else if (act === "stop") await talkFinish(step);
+}
+async function talkFinish(step) {
+  const r = await vc.listenStop();
+  vListening = false; step("finished"); vReport();
+  if (!r.available) return;
+  if (r.error) { vlog(`didn't catch that: ${r.error.message}`); return; }
+  const text = String(r.text || "").trim();
+  if (!text) { vlog("didn't catch anything"); return; }
+  if (!session?.active) { log("No session running; start one first."); return; }
+  await say(text, "mac-voice");
 }
 
 /* =========================================================================
@@ -2325,7 +2310,7 @@ async function startSession(req) {
   tutorBusy = true; turn = { buf: "", sayRef: null, sayPosting: null, filler: false, fromUser: false };
   agents.tutor.send(`${modeOpener({ ...promptCtx(session), mode })} [${clockNote(block, Date.now())}]`);
   if (req.first) chatAdd({ from: "you", via: "phone-typed", text: req.first, handled: false });
-  ensureVoice();
+  tv?.sessionStart(); // focus("tutor"), then the profile's session-start line if there is one (none by default)
 }
 function mdOfCard(c) {
   const out = [`### ${c.title || "Board"}`, "", `> [!topic] ${c.title || "Board"}`];
@@ -2340,6 +2325,7 @@ function mdOfCard(c) {
 // Discard: everything the app holds for it is wiped (the vault is never touched).
 async function closeSession(how = "save", offer = false) {
   const s = session; if (!s?.active) return;
+  tv?.sessionEnd(); // the profile's session-end line, if there is one (none by default)
   const save = how !== "discard";
   let savedTo = s.savedTo || "";
   const sum = save ? await askSummary().catch(() => null) : null;
@@ -2456,8 +2442,8 @@ async function reopenSession(req) {
   tutorNotes.push(`${SPEAKER === "You" ? "The student" : SPEAKER} has reopened this session (saved ${k.endedAt ? niceDate(k.endedAt) + " " + hhmm(k.endedAt) : "earlier"}). It isn't over: carry on from where you left off.`);
   if (!k.tutorSid) recapFor.tutor = await buildRecap();
   startAgents(true); setSession({ status: "ready" });
+  tv?.focus();
   await chatAdd({ from: "system", text: k.tutorSid ? "Reopened. The tutor picks up where you left off." : "Reopened. The tutor has no saved conversation for this session, so it starts fresh with a recap of this chat." });
-  ensureVoice();
 }
 
 const ENGINE_ID = Math.random().toString(36).slice(2, 10);
@@ -2522,9 +2508,12 @@ async function runEngine() {
       else if (r.kind === "offerblock" && session?.active && session.block && !session.block.done) await chatAdd({ from: "system", text: `Mark your ${session.block.start}–${session.block.end} block, ${session.block.task || session.block.title}, done?${session.blockItem ? ` This also ticks "${session.blockItem}" in the revision plan.` : " The revision plan line stays as it is."} Anything left over goes in the next buffer slot.`, block: { slug: session.block.slug, title: session.block.title, date: session.block.date, item: session.blockItem || "" } });
       else if (r.kind === "blocks" && Date.now() - (blockDays.at || 0) > 20000) await loadBlocks().catch(() => {});
   }
-  setupWindows();
-  // opening the app opens the voice window too (if none is running); the Start kick does the rest
-  setTimeout(() => ensureVoice(), 4000);
+  setupMac();
+  $("talk").hidden = false; $("talk").onclick = () => talkToggle().catch((e) => log("talk: " + (e.message || e)));
+  // this window is the one in use: tell the helper, so the tutor's speech takes priority over Crew Room's. Control+Option+M also works here if the global shortcut was taken.
+  window.addEventListener("focus", () => tv?.focus());
+  document.addEventListener("keydown", (e) => { if (e.ctrlKey && e.altKey && e.code === "KeyM" && !e.repeat) { e.preventDefault(); talkToggle().catch((er) => log("talk: " + (er.message || er))); } });
+  startVoice().catch((e) => log("voice: " + (e.message || e)));
 }
 function hintKeys(...pairs) {
   const out = [];
@@ -2532,168 +2521,198 @@ function hintKeys(...pairs) {
   return out;
 }
 
-/* ---------- Mac windows: voice window in a Chromium browser, menu bar, shortcuts ---------- */
-const BROWSERS = ["Google Chrome", "Google Chrome Beta", "Brave Browser", "Microsoft Edge"];
-const BROWSER = () => { try { const b = localStorage.getItem("voiceBrowser"); return BROWSERS.includes(b) ? b : BROWSERS[0]; } catch { return BROWSERS[0]; } };
-let ensureVoice = () => {};
-/* THE FLOOR: Crew Room and Tutor share workspace/floor/, so their voices take turns.
-   This engine posts floor/tutor.json while its own voice speaks and reads floor/crew.json; while the other
-   app is speaking it sets state/hold, and this app's voice window waits before starting its next line.
-   A file older than 15 s counts as silent, so a closed or crashed app never blocks the floor. */
-const FLOOR_ME = "tutor", FLOOR_OTHER = "crew";
-/*KIT:floor:BEGIN from agent-kit core/floor.js; run npm run embed, don't edit here*/
-// The floor: two apps share workspace/floor/ so their voices take turns. The app defines FLOOR_ME and FLOOR_OTHER ("crew" / "tutor") before this block and provides desktop, WS, db and log.
-const FLOOR_FRESH = 15000;
-let floorMine = null, floorMineAt = 0, floorHeld = false, floorHeldAt = 0;
-function floorPost(speaking) {
-  if (speaking === floorMine && (!speaking || Date.now() - floorMineAt < 4000)) return;
-  floorMine = speaking; floorMineAt = Date.now();
-  desktop.fs.writeFile(`${WS}/floor/${FLOOR_ME}.json`, JSON.stringify({ speaking, at: floorMineAt }), "utf8").catch((e) => { floorMine = null; log("floor file: " + e.message); });
+/* ---------- Mac: the menu bar, shortcuts, screen sharing and window size ---------- */
+/* The voice client (agent-kit core/voiceclient.js), with talkStep for push-to-talk. The two apps take turns on the speakers inside the voice helper itself (its floor), so the page no longer posts floor files. */
+/*KIT:voiceclient:BEGIN from agent-kit core/voiceclient.js; run npm run embed, don't edit here*/
+// The voice client: starts the voice helper (voice/helper) with desktop.childProcess.spawn and talks to it in newline-delimited JSON. Pure enough to test in Node with a fake child process.
+// createVoiceClient({ desktop, voice, app, home, log, launch, timers }) -> client. `voice` is the profile's voice section: { provider, helper, config }. Nothing here touches the DOM, the store or the network.
+// Every method returns a promise. When voice is off (provider none, no helper, no desktop, or the helper can't start) each one resolves { available: false, reason } in plain words and does nothing else.
+const VOICE_HELPER = "~/Library/Application Support/agent-kit/voice/helper";
+const VOICE_CONFIG = "~/Library/Application Support/agent-kit/voice/config.json";
+const VOICE_BACKOFF = { first: 1000, max: 30000, reset: 60000, ready: 20000 };
+// the wait before restart number n (0 is the first): 1 s, 2 s, 4 s … capped at 30 s
+function voiceBackoff(n) { return Math.min(VOICE_BACKOFF.max, VOICE_BACKOFF.first * Math.pow(2, Math.max(0, n | 0))); }
+function voiceExpand(p, home) { return String(p || "").replace(/^~(?=\/|$)/, home || "~"); }
+// the helper's own start-up errors that a restart can't fix
+const VOICE_FATAL = /^(no_venv|config_missing|config_invalid)$/;
+
+// Push-to-talk is a toggle (a global shortcut fires on press only): press starts, the next press stops. A press while the helper is still starting, or while it is turning speech into text, never double-starts.
+// talkStep(state, event) -> { s: the new state, do: "start" | "stop" | null }. Events: press, started (listening began), failed, finished (the text came back), lost (the helper went away).
+function talkStep(st, ev) {
+  const s = st && st.phase ? st : { phase: "idle" };
+  if (ev === "press") {
+    if (s.phase === "idle") return { s: { phase: "starting" }, do: "start" };
+    if (s.phase === "starting") return { s: { phase: "starting", stopAfter: true }, do: null };
+    if (s.phase === "listening") return { s: { phase: "stopping" }, do: "stop" };
+    return { s, do: null };
+  }
+  if (ev === "started") return s.phase !== "starting" ? { s, do: null } : s.stopAfter ? { s: { phase: "stopping" }, do: "stop" } : { s: { phase: "listening" }, do: null };
+  if (ev === "failed" || ev === "finished" || ev === "lost") return { s: { phase: "idle" }, do: null };
+  return { s, do: null };
 }
-function floorWatch() {
-  desktop.fs.mkdir(`${WS}/floor`, { recursive: true }).catch(() => {});
-  setInterval(async () => {
-    let o = null; try { o = JSON.parse(await desktop.fs.readFile(`${WS}/floor/${FLOOR_OTHER}.json`, "utf8")); } catch {}
-    const held = !!(o?.speaking && Date.now() - (o.at || 0) < FLOOR_FRESH);
-    if (held === floorHeld && (!held || Date.now() - floorHeldAt < 4000)) return;
-    floorHeld = held; floorHeldAt = Date.now();
-    db.doc("state/hold").set({ held, by: FLOOR_OTHER, at: floorHeldAt }).catch(() => {});
-  }, 300);
+
+function createVoiceClient(opts = {}) {
+  const desktop = opts.desktop || null, v = opts.voice || {}, home = opts.home || "", appId = opts.app || "crew", log = opts.log || (() => {});
+  const T = opts.timers || {}, setT = T.setTimeout || setTimeout, clearT = T.clearTimeout || clearTimeout, now = T.now || Date.now;
+  const provider = String(v.provider || "none");
+  const helperPath = voiceExpand(v.helper || VOICE_HELPER, home), configPath = voiceExpand(v.config || VOICE_CONFIG, home);
+  const launch = opts.launch || ((h, c) => ({ cmd: "/bin/sh", args: [h, c] }));
+  const listeners = new Map(), pending = new Map();
+  let state = { available: false, reason: "Voice hasn't been started yet.", ready: false, listening: false, speaking: null, provider };
+  let child = null, buf = "", seq = 0, tries = 0, focusApp = null, stopped = false, restartTimer = null, aliveTimer = null, readyTimer = null, startWaiters = [], gotReady = false;
+
+  const emit = (ev, data) => { for (const fn of [...(listeners.get(ev) || []), ...(listeners.get("*") || [])]) { try { fn(data, ev); } catch (e) { log("voice listener: " + (e.message || e)); } } };
+  const on = (ev, fn) => { if (!listeners.has(ev)) listeners.set(ev, new Set()); listeners.get(ev).add(fn); return () => listeners.get(ev)?.delete(fn); };
+  const off = (reason) => ({ available: false, reason });
+  const setOff = (reason, fatal) => {
+    const was = state.available;
+    state = { ...state, available: false, ready: false, listening: false, speaking: null, reason };
+    if (was || fatal) emit("unavailable", { reason });
+    for (const w of startWaiters.splice(0)) w(off(reason));
+  };
+  const settle = (id, value) => { const p = pending.get(id); if (!p) return false; pending.delete(id); clearT(p.timer); p.resolve(value); return true; };
+  const failAll = (reason) => { for (const id of [...pending.keys()]) settle(id, pending.get(id).kind === "listen.stop" ? { available: true, text: "", error: { code: "lost", message: reason } } : { available: true, status: "lost", reason }); };
+
+  function send(req) {
+    if (!child || !state.ready) return false;
+    try { Promise.resolve(child.stdin.write(JSON.stringify(req) + "\n")).catch((e) => log("voice: write failed: " + (e.message || e))); return true; }
+    catch (e) { log("voice: write failed: " + (e.message || e)); return false; }
+  }
+  // a request whose answer is one event carrying its id (or, for listen.start, the next "listening" or an error)
+  function ask(kind, fields, timeoutMs, onTimeout, wantId) {
+    if (!state.available) return Promise.resolve(off(state.reason));
+    const id = wantId && !pending.has(String(wantId)) ? String(wantId) : "c" + (++seq);
+    return new Promise((resolve) => {
+      const timer = setT(() => { if (pending.delete(id)) resolve(onTimeout()); }, timeoutMs);
+      pending.set(id, { kind, resolve, timer });
+      if (!send({ op: kind, id, ...fields })) { settle(id, off("The voice helper isn't running.")); }
+    });
+  }
+
+  function onEvent(m) {
+    const ev = m.event, id = m.id == null ? null : String(m.id);
+    if (ev === "ready") {
+      gotReady = true; clearT(readyTimer);
+      if (m.provider === "none") { setOff("Voice is off: the helper's config says provider none, so this app stays text-only.", true); return; }
+      state = { ...state, available: true, ready: true, reason: "", provider: m.provider || provider };
+      clearT(aliveTimer); aliveTimer = setT(() => { tries = 0; }, VOICE_BACKOFF.reset);
+      if (focusApp) send({ op: "focus", app: focusApp });
+      for (const w of startWaiters.splice(0)) w({ available: true, reason: "" });
+      emit("ready", m);
+      status().then((s) => emit("status", s));
+      return;
+    }
+    if (ev === "started") state = { ...state, speaking: id };
+    if (ev === "done" || (ev === "stopped" && id)) { if (state.speaking === id) state = { ...state, speaking: null }; }
+    if (ev === "listening") { state = { ...state, listening: true }; for (const [pid, p] of pending) if (p.kind === "listen.start") { settle(pid, { available: true, listening: true }); break; } }
+    if (ev === "heard") { state = { ...state, listening: false }; if (!settle(id, { available: true, text: String(m.text || ""), model: m.model || null, ms: m.ms })) { /* nobody waiting (a stale request): still tell listeners */ } }
+    if ((ev === "done" || ev === "stopped") && id && pending.get(id)?.kind === "speak") settle(id, { available: true, id, status: ev, ...(m.reason ? { reason: m.reason } : {}), ...(m.ms != null ? { ms: m.ms } : {}) });
+    if (ev === "status" && id) settle(id, { available: true, ...m, event: undefined, id: undefined });
+    if (ev === "error") {
+      const p = id && pending.get(id), err = { code: m.code, message: m.message };
+      if (!gotReady && VOICE_FATAL.test(String(m.code))) { stopped = true; setOff(String(m.message || "The voice helper couldn't start.")); }
+      else if (p) {
+        if (p.kind === "listen.start") { state = { ...state, listening: false }; settle(id, { available: true, listening: false, error: err }); }
+        else if (p.kind === "listen.stop") { state = { ...state, listening: false }; settle(id, { available: true, text: "", error: err }); }
+        else if (p.kind === "status") settle(id, { available: true, error: err });
+        else settle(id, { available: true, id, status: "error", error: err });
+      }
+      if (id && state.speaking === id) state = { ...state, speaking: null };
+    }
+    emit(ev, m);
+  }
+
+  function feed(chunk) {
+    buf += String(chunk);
+    let i;
+    while ((i = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+      if (!line) continue;
+      let m; try { m = JSON.parse(line); } catch { continue; }
+      if (m && typeof m === "object" && typeof m.event === "string") { try { onEvent(m); } catch (e) { log("voice: " + (e.message || e)); } }
+    }
+  }
+
+  function onExit(code, proc) {
+    if (proc !== child) return;
+    child = null; buf = ""; clearT(aliveTimer); clearT(readyTimer);
+    failAll("The voice helper stopped.");
+    if (stopped) { setOff(state.reason || "The voice helper has stopped."); return; }
+    if (!gotReady) { setOff(`The voice helper stopped before it was ready (exit ${code}). Check docs/INSTALL.md.`); }
+    else state = { ...state, ready: false, available: false, listening: false, speaking: null, reason: "The voice helper stopped; restarting." };
+    const wait = voiceBackoff(tries++);
+    emit("exit", { code, restartInMs: wait });
+    log(`voice helper stopped (exit ${code}); restarting in ${Math.round(wait / 1000)} s`);
+    restartTimer = setT(() => { restartTimer = null; spawnChild(); }, wait);
+  }
+
+  async function spawnChild() {
+    if (stopped) return;
+    if (typeof desktop?.fs?.exists === "function") {
+      let there = true; try { there = await desktop.fs.exists(helperPath); } catch {}
+      if (!there) { stopped = true; setOff(`The voice helper isn't installed (nothing at ${helperPath}). Run agent-kit/voice/setup.sh, or set the profile's voice.provider to "none".`, true); return; }
+    }
+    let proc;
+    try { const l = launch(helperPath, configPath); proc = desktop.childProcess.spawn(l.cmd, l.args, {}); }
+    catch (e) { stopped = true; setOff("The voice helper couldn't be started: " + (e.message || e)); return; }
+    child = proc; buf = ""; gotReady = false;
+    proc.stdout.on("data", (c) => { if (proc === child) feed(c); });
+    proc.stderr?.on?.("data", (c) => { const t = String(c).trim(); if (t) log("voice helper: " + t.slice(0, 200)); });
+    proc.on("error", (e) => { log("voice helper: " + (e.message || e)); });
+    proc.on("exit", (code) => onExit(code, proc));
+    clearT(readyTimer);
+    readyTimer = setT(() => { if (!gotReady && proc === child) { stopped = true; setOff("The voice helper didn't say it was ready in time, so voice is off."); try { proc.kill(); } catch {} } }, VOICE_BACKOFF.ready);
+  }
+
+  // start() resolves { available, reason } once the helper says ready (or it's clear that it won't)
+  function start() {
+    if (state.available) return Promise.resolve({ available: true, reason: "" });
+    if (provider === "none") { setOff("Voice is off: the profile's voice provider is none, so this app stays text-only. See docs/INSTALL.md to turn it on."); return Promise.resolve(off(state.reason)); }
+    if (!desktop?.childProcess?.spawn) { setOff("This window can't start programs, so voice is off."); return Promise.resolve(off(state.reason)); }
+    return new Promise((resolve) => { startWaiters.push(resolve); if (!child && !restartTimer) { stopped = false; spawnChild(); } });
+  }
+
+  const speak = (text, o = {}) => {
+    const t = String(text == null ? "" : text).trim();
+    if (!t) return Promise.resolve({ available: state.available, status: "empty", ...(state.available ? {} : { reason: state.reason }) });
+    const fields = { text: t.slice(0, 4900), app: o.app || appId };
+    if (o.voice) fields.voice = String(o.voice);
+    if (o.rate != null) fields.rate = Math.min(2, Math.max(0.25, Number(o.rate) || 1));
+    if (o.priority != null) fields.priority = o.priority;
+    return ask("speak", fields, 10 * 60000, () => ({ available: true, status: "timeout" }), o.id);
+  };
+  const light = (op, fields) => { if (!state.available) return Promise.resolve(off(state.reason)); send({ op, ...fields }); return Promise.resolve({ available: true }); };
+  const stop = (app) => light("stop", app ? { app } : {});
+  const clear = (app) => light("clear", app ? { app } : {});
+  const focus = (app) => { focusApp = app; return light("focus", { app }); };
+  const listenStart = () => ask("listen.start", {}, 8000, () => ({ available: true, listening: false, error: { code: "timeout", message: "The helper didn't start listening." } }));
+  const listenStop = () => ask("listen.stop", {}, 70000, () => ({ available: true, text: "", error: { code: "timeout", message: "The helper didn't send back what it heard." } }));
+  function status() { return ask("status", {}, 20000, () => ({ available: true, error: { code: "timeout", message: "The helper didn't answer the status check." } })); }
+
+  // quits the helper and stops restarting it
+  function close() {
+    stopped = true; clearT(restartTimer); clearT(aliveTimer); clearT(readyTimer); restartTimer = null;
+    const c = child; child = null;
+    failAll("Voice was shut down.");
+    if (c) { try { Promise.resolve(c.stdin.write(JSON.stringify({ op: "quit" }) + "\n")).catch(() => {}); } catch {} setT(() => { try { Promise.resolve(c.kill()).catch(() => {}); } catch {} }, 500); }
+    state = { ...state, available: false, ready: false, listening: false, speaking: null, reason: "Voice was shut down." };
+  }
+
+  return { start, speak, stop, clear, focus, listenStart, listenStop, status, on, close, state: () => ({ ...state }), config: () => ({ provider, helper: helperPath, config: configPath }) };
 }
-/*KIT:floor:END*/
-function setupWindows() {
-  floorWatch();
-  const VOICE_URL = `https://claude.ai/artifact/${ART_ID}#voice`;
+/*KIT:voiceclient:END*/
+function setupMac() {
   const osa = async (script, lang) => {
     const r = await desktop.childProcess.exec(lang ? "osascript -l JavaScript" : "osascript", { input: script, timeout: 10000 });
     if (r.code !== 0) throw new Error((r.stderr || "osascript failed").trim().slice(0, 200));
     return r.stdout.trim();
   };
-  const mark = () => (voiceState?.token ? "#voice-" + voiceState.token : "#voice");
-  const findVoice = () => `  set found to missing value
-  repeat with w in windows
-    try
-      set u to URL of active tab of w
-      if u contains "${ART_ID}" and u contains "${mark()}" then
-        set found to contents of w
-        exit repeat
-      end if
-    end try
-  end repeat`;
-  const voiceWin = (body) => `tell application "${BROWSER()}"
-${findVoice()}
-  if found is missing value then return "none"
-  set minimized of found to false
-${body}
-  return "ok"
-end tell`;
   let screens = null;
   const getScreens = async () => (screens = JSON.parse(await osa(`ObjC.import("AppKit");
 const s = $.NSScreen.screens, mainH = s.objectAtIndex(0).frame.size.height, out = [];
 for (let i = 0; i < s.count; i++) { const v = s.objectAtIndex(i).visibleFrame;
   out.push({ i, vx: v.origin.x, vy: mainH - (v.origin.y + v.size.height), vw: v.size.width, vh: v.size.height }); }
 JSON.stringify(out);`, true)));
-  getScreens().catch((e) => log("screen layout: " + e.message));
-  async function place(pos, front = false) {
-    try {
-      const s = screens || (await getScreens());
-      const d = pos === "other" ? (s.find((x) => x.i !== 0) || s[0]) : s[0];
-      const r = pos === "centre" ? [d.vx + d.vw / 2 - 210, d.vy + d.vh / 2 - 150, d.vx + d.vw / 2 + 210, d.vy + d.vh / 2 + 150] : [d.vx + 12, d.vy + d.vh - 12 - 200, d.vx + 12 + 320, d.vy + d.vh - 12];
-      const [x1, y1, x2, y2] = r.map(Math.round);
-      const got = await osa(voiceWin(`  set bounds of found to {${x1}, ${y1}, ${x2}, ${y2}}${front ? "\n  set index of found to 1\n  activate" : "\n  try\n    set index of found to (count of windows)\n  end try"}`));
-      if (got === "none") { log("no voice window; open one from the menu bar"); return false; }
-      log(`voice window → ${pos}`); return true;
-    } catch (e) { log("couldn't move the voice window: " + e.message); return false; }
-  }
-  async function openVoice() {
-    try {
-      await osa(`tell application "${BROWSER()}"
-  repeat with i from (count of windows) to 1 by -1
-    try
-      set u to URL of active tab of window i
-      if u contains "${ART_ID}" and u contains "#voice" then close window i
-    end try
-  end repeat
-end tell`);
-    } catch {}
-    try { await desktop.childProcess.exec(`open -na "${BROWSER()}" --args --app="${VOICE_URL}"`, { timeout: 10000 }); log("opened the voice window: press Start voice in it once"); }
-    catch (e) { log("couldn't open " + BROWSER() + ": " + e.message); }
-  }
-  ensureVoice = () => { const live = voiceState && Date.now() - voiceState.at < 15000; if (!live) openVoice(); };
-  const TALK = (keyCode = 80) => `tell application "System Events" to set prevApp to name of first application process whose frontmost is true
-set prevWinId to missing value
-tell application "${BROWSER()}"
-  try
-    set prevWinId to id of window 1
-  end try
-${findVoice()}
-  if found is missing value then return "none"
-  set vid to id of found
-  set vb to bounds of found
-  set index of found to 1
-  activate
-end tell
-tell application "System Events" to tell process "${BROWSER()}"
-  set frontmost to true
-  try
-    repeat with sw in windows
-      set p to position of sw
-      if (((item 1 of p) - (item 1 of vb)) ^ 2 < 9) and (((item 2 of p) - (item 2 of vb)) ^ 2 < 9) then
-        perform action "AXRaise" of sw
-        exit repeat
-      end if
-    end repeat
-  end try
-end tell
-set ready to false
-repeat 30 times
-  delay 0.05
-  try
-    tell application "System Events" to set fr to frontmost of process "${BROWSER()}"
-    tell application "${BROWSER()}" to set topId to id of window 1
-    if fr and topId is vid then
-      set ready to true
-      exit repeat
-    end if
-  end try
-end repeat
-delay 0.1
-tell application "System Events" to key code ${keyCode}
-delay 0.15
-tell application "${BROWSER()}"
-  try
-    if prevWinId is not missing value and prevWinId is not vid then set index of (first window whose id is prevWinId) to 1
-  end try
-  try
-    set index of found to (count of windows)
-  end try
-end tell
-if prevApp is not "${BROWSER()}" then tell application "System Events" to set frontmost of process prevApp to true
-return ready as text`;
-  let talking = false;
-  // a voice window that just opened or reloaded sits at "Start voice": press it for him with F18, at most every 20 s
-  let lastKick = 0;
-  setInterval(async () => {
-    const v = voiceState; if (!v || Date.now() - (v.at || 0) > 8000 || v.startedAt || talking || Date.now() - lastKick < 20000) return;
-    lastKick = Date.now(); talking = true;
-    try { const r = await osa(TALK(79)); log(r === "none" ? "voice window not found to start" : "pressed Start in the voice window"); }
-    catch (e) { log("couldn't start the voice window: " + e.message); } finally { talking = false; }
-  }, 3000);
-  const talk = async () => {
-    if (talking) return; talking = true;
-    try {
-      const was = !!voiceState?.listening;
-      for (let attempt = 1; attempt <= 2; attempt++) {
-        const r = await osa(TALK());
-        if (r === "none") { log("no voice window; opening one"); openVoice(); return; }
-        const t0 = Date.now(); let flipped = false;
-        while (Date.now() - t0 < 2500) { await sleep(100); if (voiceState && !!voiceState.listening !== was) { flipped = true; break; } }
-        if (flipped) return;
-        log(`talk didn't take (try ${attempt}, focus ${r})`);
-      }
-    } catch (e) { log("talk failed: " + e.message + (/1002|assistive|not allowed/i.test(e.message) ? " (allow Claude under Privacy & Security > Accessibility)" : "")); }
-    finally { talking = false; }
-  };
   // Share the screen through macOS's own screenshot tool (⌘⇧4). Running `screencapture` from this app fails:
   // macOS checks the command itself for Screen Recording, not Claude. The system tool already has the permission.
   // Window mode presses Space so you click a window; region mode lets you drag. The new file is moved into the inbox.
@@ -2767,17 +2786,15 @@ end tell`);
   const typeNow = async () => { await desktop.window.show().catch(() => {}); if (!boardBig) await board(true); setTimeout(() => ta.focus(), 60); };
 
   // drawer controls
-  const sel = $("browser"); sel.replaceChildren(...BROWSERS.map((b) => { const o = document.createElement("option"); o.textContent = b; o.selected = b === BROWSER(); return o; }));
-  sel.onchange = () => { try { localStorage.setItem("voiceBrowser", sel.value); } catch {} log("voice browser: " + sel.value + ". Open the voice window again to use it."); };
   $("macactions").addEventListener("click", (e) => {
     const a = e.target.closest("button")?.dataset.a; if (!a) return;
-    ({ "share": () => { $("drawer").hidden = true; shareScreen(true); }, "voice-open": openVoice, "voice-other": () => place("other"), "voice-main": () => place("main"), "voice-show": () => place("centre", true), "board-big": () => board(true), "board-small": () => board(false) })[a]?.();
+    ({ "share": () => { $("drawer").hidden = true; shareScreen(true); }, "board-big": () => board(true), "board-small": () => board(false) })[a]?.();
   });
 
   // menu bar + shortcuts
   const menu = () => [
     { label: session?.active ? `${sessLabel(session)} session running` : "No session", enabled: false },
-    { label: "Talk / stop talking   ⌃⌥M", click: talk },
+    { label: vListening ? "Stop listening   ⌃⌥M" : "Talk   ⌃⌥M", click: () => talkToggle().catch((e) => log("talk: " + (e.message || e))) },
     { label: "Type to the tutor   ⌃⌥T", click: typeNow },
     { label: "Share a window   ⌃⌥S", click: () => shareScreen(false) },
     { label: "Share a region…", click: () => shareScreen(true) },
@@ -2790,34 +2807,17 @@ end tell`);
     { type: "separator" },
     { label: "Board: big", click: () => board(true) },
     { label: "Board: small", click: () => board(false) },
-    { type: "separator" },
-    { label: "Open voice window", click: openVoice },
-    { label: "Tuck voice on the other screen", click: () => place("other") },
-    { label: "Tuck voice on the main screen", click: () => place("main") },
-    { label: "Show voice window", click: () => place("centre", true) },
   ];
   let trayKey = "";
   setInterval(() => {
-    const vlive = voiceState && Date.now() - voiceState.at < 15000;
-    const title = !session?.active ? "√ Tutor" : vlive && voiceState.listening ? "√ Listening" : session.status === "ready" || !session.status ? (vlive ? "√ Tutor" : "√ Tutor · no voice") : "√ " + (STATUS[session.status] || "Tutor").split(" ")[0];
-    const key = title + "|" + (session?.active ? 1 : 0) + "|" + pastSessions.length;
+    const title = !session?.active ? "√ Tutor" : vListening ? "● Listening" : session.status === "ready" || !session.status ? "√ Tutor" : "√ " + (STATUS[session.status] || "Tutor").split(" ")[0];
+    const key = title + "|" + (session?.active ? 1 : 0) + "|" + pastSessions.length + "|" + (vListening ? 1 : 0);
     if (key === trayKey) return; trayKey = key;
     desktop.tray.set({ title, toolTip: "Tutor", menu: menu() }).catch((e) => log("menu bar item: " + (e.message || e)));
   }, 1000);
-  for (const [acc, fn, label] of [["Control+Alt+M", talk, "talk"], ["Control+Alt+T", typeNow, "type"], ["Control+Alt+S", () => shareScreen(false), "share my window"], ["Control+Alt+B", () => board(!boardBig), "board size"]]) {
+  for (const [acc, fn, label] of [["Control+Alt+M", () => talkToggle().catch((e) => log("talk: " + (e.message || e))), "talk (press again to stop)"], ["Control+Alt+T", typeNow, "type"], ["Control+Alt+S", () => shareScreen(false), "share my window"], ["Control+Alt+B", () => board(!boardBig), "board size"]]) {
     desktop.globalShortcut.register(acc, fn).then((ok) => log(`${acc.replace("Alt", "Option")} ${ok ? "→ " + label : "is taken by another app"}`)).catch((e) => log("shortcuts: " + (e.message || e)));
   }
-
-  // a voice window that just started gets tucked; one rescue if it stays covered
-  let seenStart = null, hiddenSince = 0, rescued = false;
-  db.doc("state/voice").onSnapshot((s) => {
-    const v = s.data(); if (!v) return;
-    duck(!!v.speaking && Date.now() - (v.at || 0) < 60000);
-    floorPost(!!v.speaking && Date.now() - (v.at || 0) < 60000);
-    if (v.startedAt && v.startedAt !== seenStart) { const fresh = seenStart !== null && Date.now() - v.startedAt < 15000; seenStart = v.startedAt; if (fresh) setTimeout(() => place((screens || []).length > 1 ? "other" : "main"), 1500); }
-    if (v.vis === "visible") { hiddenSince = 0; rescued = false; } else if (!hiddenSince) hiddenSince = Date.now();
-  });
-  setInterval(() => { if (hiddenSince && !rescued && Date.now() - hiddenSince > 3000) { rescued = true; place((screens || []).length > 1 ? "other" : "main"); } }, 1000);
 }
 
 /* =========================================================================
@@ -2836,24 +2836,19 @@ function drawIcon() {
   return c.toDataURL("image/png");
 }
 (async () => {
-  const voiceView = location.hash.startsWith("#voice");
-  if (voiceView) role = "voice";
-  if (voiceView) startVoiceView();
   [db, assets, desktop] = await Promise.all([cap("db"), cap("assets"), cap("desktop")]);
   try { desktop?.app?.dock?.setIcon?.(drawIcon())?.catch?.(() => {}); } catch {}
-  if (voiceView) [tts, dict] = await Promise.all([cap("tts"), cap("dictation")]);
   if (!db) { $("status-text").textContent = "Sign in to use this"; return; }
   db.doc("state/session").onSnapshot((s) => { const d = s.data(); if (role !== "engine" || !session) session = d || null; else if (d && d.id !== session.id) session = d; else if (d) session = { ...session, ...d }; bindSession(); placeEarlier(); renderTop(); if (!$("drawer").hidden) renderHistory(); });
   db.doc("state/engine").onSnapshot((s) => { engineState = s.data() || null; renderTop(); });
   db.doc("state/history").onSnapshot((s) => { histLoaded = true; const l = s.data()?.list; if (Array.isArray(l)) { pastSessions = l; if (!$("drawer").hidden) renderHistory(); } }, () => {});
-  db.doc("state/voice").onSnapshot((s) => { voiceState = s.data() || null; renderTop(); });
+  db.doc("state/voice").onSnapshot((s) => { voiceState = s.data() || null; renderTop(); if (!$("drawer").hidden) renderVoicePick(); });
   db.doc("state/pack").onSnapshot((s) => { if (role !== "engine") applyPackInfo(s.data()); });
   db.doc("state/modules").onSnapshot((s) => { if (role !== "engine") modules = s.data()?.list || []; });
   db.doc("state/blocks").onSnapshot((s) => { const d = s.data(); if (!d) return; blockDays = d; if (!$("startsheet").hidden) renderBlockList(); });
-  db.doc("state/settings").onSnapshot((s) => { const d = s.data(); if (d) { voiceSettings = { voice: VOICES.some((v) => v[0] === d.voice) ? d.voice : "buttery", rate: Number(d.rate) || 1.1 }; if (!$("drawer").hidden) renderVoicePick(); } });
-  // the voice window plays samples asked for from any device
-  if (voiceView) db.doc("state/preview").onSnapshot((s) => { const d = s.data(); if (!d || !voiceStarted || d.at < voiceStarted || Date.now() - d.at > 15000) return; try { tts.stop(); } catch {} voiceQueue = voiceQueue.filter((q) => !q.preview); voiceQueue.unshift({ id: "preview", preview: true, say: d.text, voice: d.voice, rate: d.rate }); voiceBusy = false; voiceNext(); });
-  if (voiceView) return;
+  db.doc("state/settings").onSnapshot((s) => { const d = s.data(); if (d) { voiceSettings = { rate: Number(d.rate) || 1.1 }; if (!$("drawer").hidden) renderVoicePick(); } });
+  // samples and "Hear again", asked for from any device, play on the Mac through the helper
+  db.doc("state/preview").onSnapshot((s) => { const d = s.data(); if (role === "engine" && d && voiceStarted && d.at > voiceStarted && Date.now() - d.at < 15000) playPreview(d); });
   if (desktop?.fs) {
     // wait for the first session snapshot so a running session resumes
     await new Promise((r) => { const t0 = Date.now(); const iv = setInterval(() => { if (session !== null || Date.now() - t0 > 2500) { clearInterval(iv); r(); } }, 100); });
