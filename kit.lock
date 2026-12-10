@@ -1,8 +1,9 @@
 {
-  "version": "0.2.0",
-  "commit": "f7a00c7fdb51dae74b001b3a79ae33862d76596d",
+  "version": "0.3.0",
+  "commit": "057664aff442adbe9e25771ebf298a6d705e5ed6",
   "blocks": {
     "cap": "40c05a066e0b2868",
+    "dbport": "46166a1b6e3c2cb4",
     "duck": "6055c877113d9dc5",
     "sessions": "1a1a5ea60e4e5a5f",
     "sleep": "dd79415133f85661",
