@@ -9,6 +9,6 @@
     "embed": "node scripts/kit.js",
     "embed-pack": "node scripts/embed-pack.js"
   },
-  "optionalDependencies": { "agent-kit": "github:Cassius2584/agent-kit#v0.1.0" },
+  "optionalDependencies": { "agent-kit": "github:Cassius2584/agent-kit#v0.2.0" },
   "engines": { "node": ">=18" }
 }
