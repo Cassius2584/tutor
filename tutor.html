@@ -2713,7 +2713,6 @@ const s = $.NSScreen.screens, mainH = s.objectAtIndex(0).frame.size.height, out 
 for (let i = 0; i < s.count; i++) { const v = s.objectAtIndex(i).visibleFrame;
   out.push({ i, vx: v.origin.x, vy: mainH - (v.origin.y + v.size.height), vw: v.size.width, vh: v.size.height }); }
 JSON.stringify(out);`, true)));
-  getScreens().catch((e) => log("screen layout: " + e.message));
   // Share the screen through macOS's own screenshot tool (⌘⇧4). Running `screencapture` from this app fails:
   // macOS checks the command itself for Screen Recording, not Claude. The system tool already has the permission.
   // Window mode presses Space so you click a window; region mode lets you drag. The new file is moved into the inbox.
