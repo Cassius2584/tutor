@@ -1686,7 +1686,7 @@ function renderPlan() {
 }
 function renderKv() {
   const kv = $("kv"); if (!kv) return; kv.replaceChildren();
-  const rows = [["Module", session?.active ? `${session.code ? session.code + " " : ""}${session.moduleTitle || ""}` : "None"], ["Started", session?.startedAt ? hhmm(session.startedAt) : "–"], ["Mac", engineState && Date.now() - engineState.beat < 15000 ? "running" : "offline"], ["Voice", voiceState && Date.now() - voiceState.at < 15000 ? `${voiceState.vis}, ${voiceState.where}` : "off"]];
+  const rows = [["Module", session?.active ? `${session.code ? session.code + " " : ""}${session.moduleTitle || ""}` : "None"], ["Started", session?.startedAt ? hhmm(session.startedAt) : "–"], ["Mac", engineState && Date.now() - engineState.beat < 15000 ? "running" : "offline"], ["Voice", voiceState && Date.now() - voiceState.at < 15000 ? (voiceState.listening ? "listening" : voiceState.speaking ? "speaking" : voiceState.available ? `${voiceState.provider === "google-chirp" ? "Chirp" : voiceState.provider || "voice"} · ready` : "off: " + (voiceState.reason || "unavailable"))  : "off"]];
   if (session?.savedTo) rows.push(["Saved to", session.savedTo.replace(/^.*\/Claude\//, "")]);
   for (const [k, v] of rows) { const a = document.createElement("span"); a.textContent = k; const b = document.createElement("span"); b.textContent = v; kv.append(a, b); }
 }
@@ -2147,10 +2147,14 @@ let pastSessions = [], histLoaded = false;
 const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
 const engineLive = () => !!engineState && Date.now() - engineState.beat < 15000;
 const dayTime = (t) => t ? `${new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} ${hhmm(t)}` : "";
+// Past sessions disables Reopen while the Mac app's heartbeat is stale; redraw the list the moment that flips (the heartbeat arrives after the drawer is first drawn)
+let histCan = null;
+function histLiveCheck() { const now = !!(engineLive()); if (histCan !== null && histCan !== now && !$("drawer").hidden) renderHistory(); histCan = now; }
+setInterval(histLiveCheck, 3000);
 function renderHistory() {
   const box = $("hist"); if (!box) return; box.replaceChildren();
   if (!pastSessions.length) { box.append(mk("span", null, "Saved sessions appear here, to reopen or discard.")); return; }
-  const can = engineLive(), off = can ? "" : "Open Tutor on your Mac first";
+  const can = (histCan = !!(engineLive())), off = can ? "" : "Open Tutor on your Mac first";
   for (const h of pastSessions) {
     const now = !!(session?.active && session.id === h.id);
     const d = mk("div", "h" + (now ? " live" : "")); const b = mk("b"); if (now) b.append(mk("span", "tag", "Open now"));
@@ -2162,7 +2166,7 @@ function renderHistory() {
     d.append(c); box.append(d);
   }
 }
-async function request(r) { if (!db) return; await db.collection("requests").add({ ...r, at: Date.now() }).catch((e) => log("request failed: " + (e.code || e.message))); }
+async function request(r) { if (!db) return; await db.collection("requests").add(JSON.parse(JSON.stringify({ ...r, at: Date.now() }))) /* the store rejects undefined fields (prev: undefined) */.catch((e) => log("request failed: " + (e.code || e.message))); }
 function keepSheet(title, note, buttons, discard) {
   $("keep-title").textContent = title; $("keep-note").textContent = note;
   $("keep-list").hidden = !discard;
@@ -3294,7 +3298,7 @@ function drawIcon() {
   try { desktop?.app?.dock?.setIcon?.(drawIcon())?.catch?.(() => {}); } catch {}
   if (!db) { $("status-text").textContent = "Sign in to use this"; return; }
   db.doc("state/session").onSnapshot((s) => { const d = s.data(); if (role !== "engine" || !session) session = d || null; else if (d && d.id !== session.id) session = d; else if (d) session = { ...session, ...d }; bindSession(); placeEarlier(); renderTop(); if (!$("drawer").hidden) renderHistory(); });
-  db.doc("state/engine").onSnapshot((s) => { engineState = s.data() || null; renderTop(); });
+  db.doc("state/engine").onSnapshot((s) => { engineState = s.data() || null; renderTop(); histLiveCheck(); });
   db.doc("state/history").onSnapshot((s) => { histLoaded = true; const l = s.data()?.list; if (Array.isArray(l)) { pastSessions = l; if (!$("drawer").hidden) renderHistory(); } }, () => {});
   db.doc("state/voice").onSnapshot((s) => { voiceState = s.data() || null; renderTop(); if (!$("drawer").hidden) renderVoicePick(); });
   db.doc("state/pack").onSnapshot((s) => { if (role !== "engine") applyPackInfo(s.data()); });

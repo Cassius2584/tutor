@@ -23,7 +23,7 @@ const stub = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitiv
 class Store {
   constructor() { this.docs = new Map(); this.subs = []; this.seq = 0; }
   has(p) { return this.docs.has(p); }
-  put(p, data, type) { if (process.env.SMOKE_DEBUG) console.log("put", p); const had = this.docs.has(p); this.docs.set(p, JSON.parse(JSON.stringify(data))); this.fire(p, type || (had ? "modified" : "added")); }
+  put(p, data, type) { if (/^requests\//.test(p) && /undefined/.test(String(JSON.stringify(data, (k, v) => (v === undefined ? "undefined" : v))))) throw new Error("undefined field in " + p); if (process.env.SMOKE_DEBUG) console.log("put", p); const had = this.docs.has(p); this.docs.set(p, JSON.parse(JSON.stringify(data))); this.fire(p, type || (had ? "modified" : "added")); }
   del(p) { if (this.docs.delete(p)) this.fire(p, "removed"); }
   fire(p, type) { for (const s of this.subs) if (s.match(p)) queueMicrotask(() => s.emit(p, type)); }
   snapOf(p) { const d = this.docs.get(p); return { id: p.split("/").pop(), exists: !!d, data: () => (d ? JSON.parse(JSON.stringify(d)) : undefined) }; }
@@ -68,10 +68,10 @@ const desktop = new Proxy(realDesktop, { get: (t, k) => (k in t ? t[k] : k === "
 const uploaded = []; const fakeAssets = { upload: async (blob) => { const bytes = new Uint8Array(await blob.arrayBuffer()); const id = "new" + (uploaded.length + 1) + "x".repeat(6); uploaded.push({ id, type: blob.type, bytes }); return { id }; } };
 const win = { claude: { use: async (name) => (name === "db" ? store : name === "desktop" ? desktop : name === "assets" ? fakeAssets : stub) }, addEventListener() {} };
 const elOf = (over) => new Proxy(function () {}, { get: (_, k) => (k in over ? over[k] : stub[k]), set: (_, k, v) => { over[k] = v; return true; }, apply: () => stub });
-const els = { "imp-path": elOf({ value: "" }), "imp-note": elOf({ textContent: "" }), "imp-over": elOf({ checked: false }), "imp-run": elOf({ disabled: false }), "imp-bar": elOf({ hidden: true, value: 0, max: 1 }) };
+const els = { "drawer": elOf({ hidden: false }), "imp-path": elOf({ value: "" }), "imp-note": elOf({ textContent: "" }), "imp-over": elOf({ checked: false }), "imp-run": elOf({ disabled: false }), "imp-bar": elOf({ hidden: true, value: 0, max: 1 }) };
 let ticked = [];
 const doc = new Proxy({ visibilityState: "hidden", hidden: true, hasFocus: () => false, documentElement: stub, addEventListener() {}, getElementById: (id) => els[id] || stub, querySelectorAll: (sel) => (/input\[data-key\]/.test(sel) ? ticked.map((k) => ({ checked: true, dataset: { key: k } })) : []) }, { get: (t, k) => (k in t ? t[k] : stub) });
-const src = (blocks[0] + "\n" + blocks[1]) + "\n;globalThis.__eng = { getSession: () => session, imp, impLoadText, impPreview, impRun, impOpen, impFindLatest, dbportBuildExport, dbportFinishExport, getHist: () => pastSessions };";
+const src = (blocks[0] + "\n" + blocks[1]) + "\n;let __rh = 0; { const orig = renderHistory; renderHistory = (...a) => { __rh++; return orig(...a); }; } globalThis.__eng = { rhCount: () => __rh, getSession: () => session, imp, impLoadText, impPreview, impRun, impOpen, reopenAsk, request, engineLive, impFindLatest, dbportBuildExport, dbportFinishExport, getHist: () => pastSessions };";
 new Function("document", "window", "localStorage", "location", "navigator", "matchMedia", "ResizeObserver", "requestAnimationFrame", "getComputedStyle", "innerHeight", "innerWidth", "Option", "rough", src)(
   doc, win, { getItem: () => null, setItem() {} }, { hash: "", href: "" }, { userAgent: "node" }, () => ({ matches: false, addEventListener() {} }), class { observe() {} }, (f) => setTimeout(f, 0), () => ({ display: "block" }), 800, 1200, function Option() { return stub; }, rough);
 const E = () => globalThis.__eng;
@@ -106,6 +106,11 @@ const PNG = Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10, 9, 8, 7, 6]);
   t("the newest TUTOR export in ~/Downloads is found", await E().impFindLatest(), file);
   await E().impOpen(); t("the path box is prefilled", els["imp-path"].value, "~/Downloads/tutor-export-2026-12-10.json");
 
+  // the Past sessions list is redrawn when the Mac app's heartbeat flips (it was drawn stale before the first beat arrived)
+  store.put("state/engine", { beat: Date.now() - 60000, id: "x", startedAt: 1 }); await sleep(100); const rh0 = E().rhCount();
+  store.put("state/engine", { beat: Date.now(), id: "x", startedAt: 1 });
+  await until("history redrawn when the engine becomes live", () => E().rhCount() > rh0, 5000);
+  t("history is redrawn when the heartbeat flips", E().rhCount() > rh0, true);
   const before = JSON.stringify([...store.docs]);
   const plan = await E().impPreview();
   t("preview is ok", plan.ok, true);
@@ -132,14 +137,16 @@ const PNG = Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10, 9, 8, 7, 6]);
   const r2 = await E().impRun(); t("second import writes nothing", [r2.written, uploaded.length, JSON.stringify([...store.docs]) === snap], [0, 1, true]);
 
   // reopen: the session comes back with its chat, plan and the tutor's saved conversation id
-  await requests({ kind: "reopen", id: "202601010900-live" });
+  const h0 = E().getHist().find((h) => h.id === "202601010900-live"); t("reopen button path: the imported open entry has no saved log, as the old app left it", [h0.kept, h0.live], [true, false]);
+  t("the engine counts as live, so Reopen is enabled", E().engineLive(), true);
+  E().reopenAsk(h0); // what the Reopen button calls; the request goes through the strict store
   const s = await until("the imported open session is reopened", () => E().getSession()?.active && E().getSession().id === "202601010900-live" && E().getSession(), 15000);
   t("reopen: the plan comes back", s.plan.goals, ["g1"]);
   await until("the tutor is started on its saved conversation", () => procs.some((p) => p.args.includes("--resume") && p.args[p.args.indexOf("--resume") + 1] === U), 10000);
   t("reopen: the tutor resumes its own conversation", true, true);
   await until("listed as live", () => E().getHist().find((h) => h.id === "202601010900-live")?.live === true, 10000);
   t("reopen: the chat of the old app is what the page binds to", store.inCol("sessions/202601010900-live/chat").length >= 2, true);
-  await requests({ kind: "reopen", id: "202601010800-clos", prev: "save" });
+  await E().request({ kind: "reopen", id: "202601010800-clos", prev: "save" });
   await until("the closed one reopens after the open one is saved", () => E().getSession()?.id === "202601010800-clos" && E().getSession().active, 20000);
   t("reopen: the closed session opens from its kept doc", E().getSession().topic, "Closed topic");
   t("nothing real was started", true, true);
