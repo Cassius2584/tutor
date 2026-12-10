@@ -1,0 +1,51 @@
+{
+  "name": "Maths",
+  "subject": "maths",
+  "version": 1,
+  "topicWord": "module",
+  "modes": [
+    { "id": "open", "label": "Open session", "blurb": "Ask anything; the tutor picks the approach.", "model": "", "enabled": true },
+    { "id": "learn", "label": "Notes: learn new results", "blurb": "Unpack each result, then a closed-book recall check on paper.", "model": "sonnet", "enabled": true },
+    { "id": "proofs", "label": "Proofs: the four stages", "blurb": "Works at the stage the session names; updates the proof tracker if there is one.", "model": "opus", "enabled": true },
+    { "id": "derive", "label": "Derivations", "blurb": "Given and Want, attempt from memory, then use it on numbers.", "model": "opus", "enabled": true },
+    { "id": "practice", "label": "Problems", "blurb": "You attempt cold on paper; hints only when asked; strict marking.", "model": "opus", "enabled": true },
+    { "id": "consolidate", "label": "Consolidate", "blurb": "Rebuild method cards and statements from memory.", "model": "sonnet", "enabled": true },
+    { "id": "review", "label": "Recall drill", "blurb": "Rapid mixed questions, word-for-word statements, misses come back.", "model": "sonnet", "enabled": true },
+    { "id": "flashcards", "label": "Flashcard quiz", "blurb": "Your cards, one at a time, strict on wording.", "model": "sonnet", "enabled": true },
+    { "id": "exam", "label": "Timed paper", "blurb": "Exam timing, no help until the end, then strict marking.", "model": "opus", "enabled": true },
+    { "id": "mark", "label": "Marking", "blurb": "Mark a paper you've sat, point by point, and log lost marks.", "model": "opus", "enabled": true },
+    { "id": "fix", "label": "Weak spots", "blurb": "Fresh variants of what you got wrong, re-taught only where it fails.", "model": "opus", "enabled": true }
+  ],
+  "studyLayout": {
+    "root": "",
+    "topicPattern": "",
+    "overview": "MODULE.md",
+    "chapters": "chapters",
+    "definitions": "definitions",
+    "lectures": "lectures",
+    "coursework": "coursework",
+    "resources": "resources",
+    "flashcards": "flashcards/obsidian",
+    "practice": "practice.md",
+    "proofTracker": "proof-tracker.md",
+    "proofMoves": "proof-moves.md",
+    "proofTiers": "proof-tiers.md",
+    "derivationTiers": "derivation-tiers.md",
+    "sessions": "tutor",
+    "concepts": ""
+  },
+  "defaultPerMark": 1.8,
+  "perMark": {},
+  "variants": [],
+  "timetable": {
+    "obsidian-full-calendar": {
+      "dir": "timetable",
+      "blocks": "blocks",
+      "done": "done",
+      "doneScript": "timetable/done.py",
+      "python": "python3",
+      "revisionPlan": "timetable/revision-plan.md",
+      "studyMethod": ""
+    }
+  }
+}

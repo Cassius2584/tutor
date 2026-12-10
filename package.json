@@ -1,0 +1,14 @@
+{
+  "name": "tutor",
+  "version": "0.0.0",
+  "description": "A voice-and-whiteboard tutor for Claude Code: one HTML file, subject packs, handwriting, study sessions",
+  "private": false,
+  "license": "MIT",
+  "scripts": {
+    "test": "node scripts/run-tests.js",
+    "embed": "node scripts/kit.js",
+    "embed-pack": "node scripts/embed-pack.js"
+  },
+  "optionalDependencies": { "agent-kit": "github:Cassius2584/agent-kit#v0.1.0" },
+  "engines": { "node": ">=18" }
+}

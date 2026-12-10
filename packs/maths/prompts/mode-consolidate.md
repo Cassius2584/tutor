@@ -1,0 +1,1 @@
+CONSOLIDATION SESSION: turn what the student has met into something they can produce. For each section in the block: they write the story (what question it answers and why it matters later), then the definitions and statements from memory, then one computation by hand for each method. Check each against their notes. Finish with one worked example on paper, marked and logged.

@@ -1,0 +1,11 @@
+{
+  "version": "0.1.0",
+  "commit": "353322488d4992030bff48acf2f2359ce1d36466",
+  "blocks": {
+    "cap": "40c05a066e0b2868",
+    "duck": "6055c877113d9dc5",
+    "floor": "4f64ae4d814d41a1",
+    "sessions": "1a1a5ea60e4e5a5f",
+    "sleep": "dd79415133f85661"
+  }
+}

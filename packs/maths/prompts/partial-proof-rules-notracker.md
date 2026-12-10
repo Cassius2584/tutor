@@ -1,0 +1,1 @@
+This {{topicWord}} has no proof tracker: use {{P}}/{{derivationTiers}} for what the student must reproduce (Tier A from memory, Tier B from the key idea), if it exists. Same stages: Given and Want, a closed-book attempt, hint ladder, mark strictly, then the one-sentence key idea.
