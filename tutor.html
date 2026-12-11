@@ -148,6 +148,8 @@ button:focus-visible, textarea:focus-visible, select:focus-visible, input:focus-
 .talkbtn[data-on="1"] { border-color: var(--m-red); color: var(--m-red); }
 .talkbtn[data-on="1"]::before { background: var(--m-red); animation: pulse 0.9s ease-in-out infinite; }
 .talkbtn:disabled { opacity: 0.5; cursor: default; }
+.mutebtn::before { display: none; }
+.mutebtn[aria-pressed="true"] { border-color: var(--m-red); color: var(--m-red); }
 .cam { position: relative; }
 .cam input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 .hint { grid-column: 1 / -1; font-size: 0.75rem; color: var(--muted); padding: 0 6px 2px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
@@ -414,7 +416,7 @@ mjx-assistive-mml { position: absolute !important; top: 0; left: 0; clip: rect(1
     <button class="hintbtn" id="hintbtn" type="button" title="Ask for a hint. Press again for a bigger one: nudge, next step, full solution"><span class="t">Hint</span><span class="lv" aria-hidden="true"><i></i><i></i><i></i></span></button>
     </div>
     <textarea id="msg" rows="1" placeholder="Type to your tutor. Maths in dollars, like $x^2 \equiv a$" aria-label="Message to your tutor"></textarea>
-    <div class="rtools"><button class="talkbtn" id="talk" type="button" hidden title="Talk to your tutor (Control+Option+M). Press again to stop. Talking stops the tutor mid-sentence.">Talk</button><button class="send" id="send" type="submit" disabled>Send</button></div>
+    <div class="rtools"><button class="talkbtn" id="talk" type="button" hidden title="Talk to your tutor (Control+Option+M). Press again to stop. Talking stops the tutor mid-sentence.">Talk</button><button class="talkbtn mutebtn" id="mute" type="button" hidden aria-pressed="false" title="Mute the tutor's voice. Replies still appear as text; the menu bar item has the same switch.">Mute</button><button class="send" id="send" type="submit" disabled>Send</button></div>
     <div class="hint" id="hint"></div>
   </form>
 </div>
@@ -2342,13 +2344,14 @@ $("newsession").onclick = newSession;
    VOICE (the background helper): the tutor's replies and push-to-talk, through the voice client. In the Tutor window
    (the Mac app); no floating window. Typing always works.
    ========================================================================= */
-let vc = null, tv = null, voiceStarted = 0, vListening = false, vSpeaking = false, vLastError = "", talkS = { phase: "idle" };
+let vc = null, tv = null, voiceStarted = 0, vListening = false, vSpeaking = false, vMuted = false, vLastError = "", talkS = { phase: "idle" };
 const vSpeaks = new Map(); // request id -> the chat message it speaks
 function vlog(t) { log("voice: " + t); }
 function vReport() {
   const st = vc ? vc.state() : { available: false, reason: "Voice hasn't started." };
-  db?.doc("state/voice").set({ at: Date.now(), available: !!st.available, reason: st.reason || "", provider: PROFILE.voice.provider, listening: vListening, speaking: vSpeaking, lastError: vLastError }).catch(() => {});
+  db?.doc("state/voice").set({ at: Date.now(), available: !!st.available, reason: st.reason || "", provider: PROFILE.voice.provider, muted: vMuted, listening: vListening, speaking: vSpeaking, lastError: vLastError }).catch(() => {});
   const b = $("talk"); if (b) { b.dataset.on = vListening ? "1" : "0"; b.textContent = vListening ? "Listening…" : "Talk"; }
+  const mb = $("mute"); if (mb) { mb.setAttribute("aria-pressed", vMuted ? "true" : "false"); mb.textContent = vMuted ? "Muted" : "Mute"; }
 }
 function voiceOnChat(m) {
   if (!voiceStarted || !tv) return;
@@ -2357,7 +2360,7 @@ function voiceOnChat(m) {
   if (m.from === "tutor" && m.say && !m.spokenAt && m.at >= voiceStarted) tutorSpeak(m);
 }
 async function tutorSpeak(m, opts = {}) {
-  if (!tv) return null;
+  if (!tv || (vMuted && !m.preview)) return null; // muted replies are not marked as spoken, and are not read out later; a sample you asked for still plays
   const id = "m" + String(m.id || Math.random().toString(36).slice(2, 8)) + "-" + Date.now().toString(36);
   vSpeaks.set(id, m);
   const r = await tv.speak(String(m.say).slice(0, 1900), { id, rate: Math.min(1.5, Math.max(0.7, Number(m.rate || opts.rate || voiceSettings.rate) || 1.1)) });
@@ -2368,11 +2371,19 @@ async function tutorSpeak(m, opts = {}) {
 }
 // a sample or "Hear again" asked for from any device plays here
 function playPreview(d) { if (!tv) return; tv.bargeIn(); tutorSpeak({ id: "", say: d.text || SAMPLES[0], preview: true }, { rate: d.rate }); }
+// mute: the tutor stops talking at once and stays quiet (replies still arrive as text) until unmuted; kept across restarts
+function setMuted(on) {
+  vMuted = !!on; try { localStorage.setItem("tutorVoiceMuted", vMuted ? "1" : "0"); } catch {}
+  if (vMuted && tv) tv.bargeIn();
+  vlog(vMuted ? "tutor voice muted" : "tutor voice on"); vReport();
+}
 // start the helper (the Mac app calls this once the profile is loaded); with provider none or no helper this is a quiet no-op that says why
 async function startVoice() {
+  try { vMuted = localStorage.getItem("tutorVoiceMuted") === "1"; } catch {}
   vc = createVoiceClient({ desktop, voice: PROFILE.voice, app: "tutor", home: HOME, log });
   tv = tutorVoice(vc, PROFILE.voice);
-  vc.on("started", () => { vSpeaking = true; duck(true); vReport(); renderTop(); });
+  // "started" comes before the audio is fetched: on a slow connection, turning the music down then left a silent gap, so wait for the first audio
+  vc.on("first_audio", () => { vSpeaking = true; duck(true); vReport(); renderTop(); });
   const ended = () => { vSpeaking = false; duck(false); vReport(); renderTop(); };
   vc.on("done", ended); vc.on("stopped", ended);
   vc.on("first_audio", (m) => vlog(`first audio ${m.ms} ms`));
@@ -3115,6 +3126,7 @@ async function runEngine() {
   }
   setupMac();
   $("talk").hidden = false; $("talk").onclick = () => talkToggle().catch((e) => log("talk: " + (e.message || e)));
+  $("mute").hidden = false; $("mute").onclick = () => setMuted(!vMuted);
   // this window is the one in use: tell the helper, so the tutor's speech takes priority over Crew Room's. Control+Option+M also works here if the global shortcut was taken.
   window.addEventListener("focus", () => tv?.focus());
   document.addEventListener("keydown", (e) => { if (e.ctrlKey && e.altKey && e.code === "KeyM" && !e.repeat) { e.preventDefault(); talkToggle().catch((er) => log("talk: " + (er.message || er))); } });
@@ -3403,6 +3415,7 @@ end tell`);
     { label: "Type to the tutor   ⌃⌥T", click: typeNow },
     { label: "Share a window   ⌃⌥S", click: () => shareScreen(false) },
     { label: "Share a region…", click: () => shareScreen(true) },
+    { label: "Mute tutor voice   ⌃⌥V", type: "checkbox", checked: vMuted, click: () => setMuted(!vMuted) },
     { type: "separator" },
     { label: "New session…", click: async () => { await desktop.window.show().catch(() => {}); newSession(); } },
     ...(session?.active ? [{ label: "Save and close this session", click: () => endSession() }] : []),
@@ -3415,12 +3428,12 @@ end tell`);
   ];
   let trayKey = "";
   setInterval(() => {
-    const title = !session?.active ? "√ Tutor" : vListening ? "● Listening" : session.status === "ready" || !session.status ? "√ Tutor" : "√ " + (STATUS[session.status] || "Tutor").split(" ")[0];
-    const key = title + "|" + (session?.active ? 1 : 0) + "|" + pastSessions.length + "|" + (vListening ? 1 : 0);
+    const title = (vMuted ? "🔇 " : "") + (!session?.active ? "√ Tutor" : vListening ? "● Listening" : session.status === "ready" || !session.status ? "√ Tutor" : "√ " + (STATUS[session.status] || "Tutor").split(" ")[0]);
+    const key = title + "|" + (session?.active ? 1 : 0) + "|" + pastSessions.length + "|" + (vListening ? 1 : 0) + "|" + (vMuted ? 1 : 0);
     if (key === trayKey) return; trayKey = key;
     desktop.tray.set({ title, toolTip: "Tutor", menu: menu() }).catch((e) => log("menu bar item: " + (e.message || e)));
   }, 1000);
-  for (const [acc, fn, label] of [["Control+Alt+M", () => talkToggle().catch((e) => log("talk: " + (e.message || e))), "talk (press again to stop)"], ["Control+Alt+T", typeNow, "type"], ["Control+Alt+S", () => shareScreen(false), "share my window"], ["Control+Alt+B", () => board(!boardBig), "board size"]]) {
+  for (const [acc, fn, label] of [["Control+Alt+M", () => talkToggle().catch((e) => log("talk: " + (e.message || e))), "talk (press again to stop)"], ["Control+Alt+T", typeNow, "type"], ["Control+Alt+S", () => shareScreen(false), "share my window"], ["Control+Alt+B", () => board(!boardBig), "board size"], ["Control+Alt+V", () => setMuted(!vMuted), "mute the tutor (press again to unmute)"]]) {
     desktop.globalShortcut.register(acc, fn).then((ok) => log(`${acc.replace("Alt", "Option")} ${ok ? "→ " + label : "is taken by another app"}`)).catch((e) => log("shortcuts: " + (e.message || e)));
   }
 }
