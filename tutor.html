@@ -2618,8 +2618,8 @@ async function loadModules() {
   modules = out; await engineWrite("state/modules", { list: out, at: Date.now() });
 }
 
-// the timetable for yesterday to a week ahead: maths modules' study blocks, open and done, with the session type each one runs as
-const blockCache = new Map();
+// the timetable from two weeks back to a week ahead (so a missed block can still be started): maths modules' study blocks, open and done, with the session type each one runs as
+const blockCache = new Map(), BLOCK_DAYS_BACK = 14;
 async function loadBlocks() {
   if (TT.kind === "none") { blockCache.clear(); blockDays = { days: {}, at: Date.now() }; await engineWrite("state/blocks", blockDays); return; }
   const all = [];
@@ -2628,7 +2628,7 @@ async function loadBlocks() {
     for (const n of names) { try { const b = parseBlock(await desktop.fs.readFile(`${dir}/${n}`, "utf8"), n.replace(/\.md$/, "")); if (b) all.push({ ...b, done }); } catch {} }
   }
   const days = {}; blockCache.clear();
-  for (let i = -1; i <= 7; i++) {
+  for (let i = -BLOCK_DAYS_BACK; i <= 7; i++) {
     const d = new Date(); d.setDate(d.getDate() + i); const day = isoDay(d);
     days[day] = all.filter((b) => occursOn(b, day) && modules.some((m) => m.code === b.code && m.maths)).sort((a, b) => (hmMins(a.start) ?? 0) - (hmMins(b.start) ?? 0))
       .map((b) => { const x = { slug: b.slug, title: b.title, task: b.task, code: b.code, codes: b.codes, start: b.start, end: b.end, note: b.note, mode: modeEnabled(modeOf(b.task)), done: b.done, date: day }; blockCache.set(day + "|" + b.slug, x); return x; });
