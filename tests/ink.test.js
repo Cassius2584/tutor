@@ -20,7 +20,7 @@ t("finger draws when no pen has been used", P.inkAccepts({ ...base, type: "touch
 t("finger ignored once a pen was seen", P.inkAccepts({ ...base, type: "touch", penSeen: true }), "ignore");
 t("finger ignored while the pen is down", P.inkAccepts({ ...base, type: "touch", penDown: true }), "ignore");
 t("finger ignored just after the pen lifts", P.inkAccepts({ ...base, type: "touch", penAt: 9500 }), "ignore");
-t("two fingers scroll, even with a pen around", [P.inkAccepts({ ...base, type: "touch", touches: 2 }), P.inkAccepts({ ...base, type: "touch", touches: 2, penSeen: true, penDown: true })], ["scroll", "scroll"]);
+t("two fingers never draw (a palm is not a stroke, and nothing on the pad scrolls)", [P.inkAccepts({ ...base, type: "touch", touches: 2 }), P.inkAccepts({ ...base, type: "touch", touches: 2, penSeen: true, penDown: true })], ["ignore", "ignore"]);
 
 // simplify
 const line = Array.from({ length: 50 }, (_, i) => ({ x: i / 49, y: 0.5 + (i % 2) * 0.00001, p: 0.5, t: i * 8 }));

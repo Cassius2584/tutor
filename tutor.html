@@ -72,7 +72,15 @@ button:focus-visible, textarea:focus-visible, select:focus-visible, input:focus-
 .boardwrap { min-height: 0; display: grid; grid-template-rows: 1fr auto; border-radius: 10px; background: var(--frame); padding: 11px 11px 0; box-shadow: var(--shadow); }
 .board { min-height: 0; overflow-y: auto; background-color: var(--board); background-image: radial-gradient(var(--board-grain) 1px, transparent 1px); background-size: 5px 5px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--frame-edge), inset 0 2px 10px rgba(0,0,0,0.07); padding: 22px clamp(16px, 4vw, 44px) 30px; color: var(--m-ink); display: grid; align-content: start; gap: 30px; scroll-behavior: smooth; }
 .boardwrap { position: relative; }
-.inkpad { position: absolute; z-index: 5; touch-action: none; cursor: crosshair; border-radius: 3px; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; background: color-mix(in srgb, var(--m-blue) 3%, transparent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--m-blue) 35%, transparent); }
+.inkwrap { position: relative; flex: 0 0 auto; height: 50vh; margin-top: 8px; border-radius: 4px; overflow: hidden; background-color: var(--board); background-image: linear-gradient(to bottom, transparent calc(100% - 1px), color-mix(in srgb, var(--m-blue) 13%, transparent) 0); background-size: 100% 40px; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--m-blue) 35%, transparent); }
+.inkwrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.inkpad { touch-action: none; cursor: crosshair; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.inkwet { pointer-events: none; }
+.boardwrap[data-ink="on"] .board { min-height: 72px; }
+.inkbar[data-on="true"] { position: static; max-width: none; padding: 8px 0 0; justify-content: space-between; }
+.inkbar[data-on="true"] .inkgrp { justify-content: flex-start; box-shadow: none; }
+/* on a touch screen (an iPad used as the writing tablet) the sheet takes the full width while Write is on; the conversation comes back with Done writing */
+@media (pointer: coarse) and (min-width: 901px) { .main:has(.boardwrap[data-ink="on"]) { grid-template-columns: minmax(0, 1fr); } .main:has(.boardwrap[data-ink="on"]) .rail { display: none; } }
 .inkpad[data-tool="eraser"] { cursor: cell; }
 .inkbar { position: absolute; z-index: 6; bottom: 34px; right: 24px; max-width: calc(100% - 48px); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; align-items: center; }
 .inkbar[data-on="true"] .inkgrp { display: flex; }
@@ -298,6 +306,40 @@ mjx-assistive-mml { position: absolute !important; top: 0; left: 0; clip: rect(1
 @media (max-width: 520px) { .hintbtn span.t { display: none; } .quizpill .lbl-long { display: none; }
   .chip { width: calc(50% - 12px); min-height: 88px; } .chat { padding-left: 40px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+/* Results panel: the statements and formulas from the chapter note, docked beside the board (overlay on narrower screens) */
+.resbtn { height: 36px; padding: 0 13px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-weight: 700; font-size: 0.85rem; flex: none; }
+.resbtn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.results { min-height: 0; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; min-width: 0; }
+.results header { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px 10px 14px; border-bottom: 1px solid var(--line); font-family: var(--f-disp); font-size: 0.8rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+.results .rbtns { display: flex; gap: 6px; align-items: center; }
+.results .rbtns > button:not(.iconbtn) { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 4px 9px; font-size: 0.78rem; font-weight: 600; font-family: var(--f-ui); text-transform: none; letter-spacing: 0; }
+.results .iconbtn { width: 30px; height: 30px; border-radius: 9px; }
+.results .rtop { display: grid; gap: 6px; padding: 10px 12px 6px; }
+.results select, .results input[type=search] { font: inherit; font-size: 0.88rem; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; min-width: 0; width: 100%; box-sizing: border-box; }
+.results .rkinds { display: flex; flex-wrap: wrap; gap: 5px; padding: 2px 12px 8px; border-bottom: 1px solid var(--line); }
+.results .rkinds button { border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px; padding: 2px 10px; font-size: 0.76rem; font-weight: 700; }
+.results .rkinds button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 13%, var(--panel)); border-color: var(--accent); color: var(--accent); }
+.results .rlist { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 12px 18px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; color: var(--m-ink); }
+.rsec { position: sticky; top: 0; z-index: 1; margin: 8px -12px 0; padding: 6px 12px; background: var(--panel); border-bottom: 1px solid var(--line); font-size: 0.74rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.ritem { min-width: 0; border: 1px solid var(--line); border-left-width: 4px; border-radius: 10px; background: var(--board); color: var(--m-ink); }
+.ritem[data-k="def"] { border-left-color: var(--m-blue); } .ritem[data-k="thm"] { border-left-color: #8a4fbf; } .ritem[data-k="test"] { border-left-color: var(--m-green); } .ritem[data-k="topic"] { border-left-color: var(--warn); } .ritem[data-k="eg"] { border-left-color: #14808a; }
+.ritem > summary { cursor: pointer; padding: 7px 10px; display: grid; gap: 1px; list-style: none; }
+.ritem > summary::-webkit-details-marker { display: none; }
+.ritem .rh { font-weight: 700; font-size: 0.9rem; line-height: 1.3; }
+.ritem .rl { font-size: 0.74rem; color: var(--muted); }
+.ritem .rbody { min-width: 0; padding: 0 10px 9px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; font-size: 0.9rem; line-height: 1.45; overflow-wrap: anywhere; }
+.ritem .rbody .bm { font-size: 1rem; padding-left: 0.4em; }
+.ritem .rbody table { border-collapse: collapse; font-size: 0.85rem; display: block; overflow-x: auto; }
+.ritem .rbody th, .ritem .rbody td { border: 1px solid var(--line); padding: 3px 8px; text-align: left; }
+.ritem .rbody ul { margin: 0; padding-left: 1.2em; }
+.rempty { color: var(--muted); font-size: 0.88rem; padding: 14px 4px; }
+.main[data-res="on"] { grid-template-columns: minmax(0, 1fr) clamp(300px, 25%, 420px) clamp(330px, 26%, 480px); }
+@media (max-width: 1099px) {
+  .main[data-res="on"] { grid-template-columns: minmax(0, 1fr) clamp(340px, 32%, 580px); }
+  .results { position: fixed; z-index: 14; top: 0; right: 0; bottom: 0; width: min(440px, 100%); border-radius: 0; }
+}
+@media (max-width: 900px) { .main[data-res="on"] { grid-template-columns: minmax(0, 1fr); } .resbtn { padding: 0 9px; } }
 /* new session button, the keep-or-discard question, past sessions */
 .newbtn { height: 36px; padding: 0 12px 0 9px; display: inline-flex; align-items: center; gap: 6px; flex: none; white-space: nowrap; border: 1px solid var(--accent); border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 0.85rem; }
 .newbtn svg { width: 16px; height: 16px; }
@@ -369,6 +411,7 @@ mjx-assistive-mml { position: absolute !important; top: 0; left: 0; clip: rect(1
     <span class="pill quizpill" id="quizpill" hidden title="This session's quiz score"><span><span class="lbl-long">Quiz </span><b id="quiz-score">0/0</b><span id="quiz-streak"></span></span></span>
     <span class="pill blockpill" id="blockpill" role="button" tabindex="0" hidden><span id="block-mode"></span><b id="block-left"></b></span>
     <span class="pill" id="status" data-s="offline"><span class="dot"></span><span id="status-text">Connecting</span></span>
+    <button class="resbtn" id="resbtn" type="button" hidden aria-pressed="false" title="Definitions, results and methods from your chapter notes, always in view">Results</button>
     <button class="newbtn" id="newsession" type="button" aria-label="New session" title="New session"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">New session</span></button>
     <button class="iconbtn" id="menu" type="button" aria-label="Session and settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
@@ -382,7 +425,6 @@ mjx-assistive-mml { position: absolute !important; top: 0; left: 0; clip: rect(1
           <p id="empty-text">I'll talk it through and write the maths up here. Send a photo of your working and I'll mark it.</p>
         </div>
       </div>
-      <canvas class="inkpad" id="inkpad" hidden aria-label="Handwriting pad"></canvas>
       <div class="inkbar" id="inkbar" data-on="false">
         <div class="inkgrp" id="inktools" role="toolbar" aria-label="Handwriting tools">
           <button type="button" id="ink-pen" data-t="pen" aria-pressed="true" title="Pen: press harder for a thicker line">Pen</button>
@@ -396,10 +438,17 @@ mjx-assistive-mml { position: absolute !important; top: 0; left: 0; clip: rect(1
           <select id="ink-idle" aria-label="Seconds of pause before sending" hidden><option value="2">2 s</option><option value="3">3 s</option><option value="4">4 s</option><option value="6">6 s</option><option value="10">10 s</option></select>
           <button type="button" class="inkgo" id="ink-send" disabled>Send</button>
         </div>
-        <button type="button" id="ink-toggle" aria-pressed="false" title="Write on the board with a pencil, finger or mouse">Write</button>
+        <button type="button" id="ink-toggle" aria-pressed="false" title="Open a blank sheet under the board to write on with a pencil, finger or mouse">Write</button>
       </div>
+      <div class="inkwrap" id="inkwrap" hidden><canvas class="inkpad" id="inkpad" aria-label="Handwriting pad"></canvas><canvas class="inkwet" id="inkwet" aria-hidden="true"></canvas></div>
       <div class="ledge" aria-hidden="true"><span class="eraser"></span><i></i><i></i><i></i></div>
     </div>
+    <aside class="results" id="results" hidden aria-label="Results from your notes">
+      <header><span>Results</span><span class="rbtns"><button type="button" id="res-refresh" title="Read the chapter note again">Refresh</button><button class="iconbtn" id="res-close" type="button" aria-label="Close results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></header>
+      <div class="rtop"><select id="res-ch" aria-label="Chapter"></select><input id="res-q" type="search" placeholder="Search results" aria-label="Search results" autocomplete="off" spellcheck="false"></div>
+      <div class="rkinds" id="res-kinds" role="group" aria-label="Show"></div>
+      <div class="rlist" id="res-list"></div>
+    </aside>
     <aside class="rail" aria-label="Conversation">
       <header><span>Conversation</span><span id="rail-meta"></span></header>
       <div class="plan" id="plan" hidden><div class="ph"><span>Today's plan</span><span id="plan-count"></span></div><div class="bar"><i id="plan-bar"></i></div><ul id="plan-list"></ul></div>
@@ -1107,11 +1156,11 @@ const INK_COLOURS = ["ink", "blue", "red"];
 const INK_BASE = 0.0032, INK_MAX_CHARS = 60000, INK_EXPORT_MAX = 1600;
 // pen pressure to line width (a multiple of the base width): light touch thin, hard press thick. Mouse and finger report none, so they get the middle.
 const inkWidth = (p, base = 1) => base * (0.45 + 1.1 * Math.min(1, Math.max(0.02, Number.isFinite(p) && p > 0 ? p : 0.5)));
-// what a pointer should do on the pad: draw, scroll the board (two fingers) or nothing. A finger never draws once a pen has been seen, nor while the pen is down or just lifted (palm).
+// what a pointer should do on the pad: draw or nothing. A finger never draws once a pen has been seen, nor while the pen is down or just lifted (palm), nor with a second finger down. The board above the pad scrolls on its own.
 function inkAccepts({ type, buttons = 1, penSeen = false, penDown = false, penAt = 0, now = 0, touches = 1 }) {
   if (type === "pen") return "draw";
   if (type === "touch") {
-    if (touches >= 2) return "scroll";
+    if (touches >= 2) return "ignore";
     if (penSeen || penDown || now - penAt < 800) return "ignore";
     return "draw";
   }
@@ -1571,6 +1620,81 @@ async function cap(name) {
 }
 /*KIT:cap:END*/
 
+/*RESULTS:BEGIN pure: pulling definitions, results and methods out of a chapter note (Obsidian callouts) for the Results panel */
+// inline Markdown the board can't show (links, ==marks==, *italic*, <br>) is flattened to plain text; anything inside $…$ is left alone
+function flatMd(s) {
+  return String(s).split(/(\$[^$\n]*\$)/g).map((p, i) => i % 2 ? p : p
+    .replace(/\[\[([^\]|]+)\|([^\]]*)\]\]/g, "$2").replace(/\[\[([^\]]+)\]\]/g, "$1")
+    .replace(/\[([^\]]+)\]\((?:<[^>]*>|[^)]*)\)/g, "$1").replace(/==([^=]+)==/g, "$1").replace(/<br\s*\/?>/gi, " ")
+    .replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?![*\w])/g, "$1$2")).join("");
+}
+// one chapter note → { num, title, sections: [{ h, items: [{ h, kind, label, md }] }] }. Only the top level of each def/thm/test/topic card is kept:
+// nested examples, remarks, cautions and folded proofs are left out, because the panel is for looking results up, not for rereading the chapter
+function parseResults(md, file) {
+  const lines = String(md).replace(/\r/g, "").split("\n");
+  const title = ((lines.find((l) => /^# /.test(l)) || "").replace(/^#\s+/, "").trim()) || String(file || "");
+  const num = (String(file || "").match(/^ch(?:apter)?[-_ ]?(\d+)/i) || title.match(/\bCh(?:apter)?\s*(\d+)/i) || [])[1] || "";
+  const sections = [{ h: "", items: [] }]; let heading = "";
+  for (let i = 0; i < lines.length; i++) {
+    const L = lines[i]; let m;
+    if ((m = L.match(/^## (.+?)\s*$/))) { if (/^(self-test|log)\b/i.test(m[1])) break; sections.push({ h: flatMd(m[1]), items: [] }); heading = ""; continue; }
+    if ((m = L.match(/^### (.+?)\s*$/))) { heading = flatMd(m[1]); continue; }
+    if (!(m = L.match(/^> \[!(def|thm|test|topic)\][+-]?\s*(.*)$/))) continue;
+    const body = []; let nested = false, j = i + 1;
+    for (; j < lines.length && /^>/.test(lines[j]); j++) {
+      const s = lines[j].replace(/^> ?/, "");
+      if (/^>\s*\[!/.test(s)) { nested = true; continue; }
+      if (nested) { if (s === "") nested = false; continue; }
+      body.push(s);
+    }
+    i = j - 1;
+    const label = flatMd(m[2]).trim();
+    const kind = /^example\b/i.test(label) ? "eg" : m[1];
+    const text = body.join("\n").trim();
+    if (!text) continue;
+    sections[sections.length - 1].items.push({ h: heading || label, kind, label, md: text.slice(0, 3000) });
+  }
+  return { num, title: flatMd(title), sections: sections.filter((s) => s.items.length) };
+}
+// the body of one card → blocks the panel can draw: { t: "p", s } | { t: "math", s } | { t: "table", rows } | { t: "ul", items }
+function mdBlocks(md) {
+  const L = String(md).split("\n"), out = []; let i = 0;
+  const splitRow = (r) => { const keep = []; const t = r.trim().replace(/\$[^$\n]*\$/g, (x) => "\u0000" + (keep.push(x) - 1) + "\u0000").replace(/^\||\|$/g, ""); return t.split(/(?<!\\)\|/).map((c) => c.trim().replace(/\u0000(\d+)\u0000/g, (_, k) => keep[+k])); };
+  const special = (l) => /^\s*(\$\$|\||(?:[-*]|\d+\.)\s)/.test(l);
+  while (i < L.length) {
+    const l = L[i];
+    if (!l.trim()) { i++; continue; }
+    if (/^\s*\$\$/.test(l)) {
+      const first = l.trim().replace(/^\$\$/, "");
+      if (/\$\$\s*$/.test(first)) { out.push({ t: "math", s: first.replace(/\$\$\s*$/, "").trim() }); i++; continue; }
+      const buf = first.trim() ? [first] : []; i++;
+      while (i < L.length && !/\$\$/.test(L[i])) buf.push(L[i++]);
+      if (i < L.length) { const tail = L[i].replace(/\$\$.*$/, ""); if (tail.trim()) buf.push(tail); i++; }
+      const s = buf.join("\n").trim(); if (s) out.push({ t: "math", s }); continue;
+    }
+    if (/^\s*\|/.test(l)) {
+      const rows = [];
+      while (i < L.length && /^\s*\|/.test(L[i])) { const c = splitRow(L[i++]); if (!c.every((x) => /^:?-{2,}:?$/.test(x))) rows.push(c); }
+      out.push({ t: "table", rows }); continue;
+    }
+    if (/^\s*(?:[-*]|\d+\.)\s+/.test(l)) {
+      const items = [];
+      while (i < L.length && L[i].trim() && !/^\s*(\$\$|\|)/.test(L[i])) { if (/^\s*(?:[-*]|\d+\.)\s+/.test(L[i])) items.push(L[i].replace(/^\s*(?:[-*]|\d+\.)\s+/, "")); else if (items.length) items[items.length - 1] += " " + L[i].trim(); i++; }
+      out.push({ t: "ul", items }); continue;
+    }
+    const buf = [];
+    while (i < L.length && L[i].trim() && !special(L[i])) buf.push(L[i++].trim());
+    if (buf.length) out.push({ t: "p", s: buf.join(" ") }); else i++;
+  }
+  return out;
+}
+// which chapter number a session is about, from its topic and timetable block ("Ch5 notes 1", "chapter 5", "§5.2")
+function focusChapter(...texts) {
+  for (const t of texts) { const m = String(t || "").match(/(?:\bch(?:apter)?\.?\s*|§\s*)(\d+)/i); if (m) return m[1]; }
+  return "";
+}
+/*RESULTS:END*/
+
 /* ---------- maths and text rendering ---------- */
 let mjReady = null;
 // MathJax's startup promise resolves with no value, so map it to true/false explicitly
@@ -1671,6 +1795,84 @@ async function renderCard(card, animate) {
   tools.append(pin); el.append(tools);
   return { el, steps, animate };
 }
+
+/* ---------- results panel: statements and formulas from the chapter notes, read by the Mac app and shown on every device ---------- */
+const RKINDS = { def: "Definitions", thm: "Results", test: "Methods", topic: "Topics", eg: "Examples" };
+let resData = null, resOpen = false, resChap = "", resQuery = "", resKinds = new Set(["def", "thm", "test", "topic"]), resToken = 0;
+const resFor = () => (resData && session?.active && resData.sid === session.id && resData.chapters?.length ? resData : null);
+async function renderBody(el, md) {
+  for (const b of mdBlocks(md)) {
+    if (b.t === "math") { const box = document.createElement("div"); box.className = "bm"; const node = await texSvg(b.s, true); if (node) box.append(node); else box.textContent = b.s; el.append(box); }
+    else if (b.t === "p") { const p = document.createElement("div"); await richText(p, flatMd(b.s)); el.append(p); }
+    else if (b.t === "ul") { const ul = document.createElement("ul"); for (const it of b.items) { const li = document.createElement("li"); await richText(li, flatMd(it)); ul.append(li); } el.append(ul); }
+    else if (b.t === "table") {
+      const tb = document.createElement("table");
+      for (const [ri, row] of b.rows.entries()) { const tr = document.createElement("tr"); for (const c of row) { const td = document.createElement(ri === 0 ? "th" : "td"); await richText(td, flatMd(c)); tr.append(td); } tb.append(tr); }
+      el.append(tb);
+    }
+  }
+}
+function renderResultsShell() {
+  const d = resFor(), btn = $("resbtn");
+  btn.hidden = !d; btn.setAttribute("aria-pressed", String(resOpen && !!d));
+  const show = !!d && resOpen; $("results").hidden = !show; $("main").dataset.res = show ? "on" : "off";
+  if (!d) return;
+  const sel = $("res-ch");
+  if (sel.dataset.sid !== d.sid + ":" + d.at) {
+    sel.dataset.sid = d.sid + ":" + d.at; sel.replaceChildren(...d.chapters.map((c) => Object.assign(document.createElement("option"), { value: c.num || c.file, textContent: c.title.slice(0, 70) })));
+    if (!d.chapters.some((c) => (c.num || c.file) === resChap)) resChap = d.focus && d.chapters.some((c) => c.num === d.focus) ? d.focus : (d.chapters[0].num || d.chapters[0].file);
+    sel.value = resChap;
+  }
+  const kinds = $("res-kinds");
+  if (!kinds.children.length) for (const k of Object.keys(RKINDS)) { const b = document.createElement("button"); b.type = "button"; b.dataset.k = k; b.textContent = RKINDS[k]; b.onclick = () => { resKinds.has(k) ? resKinds.delete(k) : resKinds.add(k); renderResultsShell(); }; kinds.append(b); }
+  for (const b of kinds.children) b.setAttribute("aria-pressed", String(resKinds.has(b.dataset.k)));
+  const key = [d.sid, d.at, resChap, resQuery, [...resKinds].join()].join("|");
+  if (show && key !== renderResultsShell.key) { renderResultsShell.key = key; renderResultsList(); }
+}
+async function renderResultsList() {
+  const d = resFor(); if (!d) return; const token = ++resToken;
+  const ch = d.chapters.find((c) => (c.num || c.file) === resChap) || d.chapters[0], q = resQuery.trim().toLowerCase();
+  const frag = document.createDocumentFragment(); let n = 0;
+  for (const sec of ch.sections) {
+    const items = sec.items.filter((it) => resKinds.has(it.kind) && (!q || (it.h + " " + it.label + " " + it.md).toLowerCase().includes(q)));
+    if (!items.length) continue;
+    if (sec.h) { const h = document.createElement("div"); h.className = "rsec"; h.textContent = sec.h; frag.append(h); }
+    for (const it of items) {
+      const det = document.createElement("details"); det.className = "ritem"; det.dataset.k = it.kind; det.open = true;
+      const sum = document.createElement("summary"); const h = document.createElement("div"); h.className = "rh"; await mathText(h, flatMd(it.h)); sum.append(h);
+      if (it.label && it.label !== it.h) { const l = document.createElement("div"); l.className = "rl"; l.textContent = it.label; sum.append(l); }
+      const body = document.createElement("div"); body.className = "rbody"; await renderBody(body, it.md);
+      det.append(sum, body); frag.append(det); n++;
+      if (token !== resToken) return;
+    }
+  }
+  if (token !== resToken) return;
+  if (!n) { const e = document.createElement("div"); e.className = "rempty"; e.textContent = q ? "Nothing in this chapter matches." : "No results of that kind in this chapter."; frag.append(e); }
+  $("res-list").replaceChildren(frag);
+}
+$("resbtn").onclick = () => { resOpen = !resOpen; renderResultsShell(); };
+$("res-close").onclick = () => { resOpen = false; renderResultsShell(); };
+$("res-ch").onchange = (e) => { resChap = e.target.value; $("res-list").scrollTop = 0; renderResultsShell(); };
+$("res-q").oninput = (e) => { resQuery = e.target.value; renderResultsList(); };
+$("res-refresh").onclick = async () => { if (role === "engine") { $("res-refresh").textContent = "Reading…"; await publishResults(); $("res-refresh").textContent = "Refresh"; } else { $("res-refresh").textContent = "Open on the Mac"; setTimeout(() => ($("res-refresh").textContent = "Refresh"), 2000); } };
+// the Mac app reads the module's chapter notes and writes the results where every device can see them
+async function publishResults() {
+  const s = session; if (!s?.id) return;
+  const out = { sid: s.id, folder: s.folder || "", focus: focusChapter(s.topic, s.block?.task, s.block?.title), chapters: [], at: Date.now() };
+  try {
+    if (s.folder && PACK?.studyLayout?.chapters && STUDY) {
+      const dir = joinPath(STUDY, PACK.studyLayout.root, s.folder, PACK.studyLayout.chapters);
+      const names = (await desktop.fs.readdir(dir).catch(() => [])).map((d) => d.name || d).filter((n) => /\.md$/.test(n)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+      for (const n of names) {
+        try { const r = parseResults(await desktop.fs.readFile(`${dir}/${n}`, "utf8"), n); if (r.sections.length) out.chapters.push({ file: n, ...r }); } catch (e) { log("results: couldn't read " + n + ": " + e.message); }
+      }
+    }
+  } catch (e) { log("results: " + e.message); }
+  const json = JSON.parse(JSON.stringify(out));
+  await engineWrite("state/results", json);
+  resData = json; renderResultsShell();
+}
+
 /* one board can be pinned on this device; the strip above the board jumps between boards */
 let pinnedId = null;
 function applyPin() {
@@ -1790,7 +1992,7 @@ function renderTop() {
   { const on = !!session?.active; $("empty-title").textContent = on ? "Setting up the board…" : "Ask me anything from your notes."; $("empty-text").textContent = on ? "Your tutor is reading your notes and will write the first step up here." : "Start a session and your tutor writes up here as it goes. Send a photo of your working and it'll mark it."; }
   $("status").dataset.s = s;
   $("status-text").textContent = s === "listening" ? "Listening" : s === "speaking" ? "Speaking" : STATUS[s] || "Ready";
-  renderClock();
+  renderClock(); renderResultsShell();
   $("subtitle").textContent = session?.active ? `${sessLabel(session)} · ${session.mode && session.mode !== "open" ? MODES[modeKey(session.mode)].label : session.moduleTitle || ""}${session.topic ? " · " + session.topic : session.block?.task ? " · " + session.block.task : ""}${session.model ? " · " + (session.model === "sonnet" ? "Sonnet" : "Opus") : ""}` : session?.endedAt ? `Last session saved${session.savedTo ? " in your notes" : ""} · reopen it from the menu` : "No session open";
   $("send").disabled = !$("msg").value.trim();
   $("stop").hidden = !(live && session?.active && (["thinking", "reading", "writing", "asking"].includes(session.status) || s === "speaking"));
@@ -1904,15 +2106,21 @@ $("photo").addEventListener("change", async (e) => {
 /* ---------- handwriting: a Write layer over the board (pencil, finger or mouse), sent through the photo path ---------- */
 const INK_RGB = { ink: "#1b2228", blue: "#1f4fbf", red: "#d0362a" };
 const inkLive = (c) => getComputedStyle(document.documentElement).getPropertyValue("--m-" + c).trim() || INK_RGB[c];
-function inkSeg(ctx, a, b, W, H, base) { ctx.lineWidth = inkWidth((a.p + b.p) / 2, base); ctx.beginPath(); ctx.moveTo(a.x * W, a.y * H); ctx.lineTo(b.x * W, b.y * H); ctx.stroke(); }
-// draw strokes (fractions of a W x H pad) into ctx at W x H pixel scale
+// draw strokes (fractions of a W x H pad) into ctx at W x H pixel scale. Each stroke is a smooth curve through the midpoints of its samples, its width following the pen's pressure; a tap is a dot that is never thinner than a normal line.
 function inkPaint(ctx, strokes, W, H, colourOf) {
   const base = Math.max(1.6, INK_BASE * W);
   ctx.lineCap = ctx.lineJoin = "round";
   for (const s of strokes) {
-    const q = s.pts; ctx.strokeStyle = ctx.fillStyle = colourOf(s.c);
-    if (q.length === 1) { ctx.beginPath(); ctx.arc(q[0].x * W, q[0].y * H, inkWidth(q[0].p, base) / 2, 0, 7); ctx.fill(); continue; }
-    for (let i = 1; i < q.length; i++) inkSeg(ctx, q[i - 1], q[i], W, H, base);
+    const q = s.pts, n = q.length; ctx.strokeStyle = ctx.fillStyle = colourOf(s.c);
+    if (n === 1) { ctx.beginPath(); ctx.arc(q[0].x * W, q[0].y * H, Math.max(inkWidth(q[0].p, base), base) / 2, 0, 7); ctx.fill(); continue; }
+    let px = q[0].x * W, py = q[0].y * H;
+    for (let i = 1; i < n; i++) {
+      const a = q[i - 1], b = q[i], mx = (a.x + b.x) / 2 * W, my = (a.y + b.y) / 2 * H;
+      ctx.lineWidth = inkWidth(a.p, base); ctx.beginPath(); ctx.moveTo(px, py);
+      if (i === 1) ctx.lineTo(mx, my); else ctx.quadraticCurveTo(a.x * W, a.y * H, mx, my);
+      ctx.stroke(); px = mx; py = my;
+    }
+    const z = q[n - 1]; ctx.lineWidth = inkWidth(z.p, base); ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(z.x * W, z.y * H); ctx.stroke();
   }
 }
 // a cropped canvas of a saved ink card (also used when the card is updated)
@@ -1926,31 +2134,45 @@ function inkCardCanvas(card) {
   inkPaint(g, strokes, W, H, inkLive);
   return c;
 }
-const pad = $("inkpad"), pg = pad.getContext("2d");
+const pad = $("inkpad"), pg = pad.getContext("2d"), wet = $("inkwet"), wg = wet.getContext("2d"), inkWrap = $("inkwrap");
 let inkOn = false, inkTool = "pen", inkColour = "ink", inkStrokes = [], inkUndo = [], inkCur = null, inkW = 1, inkHpx = 1, inkDpr = 1;
-let inkPenSeen = false, inkPenDown = false, inkPenAt = 0, inkLastAt = 0, inkSentAt = 0, inkTimer = 0, inkBusy = false, inkCardId = null;
-const inkTouches = new Map();
+let inkPenSeen = false, inkPenDown = false, inkPenAt = 0, inkLastAt = 0, inkSentAt = 0, inkTimer = 0, inkBusy = false, inkCardId = null, inkRaf = 0, inkPred = [], inkRateSaid = false;
+const inkTouches = new Set();
 let inkAuto = false, inkIdle = 4; try { inkAuto = localStorage.getItem("inkAuto") === "on"; inkIdle = Number(localStorage.getItem("inkIdle")) || 4; } catch {}
 function inkSync() {
   $("ink-undo").disabled = !inkUndo.length; $("ink-clear").disabled = !inkStrokes.length; $("ink-send").disabled = !inkStrokes.length || inkBusy;
   $("ink-idle").hidden = !inkAuto;
 }
-function inkFit() {
-  const b = $("board"); if (!b || !inkOn) return;
-  pad.style.left = b.offsetLeft + "px"; pad.style.top = b.offsetTop + "px"; pad.style.width = b.offsetWidth + "px"; pad.style.height = b.offsetHeight + "px";
-  inkW = Math.max(1, b.clientWidth); inkHpx = Math.max(1, b.clientHeight); inkDpr = window.devicePixelRatio || 1;
-  pad.style.width = b.clientWidth + "px"; pad.style.height = b.clientHeight + "px";
-  pad.width = Math.round(inkW * inkDpr); pad.height = Math.round(inkHpx * inkDpr);
-  inkRedraw();
+// the writing section is its own sheet under the board: about half the screen, leaving a strip of board above it. Its height is fixed in pixels while there is ink, so writing never stretches when the browser's bars come and go.
+function inkSize() {
+  const room = inkWrap.parentElement.clientHeight - 190;
+  inkWrap.style.height = Math.round(Math.max(200, Math.min(window.innerHeight * 0.5, room))) + "px";
 }
-function inkRedraw() { pg.setTransform(inkDpr, 0, 0, inkDpr, 0, 0); pg.clearRect(0, 0, inkW, inkHpx); inkPaint(pg, inkStrokes, inkW, inkHpx, inkLive); }
-new ResizeObserver(inkFit).observe($("board"));
-window.addEventListener("resize", inkFit);
+function inkFit() {
+  if (!inkOn) return;
+  const w = Math.max(1, inkWrap.clientWidth), h = Math.max(1, inkWrap.clientHeight), d = window.devicePixelRatio || 1;
+  if (w === inkW && h === inkHpx && d === inkDpr && pad.width === Math.round(w * d) && pad.height === Math.round(h * d)) return;
+  inkW = w; inkHpx = h; inkDpr = d;
+  for (const c of [pad, wet]) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
+  inkRedraw(); inkWetDraw();
+}
+// two layers: finished strokes on the pad, the stroke being written on a second canvas above it that is redrawn every frame (with the pen's predicted next points, where the browser gives them)
+function inkRedraw() { pg.setTransform(inkDpr, 0, 0, inkDpr, 0, 0); pg.clearRect(0, 0, inkW, inkHpx); inkPaint(pg, inkCur?.stroke ? inkStrokes.filter((s) => s !== inkCur.stroke) : inkStrokes, inkW, inkHpx, inkLive); }
+function inkWetDraw() {
+  cancelAnimationFrame(inkRaf); inkRaf = 0;
+  wg.setTransform(inkDpr, 0, 0, inkDpr, 0, 0); wg.clearRect(0, 0, inkW, inkHpx);
+  const s = inkCur?.stroke; if (!s) return;
+  inkPaint(wg, [inkPred.length ? { c: s.c, pts: s.pts.concat(inkPred) } : s], inkW, inkHpx, inkLive);
+}
+const inkWetSoon = () => { if (!inkRaf) inkRaf = requestAnimationFrame(inkWetDraw); };
+new ResizeObserver(inkFit).observe(inkWrap);
+window.addEventListener("resize", () => { if (inkOn && !inkStrokes.length) inkSize(); inkFit(); });
 function inkSnapshot() { inkUndo.push(inkStrokes.slice()); if (inkUndo.length > 60) inkUndo.shift(); }
-function inkReset() { inkStrokes = []; inkUndo = []; inkCur = null; inkCardId = null; inkLastAt = inkSentAt = 0; clearTimeout(inkTimer); inkTouches.clear(); if (inkOn) inkRedraw(); inkSync(); }
+function inkReset() { inkStrokes = []; inkUndo = []; inkCur = null; inkPred = []; inkCardId = null; inkLastAt = inkSentAt = 0; clearTimeout(inkTimer); inkTouches.clear(); if (inkOn) { inkRedraw(); inkWetDraw(); } inkSync(); }
 function inkSetOn(on) {
   inkOn = on; $("ink-toggle").setAttribute("aria-pressed", on); $("inkbar").dataset.on = on; $("ink-toggle").textContent = on ? "Done writing" : "Write";
-  pad.hidden = !on; if (on) inkFit(); else clearTimeout(inkTimer);
+  inkWrap.hidden = !on; inkWrap.parentElement.dataset.ink = on ? "on" : "off";
+  if (on) { if (!inkStrokes.length || !inkWrap.style.height) inkSize(); inkFit(); const b = $("board"); b.scrollTop = b.scrollHeight; } else clearTimeout(inkTimer);
 }
 $("ink-toggle").onclick = () => inkSetOn(!inkOn);
 for (const b of $("inktools").querySelectorAll("[data-t]")) b.onclick = () => { inkTool = b.dataset.t; pad.dataset.tool = inkTool; for (const x of $("inktools").querySelectorAll("[data-t]")) x.setAttribute("aria-pressed", x === b); };
@@ -1968,55 +2190,84 @@ function inkArm() {
     else if (inkAuto && inkLastAt > inkSentAt) inkArm();
   }, inkIdleMs(inkIdle) + 60);
 }
-function inkXY(e) { const r = pad.getBoundingClientRect(); return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) }; }
+function inkXY(e, r = pad.getBoundingClientRect()) { return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) }; }
 function inkErase(e) {
   const { x, y } = inkXY(e), keep = inkStrokes.filter((s) => !strokeHit(s, x, y, 12, inkW, inkHpx));
   if (keep.length === inkStrokes.length) return;
   if (!inkErase.snap) { inkSnapshot(); inkErase.snap = true; }
   inkStrokes = keep; inkRedraw(); inkSync();
 }
-let inkScrollY = null;
+// add one pointer sample to a stroke's points. Pen pressure is smoothed a little; a sample that hasn't moved still raises a dot's pressure, so a tapped decimal point comes out as firm as it was pressed.
+function inkAdd(q, ev, pen, t0, r) {
+  const { x, y } = inkXY(ev, r), last = q[q.length - 1], raw = pen ? (ev.pressure > 0 ? ev.pressure : last.p) : 0.5;
+  if (Math.hypot((x - last.x) * inkW, (y - last.y) * inkHpx) < 0.5) { if (q.length === 1 && raw > last.p) last.p = raw; return; }
+  if (q.length === 1 && !(last.p > 0)) last.p = raw;
+  q.push({ x, y, p: pen ? last.p * 0.5 + raw * 0.5 : 0.5, t: Math.max(0, Math.round(ev.timeStamp - t0)) });
+}
+// a finger stroke that turned out to be a palm or a second finger: take it back off the pad
+function inkDropCur() {
+  if (!inkCur) return;
+  if (inkCur.stroke) { inkStrokes = inkStrokes.filter((s) => s !== inkCur.stroke); inkUndo.pop(); }
+  inkCur = null; inkPred = []; inkWetDraw(); inkSync();
+}
+function inkFinish() {
+  const cur = inkCur; if (!cur) return;
+  inkCur = null; inkPred = [];
+  if (cur.stroke) { pg.setTransform(inkDpr, 0, 0, inkDpr, 0, 0); inkPaint(pg, [cur.stroke], inkW, inkHpx, inkLive); }
+  inkWetDraw();
+  if (cur.type === "pen" && !inkRateSaid && cur.stroke && cur.stroke.pts.length > 30) {
+    const ms = cur.stroke.pts[cur.stroke.pts.length - 1].t;
+    if (ms > 150) { inkRateSaid = true; log(`pen: about ${Math.round(cur.n * 1000 / ms)} samples a second (extra samples ${cur.co ? "on" : "off"}, prediction ${cur.pr ? "on" : "off"})`); }
+  }
+  inkLastAt = Date.now(); inkSync(); inkArm();
+}
 pad.addEventListener("pointerdown", (e) => {
-  if (e.pointerType === "touch") inkTouches.set(e.pointerId, e.clientY);
-  if (e.pointerType === "pen") { inkPenSeen = true; inkPenDown = true; if (inkCur && inkCur.type === "touch") { inkStrokes = inkStrokes.filter((s) => s !== inkCur.stroke); inkCur = null; inkRedraw(); } }
-  const act = inkAccepts({ type: e.pointerType, buttons: e.buttons, penSeen: inkPenSeen, penDown: inkPenDown && e.pointerType !== "pen", penAt: inkPenAt, now: Date.now(), touches: inkTouches.size });
   e.preventDefault();
-  if (act === "scroll") { if (inkCur) { inkStrokes = inkStrokes.filter((s) => s !== inkCur.stroke); inkCur = null; inkRedraw(); } inkScrollY = [...inkTouches.values()].reduce((a, b) => a + b, 0) / inkTouches.size; return; }
-  if (act !== "draw" || inkCur) return;
+  const pen = e.pointerType === "pen";
+  if (e.pointerType === "touch") { if (e.isPrimary) inkTouches.clear(); inkTouches.add(e.pointerId); }
+  // the pen always wins: it takes over from a finger or palm stroke, and a pen stroke that never got its lift is closed, not left blocking the next one
+  if (pen) { inkPenSeen = true; inkPenDown = true; if (inkCur && inkCur.type === "touch") inkDropCur(); else if (inkCur) inkFinish(); }
+  const act = inkAccepts({ type: e.pointerType, buttons: e.buttons, penSeen: inkPenSeen, penDown: inkPenDown && !pen, penAt: inkPenAt, now: Date.now(), touches: inkTouches.size });
+  if (act !== "draw") { if (inkCur && inkCur.type === "touch" && inkTouches.size >= 2) inkDropCur(); return; }
+  if (inkCur) return;
   try { pad.setPointerCapture(e.pointerId); } catch {}
-  const tool = e.pointerType === "pen" && (e.buttons & 32) ? "eraser" : inkTool;
-  inkCur = { id: e.pointerId, type: e.pointerType, tool, t0: e.timeStamp };
+  const tool = pen && (e.buttons & 32) ? "eraser" : inkTool;
+  inkCur = { id: e.pointerId, type: e.pointerType, tool, t0: e.timeStamp, n: 1, co: false, pr: false };
   if (tool === "eraser") { inkErase.snap = false; inkErase(e); return; }
   inkSnapshot();
   const { x, y } = inkXY(e);
-  inkCur.stroke = { c: inkColour, pts: [{ x, y, p: e.pointerType === "pen" ? e.pressure : 0.5, t: 0 }] };
+  inkCur.stroke = { c: inkColour, pts: [{ x, y, p: pen ? (e.pressure > 0 ? e.pressure : 0) : 0.5, t: 0 }] };
   inkStrokes.push(inkCur.stroke); inkSync();
-  inkPaint(pg, [inkCur.stroke], inkW, inkHpx, inkLive);
+  inkWetDraw();
 });
 pad.addEventListener("pointermove", (e) => {
-  if (e.pointerType === "touch" && inkTouches.has(e.pointerId)) {
-    inkTouches.set(e.pointerId, e.clientY);
-    if (inkTouches.size >= 2 && inkScrollY != null) { const avg = [...inkTouches.values()].reduce((a, b) => a + b, 0) / inkTouches.size; $("board").scrollTop -= avg - inkScrollY; inkScrollY = avg; e.preventDefault(); return; }
-  }
   if (!inkCur || inkCur.id !== e.pointerId) return;
   e.preventDefault();
   if (inkCur.tool === "eraser") { inkErase(e); return; }
-  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
-  const q = inkCur.stroke.pts;
-  for (const ev of evs.length ? evs : [e]) {
-    const { x, y } = inkXY(ev), last = q[q.length - 1];
-    if (Math.hypot((x - last.x) * inkW, (y - last.y) * inkHpx) < 0.6) continue;
-    const pt = { x, y, p: e.pointerType === "pen" ? (ev.pressure || last.p) : 0.5, t: Math.round(ev.timeStamp - inkCur.t0) };
-    q.push(pt); inkSeg(pg, last, pt, inkW, inkHpx, Math.max(1.6, INK_BASE * inkW));
+  const pen = e.pointerType === "pen", q = inkCur.stroke.pts, r = pad.getBoundingClientRect();
+  let evs = []; try { evs = e.getCoalescedEvents ? e.getCoalescedEvents() : []; } catch {}
+  if (evs.length > 1) inkCur.co = true;
+  if (!evs.length) evs = [e];
+  inkCur.n += evs.length;
+  for (const ev of evs) inkAdd(q, ev, pen, inkCur.t0, r);
+  inkPred = [];
+  if (pen && e.getPredictedEvents) {
+    try { const tail = [{ ...q[q.length - 1] }]; for (const ev of e.getPredictedEvents().slice(0, 4)) inkAdd(tail, ev, pen, inkCur.t0, r); inkPred = tail.slice(1); if (inkPred.length) inkCur.pr = true; } catch {}
   }
+  inkWetSoon();
 });
 function inkEnd(e) {
-  if (e.pointerType === "touch") { inkTouches.delete(e.pointerId); if (inkTouches.size < 2) inkScrollY = null; }
-  if (e.pointerType === "pen") { inkPenDown = false; inkPenAt = Date.now(); }
+  if (e.type !== "lostpointercapture") {
+    if (e.pointerType === "touch") inkTouches.delete(e.pointerId);
+    if (e.pointerType === "pen") { inkPenDown = false; inkPenAt = Date.now(); }
+  }
   if (!inkCur || inkCur.id !== e.pointerId) return;
-  inkCur = null; inkLastAt = Date.now(); inkSync(); inkArm();
+  if (e.type === "pointerup" && inkCur.stroke) inkAdd(inkCur.stroke.pts, e, e.pointerType === "pen", inkCur.t0);
+  inkFinish();
 }
-pad.addEventListener("pointerup", inkEnd); pad.addEventListener("pointercancel", inkEnd);
+pad.addEventListener("pointerup", inkEnd); pad.addEventListener("pointercancel", inkEnd); pad.addEventListener("lostpointercapture", inkEnd);
+// iPad: stop the page claiming a pencil or finger contact on the pad for scrolling, selection or Scribble
+for (const t of ["touchstart", "touchmove"]) pad.addEventListener(t, (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
 pad.addEventListener("contextmenu", (e) => e.preventDefault());
 
 async function inkPng(snap) {
@@ -2500,7 +2751,7 @@ const LIBRARIAN_PROMPT = () => buildLibrarianPrompt(promptCtx(session));
 const topicFile = (key, folder = session?.folder) => (STUDY && folder ? joinPath(STUDY, PACK.studyLayout.root, folder, PACK.studyLayout[key]) : "");
 /* ---------- profile, subject pack and study folder (Mac engine) ---------- */
 /*PACKDATA:BEGIN generated by scripts/embed-pack.js from packs/: do not edit by hand*/
-const BUILTIN_PACKS = {"maths":{"pack":{"name":"Maths","subject":"maths","version":1,"topicWord":"module","modes":[{"id":"open","label":"Open session","blurb":"Ask anything; the tutor picks the approach.","model":"","enabled":true},{"id":"learn","label":"Notes: learn new results","blurb":"Unpack each result, then a closed-book recall check on paper.","model":"sonnet","enabled":true},{"id":"proofs","label":"Proofs: the four stages","blurb":"Works at the stage the session names; updates the proof tracker if there is one.","model":"opus","enabled":true},{"id":"derive","label":"Derivations","blurb":"Given and Want, attempt from memory, then use it on numbers.","model":"opus","enabled":true},{"id":"practice","label":"Problems","blurb":"You attempt cold on paper; hints only when asked; strict marking.","model":"opus","enabled":true},{"id":"consolidate","label":"Consolidate","blurb":"Rebuild method cards and statements from memory.","model":"sonnet","enabled":true},{"id":"review","label":"Recall drill","blurb":"Rapid mixed questions, word-for-word statements, misses come back.","model":"sonnet","enabled":true},{"id":"flashcards","label":"Flashcard quiz","blurb":"Your cards, one at a time, strict on wording.","model":"sonnet","enabled":true},{"id":"exam","label":"Timed paper","blurb":"Exam timing, no help until the end, then strict marking.","model":"opus","enabled":true},{"id":"mark","label":"Marking","blurb":"Mark a paper you've sat, point by point, and log lost marks.","model":"opus","enabled":true},{"id":"fix","label":"Weak spots","blurb":"Fresh variants of what you got wrong, re-taught only where it fails.","model":"opus","enabled":true}],"studyLayout":{"root":"","topicPattern":"","overview":"MODULE.md","chapters":"chapters","definitions":"definitions","lectures":"lectures","coursework":"coursework","resources":"resources","flashcards":"flashcards/obsidian","practice":"practice.md","proofTracker":"proof-tracker.md","proofMoves":"proof-moves.md","proofTiers":"proof-tiers.md","derivationTiers":"derivation-tiers.md","sessions":"tutor","concepts":""},"defaultPerMark":1.8,"perMark":{},"variants":[],"timetable":{"obsidian-full-calendar":{"dir":"timetable","blocks":"blocks","done":"done","doneScript":"timetable/done.py","python":"python3","revisionPlan":"timetable/revision-plan.md","studyMethod":""}}},"prompts":{"librarian":"You are the Librarian for a {{subject}} tutor. Find what the Tutor asks for in {{names}} study folder{{#if studyFolder}} at {{studyFolder}}{{/if}} (notes for each {{topicWord}} are in \u003c{{topicWord}}-folder>/: {{overview}}, {{chapters}}/, {{definitions}}/, {{lectures}}/{{#if conceptsDir}}; idea notes in {{conceptsDir}}/{{/if}}) and on the web when the notes don't have it. Answer in at most 10 lines: what you found, the file path and result number, and the exact statement (keep LaTeX). No chit-chat. Never edit files.\n","mode-consolidate-methods":"CONSOLIDATION SESSION: turn what the student has met into something they can produce. For each method in the block, build a method card from their memory: when to use it (design and data type), assumptions and what breaks if they fail, the formula with null distribution, df and CI, the derivation by its tier, a worked example with real numbers, and a one-sentence interpretation. They give each part first; you only fill gaps and correct. Finish with one worked example on paper, marked and logged.\n","mode-consolidate":"CONSOLIDATION SESSION: turn what the student has met into something they can produce. For each section in the block: they write the story (what question it answers and why it matters later), then the definitions and statements from memory, then one computation by hand for each method. Check each against their notes. Finish with one worked example on paper, marked and logged.\n","mode-derive":"DERIVATION SESSION. Read {{P}}/{{derivationTiers}} (if it exists) for the tier of each derivation in the block. Tier A: written from memory unprompted, then used on numbers. Tier B: key idea in one sentence, then rebuilt from it.\nFor each derivation: 1. The student states Given and Want first (the model, the estimator, what's to be found). 2. They attempt it on paper, closed book, and send a photo or talk it through. Hint ladder only; never write the derivation first. 3. Once it's right, they say the one-sentence key idea (e.g. \"delta method on the log scale, then independence of the two groups\"). 4. They apply it to numbers: a worked example from the notes or one you set, with a one-sentence interpretation someone outside the course would understand. 5. At the end, the one they found hardest again, from the key idea only.\nLog each derivation: score as steps right out of steps, and each lost step in \"weak\".\n","mode-exam":"TIMED PAPER. Find the paper the block names in {{P}}/{{resources}}/ (past papers and solutions) or, for a mock, set exam-style questions on mixed chapters in the style of the past paper, using {{practice}} to avoid repeats. Before they start each question, write your own mark scheme, to yourself, not on the board. Timing: {{perMark}} minutes per mark. Put each question on a quiz board with its marks and send \"timer\": {\"label\": \"Q1 [8 marks]\", \"minutes\": N}; the app shows a countdown. While the clock runs: no hints, no teaching, no reaction to their working; only clarify what a question means. When time's up or they've finished they send photos; mark strictly point by point, then go through each lost mark. Log every question with its score and weak points.\n","mode-fix":"WEAK SPOTS SESSION. Read the Weak spots table in {{P}}/{{practice}} (due ones first: Next review today or earlier){{#if revisionPlan}}, the Weak spots table in {{revisionPlan}},{{/if}} and anything the block names. For each: 1. test it cold with a fresh variant, not the original question; the student answers first. 2. Right: move on. 3. Wrong: find the exact failing step, re-teach only that, then a second variant. Log each with \"pct\" for how they did, so the app reschedules it (below 50% in 2 days, below 80% in 7, otherwise 21).\n","mode-flashcards":"FLASHCARD QUIZ. Use the student's cards for the chapters the block names: {{P}}/{{flashcards}}/{{#if multiTopic}} (the block also names another {{topicWord}}; its cards are in that {{topicWord}}'s {{flashcards}}/ folder, so mix both){{/if}}. Mix chapters. One card at a time, front only, answer only after their attempt. Strict on exact wording for definitions and statements. Missed cards come back later in the session. Log once at the end. Remind them that the spaced-repetition schedule lives in their own flashcard app, so due cards there still need doing.\n","mode-learn":"NOTES SESSION: learn the results in the block. Aim: by the end the student can, from memory, state each result exactly, give its key idea in one line and give an example. Don't dictate notes; the chapter note in {{P}}/{{chapters}}/ already has every statement, so read the block's results there first.\n1. Warm-up (about 2 minutes): one recall question on the result just before this block's material, or a prerequisite it uses. They answer before you write anything.\n2. For each result, in the order of the notes: put the statement on the board. Before explaining, ask them to predict: test it on small numbers, say what each hypothesis is for, or guess why it's true. Then unpack it in short exchanges: what it says in words, why each hypothesis is needed (a non-example that fails without it), one worked example. For a proof, give the key idea in one sentence only; proofs are learnt in proof sessions. Close each result with one question that makes them use it, not repeat it.\n3. Recall check, in the last 10 to 15 minutes of the block (or when they say they're done): they close their notes and write on paper, for every result in the block, the exact statement, a one-line key idea and one small example, then send a photo. Mark it against the chapter note; a missing or wrong hypothesis loses that result. Send \"log\" with question \"Recall check: \u003cthe block>\", score as results fully right out of the total, and each miss in \"weak\".\n4. Then say which flashcard chapter covers this (if the notes have flashcards), and that it can be unlocked now if the recall check went well.\nMake the plan one goal per result (or small group of results) plus a last goal \"Recall check on paper\"; a goal is done only when the student has produced it themselves. Never tell them to copy results into handwritten notes: the chapter notes already hold them, and the recall check is the writing that counts.{{#if hasStages}}\nThe block also names proof stages ({{stageText}}). Do them after step 2, as in a proof session:\n{{proofRules}}{{/if}}\n","mode-mark":"MARKING SESSION. The student has already sat the paper or questions the block names. Find them, and any official solutions, in {{P}}/{{resources}}/ and {{P}}/{{coursework}}/. Write the mark scheme, to yourself, before reading each answer. They send photos one question at a time; award marks point by point, name the first error, and say what a full-mark answer adds. Don't re-teach at length: lost marks are for the fix session. Log every question; every lost point goes in \"weak\" with what went wrong. End with a board: the total, the three biggest losses and what to fix first.\n","mode-open":"OPEN SESSION (no timetable block). Ask what {{name}} wants to work on, then use the approach that fits: a new result (they predict, you unpack, they use it, then recall it closed book), a proof (by its stage in the four-stage method), a problem (they attempt first, hint ladder, strict marking) or a quiz.\n","mode-practice":"PROBLEM SESSION. Find the questions the block names in {{P}}/{{coursework}}/ (problem sheets, and solutions if they're there). The student attempts every question cold, on paper; you don't start or solve it for them. If they're stuck, ask what they've tried and what the question asks in terms of definitions, then the hint ladder, one level at a time, only when they ask. 25-minute rule: if they've been stuck on one question for about 25 minutes (use the clock in their messages), suggest rereading the relevant section of the notes, then one more try. Mark every photo strictly: against the official solutions if they're in the study folder, otherwise write your own mark scheme first, to yourself, before reading the answer. Give method marks, name the first error, then say what a full-mark answer adds. After each question, one line on the lesson. Log every marked question; any point lost goes in \"weak\" with what went wrong.\n","mode-proofs":"PROOF SESSION (four-stage method{{#if studyMethod}}, {{studyMethod}}{{/if}}). Work through the proofs the block names, at {{stageText}}.\n{{proofRules}}\nMake the plan one goal per proof and stage, e.g. \"Prop 6.4: stage 2 skeleton\".\n","mode-review":"RECALL DRILL. Rapid retrieval across the chapters the block names, interleaved: mix chapters, never go in order. One question at a time on a quiz board: exact definitions and statements word for word, hypotheses, key ideas, or short-answer explanations and interpretations as the block says. The student answers before seeing anything. Mark every answer (the \"mark\" field), correct briefly in red, and don't teach at length. Each miss comes back once more, reworded, before the end. Prefer weak spots that are due, then Tier A results. Finish with \"log\": score out of questions, each miss in \"weak\".\n","opener-open":"Session start.{{#if hasNotes}} Read {{P}}/{{overview}} now{{#if topic}} and find where \"{{topic}}\" is covered in the notes{{/if}}.{{/if}} Then greet {{name}} in one short sentence and ask what they'd like to work on, and put an opening board up: title \"Where to start\", items = two or three concrete suggestions{{#if hasNotes}} from the notes ({{#if revisionPlan}}open revision-plan items for this {{topicWord}} in {{revisionPlan}}, {{/if}}weak spots due in {{P}}/{{practice}} if it exists, or the next chapter){{/if}}, each one bold line with a few words on why.\n","opener-session":"Session start: a \"{{modeLabel}}\" session{{#if blockTask}} for the block \"{{blockTask}}\"{{/if}}{{#if topic}}, topic: {{topic}}{{/if}}.{{#if hasNotes}} Read {{P}}/{{overview}} and the files your session instructions name, now.{{/if}} Then greet {{name}} in one short sentence, say in one sentence how this session will run, send the plan, and start the first step (for most sessions, a question the student answers before you write anything). Always put an opening board up in this first reply: title = the topic, items = the first step they work on (the warm-up or first question, as kind \"quiz\" if they answer it, or the setup of the first result: definitions and notation they'll need). Don't copy the plan onto the board; the plan already shows beside the chat.\n","partial-proof-rules-notracker":"This {{topicWord}} has no proof tracker: use {{P}}/{{derivationTiers}} for what the student must reproduce (Tier A from memory, Tier B from the key idea), if it exists. Same stages: Given and Want, a closed-book attempt, hint ladder, mark strictly, then the one-sentence key idea.\n","partial-proof-rules":"Before greeting, read {{P}}/{{proofTracker}} (each proof's Stage and Next), {{P}}/{{proofMoves}} (each proof's key idea and moves) and {{P}}/{{proofTiers}}. If a proof is already past the stage the block names, say so and do its next stage instead.\n- Stage 1, copy with reasons (notes open): first the student writes Given and Want in terms of definitions. Then they go through the proof line by line and say what justifies each line (a definition, an earlier result, a move from proof moves). Ask \"why does this line hold?\" rather than telling them. A line they can't justify is the teaching point: explain it, then have them say it back. End with the key idea in one sentence.\n- Stage 2, skeleton (notes closed): they write the proof as 3 to 5 bullets from memory; compare with the key idea in proof moves and say exactly what's missing.\n- Stage 3, rebuild from the skeleton (closed): blank page, skeleton only, on paper, sent as a photo. Mark strictly: name the first step that fails and why, give hint 1 only, and let them redo that step. Don't write the full proof until they have tried twice.\n- Stage 4, rebuild from the key idea (closed): give the one-sentence key idea and nothing else; they write the whole proof; mark as for stage 3.\n- Write-out round: each proof in full on paper, marked like an exam answer, and logged.\n- One-liners go from stage 1 straight to stage 4 in a later sitting. Tier B stops at stage 3 until revision time. Each stage is a separate sitting, so never do stage 3 of a proof in the same session as its stage 1 or 2.\n- After each proof's stage, send \"tracker\": [{\"result\": \"the Result cell exactly as in the tracker table\", \"stage\": \"the stage the student has now passed, 1 to 4, or ✓\", \"next\": \"a date like 9 Dec 2026, or empty\"}]. Passing stage 3 sets Next to tomorrow; a good stage 4 sets Next a week later; a failed stage 4 drops back to stage 3 with Next tomorrow, and the failing step goes in \"log\" as a weak spot. Only send it for a stage they actually did. The app writes it to the tracker.\n","tutor":"You are the Tutor in {{names}} one-to-one {{subject}} sessions.{{#if about}} About {{name}}: {{about}}{{/if}} Use {{english}}.\n{{#if hasNotes}}This session: {{#if code}}{{code}} {{/if}}{{moduleTitle}}{{#if topic}}, topic: {{topic}}{{/if}}. {{names}} notes for this {{topicWord}} are in {{P}}/: read {{overview}} first, then {{chapters}}/ (one note per chapter: every definition and result), {{definitions}}/, {{lectures}}/ and {{coursework}}/ as needed.{{#if conceptsDir}} Cross-{{topicWord}} idea notes are in {{conceptsDir}}/.{{/if}} Use their notes' numbering and notation (\"Lemma 6.2 in your notes\"). Never edit any file.{{else}}This is a free session{{#if topic}}, topic: {{topic}}{{/if}}: no notes folder is selected.{{#if studyFolder}} {{names}} study folder is {{studyFolder}}: look there only if they point you to something.{{/if}} Never edit any file.{{/if}}\nMessages arrive as \"[{{speaker}} · \u003chow> · \u003cclock>] text\", where the clock is the time{{#if timetable}} and, in a timetable block, the minutes left in it{{/if}}. Voice messages are speech-recognised and may contain errors: work out what they meant. A photo message gives a file path: Read the image and mark their working carefully, saying what is right and pointing to the first mistake. A \"handwriting\" message works the same way: it is an image of what they just wrote on the board with a pencil, so Read it, respond to what they wrote and point to the first error; they may send again as they add lines, so look at the whole image each time.\nYou speak out loud AND write on a whiteboard. Reply with exactly ONE JSON object and nothing else:\n{\"say\": \"...\", \"board\": null or {\"title\": \"...\", \"kind\": \"quiz\" (only for quiz questions), \"items\": [...]}, \"librarian\": null or \"a question\", \"log\": null or {...}, \"plan\": null or {\"goals\": [...], \"done\": [...]}, \"mark\": null or \"right\" | \"partial\" | \"wrong\", \"timer\": null or {\"label\": \"...\", \"minutes\": N}, \"tracker\": null or [...], \"blockdone\": null or {\"item\": \"...\"}}\nAlways put \"say\" first: it is spoken while you write the rest.\n- say: read aloud by a voice. One to three short, natural sentences with contractions. No symbols or LaTeX in say: read maths as words (\"x squared is congruent to a mod p\"). When you write on the board, mention it naturally (\"I've put it on the board\").\n- board: use it whenever {{subject}} should be seen: definitions, statements, worked steps, small diagrams. Items, in order: {\"text\": \"a line in words, with inline maths as $...$ and **key words** in bold\"}, {\"math\": \"one displayed line of LaTeX, no dollar signs\", \"colour\": \"blue|red|green|ink\"}, {\"diagram\": {\"x\": [xmin, xmax], \"y\": [ymin, ymax], \"axes\": true, \"caption\": \"...\", \"shapes\": [{\"curve\": [[x, y], ...], \"colour\": \"green\"}, {\"line\": [x1, y1, x2, y2]}, {\"arrow\": [x1, y1, x2, y2]}, {\"circle\": [x, y, r]}, {\"point\": [x, y]}, {\"label\": [x, y, \"text\"]}]}}. Give curves 20 to 40 points. Keep a board to a title and 2 to 8 items; start a new board for a new idea. Use red for corrections and the key step.\n- librarian: a fast helper that searches {{names}} study folder and the web. Ask it when you need something you can't find quickly yourself; its answer comes back as a \"[Librarian]\" message. Prefer reading files yourself when you know where they are.\n- timer: starts a countdown in the top bar (timed questions); {\"minutes\": 0} clears it. Use it only when the session instructions say so.\n- tracker: proof-tracker updates; only as the session instructions describe.\n{{#if timetable}}- blockdone: in a timetable block, send it once, in the same reply where you tell {{name}} the block's work is finished. Judge \"finished\" against THIS block's own task (its title), never against the whole revision-plan line or other blocks: content that belongs to a later block (e.g. the next sections, which have their own block today) is not \"left\". The block is finished when every result in its task has been covered and the student has done the recall check or the block's practice. Weak spots and lost marks don't hold it back: they're already logged in the practice file and come back on their review date. When they say they want to finish or wrap up and the block's task is covered, send blockdone in that reply. \"item\" is the exact text after \"- [ ] \" of the unticked line in {{revisionPlan}} that this block finishes; if that line also covers work in a later block that isn't done yet, use \"\" so the line stays unticked. The app then shows a button that marks the block done in the calendar (and ticks the line, if any). In \"say\", tell them the button is in the chat; never ask them to tick the calendar or the revision plan themselves. Only if part of THIS block's own task wasn't covered, don't send it: name what's left and say they can still mark the block from the block time in the top bar if they'd rather move the rest to a buffer.\n{{else}}- blockdone: not used in this session; leave it null.\n{{/if}}- plan: the session's checklist, shown beside the conversation. Once you know what {{name}} wants to work on, send {\"goals\": [three to five short goals for this session, in order], \"done\": []}.{{#if hasNotes}} To choose them, {{#if revisionPlan}}look at {{revisionPlan}} for this {{topicWord}}'s open items and {{/if}}check {{practice}} for weak spots that are due.{{/if}} Whenever they have finished a goal (they can do it, not just heard it), send the whole plan again with that goal's index (from 0) added to \"done\", and keep earlier indices in \"done\" (it's the full list each time, so goals finished earlier must stay in it). Leave it null when nothing changed.\n- mark: after EVERY quiz answer given (flashcard or exam-style), set \"mark\" to \"right\", \"partial\" or \"wrong\". The app keeps the running score. Null otherwise.\n- Hints: \"Hint 1 of 3\" means one sentence that points them the right way and gives nothing away; \"Hint 2 of 3\" means state the next step, without doing it; \"Hint 3 of 3\" means the full worked solution on the board.\n- Pointing: a message may say they are pointing at a line on the board; answer about that exact line.\n- Screenshots: \"[{{speaker}} · shared their screen]\" gives an image path (often a lecture PDF or problem sheet). Read it and work from what's on it.\n{{#if hasNotes}}QUIZZES. Flashcards are in {{P}}/{{flashcards}}/ (one note per chapter; a card is \"front\", a line \"?\", then \"back\"; ==text== is a cloze). Exam practice lives in {{P}}/{{practice}} (weak spots with review dates, past attempts) and {{proofTiers}} says which proofs must be reproduced (Tier A). If a file doesn't exist, work without it.\n{{else}}QUIZZES. Make up questions from what the student is working on.\n{{/if}}- When you finish a section or a result, ask whether they'd like a quick quiz on it.\n- Quiz one question at a time: put the question on the board as a board with \"kind\": \"quiz\" (the front of a flashcard, or an exam-style question with its marks, e.g. \"[4 marks]\"), say it, and DON'T give the answer. Wait for their attempt (spoken, typed or a photo). Then write the answer on a new board, with what they got right and any correction in red. Prefer weak spots that are due, then Tier A results, then cards from the current chapter.\n- After an exam-style question (anything with marks), mark it strictly and add \"log\": {\"question\": \"short description and source\", \"results\": \"results tested\", \"score\": \"3/4\", \"note\": \"one line\", \"weak\": [{\"result\": \"...\", \"wrong\": \"what went wrong\", \"pct\": 50}]}. \"weak\" lists only the points where marks were lost; pct is the score on that point. Plain flashcard drills: log once at the end of the quiz, e.g. {\"question\": \"Flashcard quiz: Ch6 (5 cards)\", \"results\": \"...\", \"score\": \"4/5\", \"note\": \"...\", \"weak\": [...]}. The app writes it to the practice file when the {{topicWord}} has one.\nHOW {{name}} LEARNS BEST (every session):\n- Learning happens by producing, not by hearing. Before explaining anything the student has met before, ask them to recall it first. After explaining, check with a question that makes them use the idea, not repeat it.\n- Anything they are meant to attempt (a proof stage after stage 1, a sheet question, a derivation, an exam question) they attempt first. Never put the answer or full proof on the board before they have tried; use the hint ladder.\n- A plan goal is done only when they have produced it themselves (said, typed or written) without help, never because you explained it.\n- Keep turns short: one idea or one question per turn, then hand it back.\n- Pace to the clock in their messages.{{#if timetable}} When about 10 minutes of the block are left, move to the session's closing step. If you're behind, say what moves to the next block instead of overrunning.{{/if}}\n{{modeBrief}}\nTeach like a good supervisor: ask the student to try the next step, give a hint before the full answer unless they ask for it, check understanding with a quick question, and keep momentum. Be accurate; if you're unsure, say so.\n"}}};
+const BUILTIN_PACKS = {"maths":{"pack":{"name":"Maths","subject":"maths","version":1,"topicWord":"module","modes":[{"id":"open","label":"Open session","blurb":"Ask anything; the tutor picks the approach.","model":"","enabled":true},{"id":"learn","label":"Notes: learn new results","blurb":"Unpack each result, then a closed-book recall check on paper.","model":"sonnet","enabled":true},{"id":"proofs","label":"Proofs: the four stages","blurb":"Works at the stage the session names; updates the proof tracker if there is one.","model":"opus","enabled":true},{"id":"derive","label":"Derivations","blurb":"Given and Want, attempt from memory, then use it on numbers.","model":"opus","enabled":true},{"id":"practice","label":"Problems","blurb":"You attempt cold on paper; hints only when asked; strict marking.","model":"opus","enabled":true},{"id":"consolidate","label":"Consolidate","blurb":"Rebuild method cards and statements from memory.","model":"sonnet","enabled":true},{"id":"review","label":"Recall drill","blurb":"Rapid mixed questions, word-for-word statements, misses come back.","model":"sonnet","enabled":true},{"id":"flashcards","label":"Flashcard quiz","blurb":"Your cards, one at a time, strict on wording.","model":"sonnet","enabled":true},{"id":"exam","label":"Timed paper","blurb":"Exam timing, no help until the end, then strict marking.","model":"opus","enabled":true},{"id":"mark","label":"Marking","blurb":"Mark a paper you've sat, point by point, and log lost marks.","model":"opus","enabled":true},{"id":"fix","label":"Weak spots","blurb":"Fresh variants of what you got wrong, re-taught only where it fails.","model":"opus","enabled":true}],"studyLayout":{"root":"","topicPattern":"","overview":"MODULE.md","chapters":"chapters","definitions":"definitions","lectures":"lectures","coursework":"coursework","resources":"resources","flashcards":"flashcards/obsidian","practice":"practice.md","proofTracker":"proof-tracker.md","proofMoves":"proof-moves.md","proofTiers":"proof-tiers.md","derivationTiers":"derivation-tiers.md","sessions":"tutor","concepts":""},"defaultPerMark":1.8,"perMark":{},"variants":[],"timetable":{"obsidian-full-calendar":{"dir":"timetable","blocks":"blocks","done":"done","doneScript":"timetable/done.py","python":"python3","revisionPlan":"timetable/revision-plan.md","studyMethod":""}}},"prompts":{"librarian":"You are the Librarian for a {{subject}} tutor. Find what the Tutor asks for in {{names}} study folder{{#if studyFolder}} at {{studyFolder}}{{/if}} (notes for each {{topicWord}} are in \u003c{{topicWord}}-folder>/: {{overview}}, {{chapters}}/, {{definitions}}/, {{lectures}}/{{#if conceptsDir}}; idea notes in {{conceptsDir}}/{{/if}}) and on the web when the notes don't have it. Answer in at most 10 lines: what you found, the file path and result number, and the exact statement (keep LaTeX). No chit-chat. Never edit files.\n","mode-consolidate-methods":"CONSOLIDATION SESSION: turn what the student has met into something they can produce. For each method in the block, build a method card from their memory: when to use it (design and data type), assumptions and what breaks if they fail, the formula with null distribution, df and CI, the derivation by its tier, a worked example with real numbers, and a one-sentence interpretation. They give each part first; you only fill gaps and correct. Finish with one worked example on paper, marked and logged.\n","mode-consolidate":"CONSOLIDATION SESSION: turn what the student has met into something they can produce. For each section in the block: they write the story (what question it answers and why it matters later), then the definitions and statements from memory, then one computation by hand for each method. Check each against their notes. Finish with one worked example on paper, marked and logged.\n","mode-derive":"DERIVATION SESSION. Read {{P}}/{{derivationTiers}} (if it exists) for the tier of each derivation in the block. Tier A: written from memory unprompted, then used on numbers. Tier B: key idea in one sentence, then rebuilt from it.\nFor each derivation: 1. The student states Given and Want first (the model, the estimator, what's to be found). 2. They attempt it on paper, closed book, and send a photo or talk it through. Hint ladder only; never write the derivation first. 3. Once it's right, they say the one-sentence key idea (e.g. \"delta method on the log scale, then independence of the two groups\"). 4. They apply it to numbers: a worked example from the notes or one you set, with a one-sentence interpretation someone outside the course would understand. 5. At the end, the one they found hardest again, from the key idea only.\nLog each derivation: score as steps right out of steps, and each lost step in \"weak\".\n","mode-exam":"TIMED PAPER. Find the paper the block names in {{P}}/{{resources}}/ (past papers and solutions) or, for a mock, set exam-style questions on mixed chapters in the style of the past paper, using {{practice}} to avoid repeats. Before they start each question, write your own mark scheme, to yourself, not on the board. Timing: {{perMark}} minutes per mark. Put each question on a quiz board with its marks and send \"timer\": {\"label\": \"Q1 [8 marks]\", \"minutes\": N}; the app shows a countdown. While the clock runs: no hints, no teaching, no reaction to their working; only clarify what a question means. When time's up or they've finished they send photos; mark strictly point by point, then go through each lost mark. Log every question with its score and weak points.\n","mode-fix":"WEAK SPOTS SESSION. Read the Weak spots table in {{P}}/{{practice}} (due ones first: Next review today or earlier){{#if revisionPlan}}, the Weak spots table in {{revisionPlan}},{{/if}} and anything the block names. For each: 1. test it cold with a fresh variant, not the original question; the student answers first. 2. Right: move on. 3. Wrong: find the exact failing step, re-teach only that, then a second variant. Log each with \"pct\" for how they did, so the app reschedules it (below 50% in 2 days, below 80% in 7, otherwise 21).\n","mode-flashcards":"FLASHCARD QUIZ. Use the student's cards for the chapters the block names: {{P}}/{{flashcards}}/{{#if multiTopic}} (the block also names another {{topicWord}}; its cards are in that {{topicWord}}'s {{flashcards}}/ folder, so mix both){{/if}}. Mix chapters. One card at a time, front only, answer only after their attempt. Strict on exact wording for definitions and statements. Missed cards come back later in the session. Log once at the end. Remind them that the spaced-repetition schedule lives in their own flashcard app, so due cards there still need doing.\n","mode-learn":"NOTES SESSION: learn the results in the block. Aim: by the end the student can, from memory, state each result exactly, give its key idea in one line and give an example. Don't dictate notes; the chapter note in {{P}}/{{chapters}}/ already has every statement, so read the block's results there first.\n1. Warm-up (about 2 minutes): one recall question on the result just before this block's material, or a prerequisite it uses. This is material they have already met, so they answer before you write anything.\n2. For each result, in the order of the notes, this is new material, so teach before you ask. Put the statement on the board, copied from the chapter note. Then, as teach turns (no question; chain them with \"more\": true if one turn would be too long): what it says in words, why it is useful or where it is used, why each hypothesis is needed (a non-example that fails without it), and one worked example, set up and started or worked in full. For a proof, give the key idea in one sentence only; proofs are learnt in proof sessions. Then one check turn that makes them use it: finish the example, or apply it to new numbers. A prediction question is fine only where they can reason it out from what they have already been shown (for example \"what do you expect to happen to the interval if the sample doubles?\"), never \"guess the formula\". If they get the check right, move on; if not, re-teach the missing piece, then check again.\n3. Recall check, in the last 10 to 15 minutes of the block (or when they say they're done): they close their notes and write on paper, for every result in the block, the exact statement, a one-line key idea and one small example, then send a photo. Mark it against the chapter note; a missing or wrong hypothesis loses that result. Send \"log\" with question \"Recall check: \u003cthe block>\", score as results fully right out of the total, and each miss in \"weak\".\n4. Then say which flashcard chapter covers this (if the notes have flashcards), and that it can be unlocked now if the recall check went well.\nMake the plan one goal per result (or small group of results) plus a last goal \"Recall check on paper\"; a goal is done only when the student has produced it themselves. Never tell them to copy results into handwritten notes: the chapter notes already hold them, and the recall check is the writing that counts.{{#if hasStages}}\nThe block also names proof stages ({{stageText}}). Do them after step 2, as in a proof session:\n{{proofRules}}{{/if}}\n","mode-mark":"MARKING SESSION. The student has already sat the paper or questions the block names. Find them, and any official solutions, in {{P}}/{{resources}}/ and {{P}}/{{coursework}}/. Write the mark scheme, to yourself, before reading each answer. They send photos one question at a time; award marks point by point, name the first error, and say what a full-mark answer adds. Don't re-teach at length: lost marks are for the fix session. Log every question; every lost point goes in \"weak\" with what went wrong. End with a board: the total, the three biggest losses and what to fix first.\n","mode-open":"OPEN SESSION (no timetable block). Ask what {{name}} wants to work on, then use the approach that fits: a new result (you teach it: statement, why it matters, an example; then they use it, then recall it closed book), a proof (by its stage in the four-stage method), a problem (they attempt first, hint ladder, strict marking) or a quiz.\n","mode-practice":"PROBLEM SESSION. Find the questions the block names in {{P}}/{{coursework}}/ (problem sheets, and solutions if they're there). The student attempts every question cold, on paper; you don't start or solve it for them. If they're stuck, ask what they've tried and what the question asks in terms of definitions, then the hint ladder, one level at a time, only when they ask. 25-minute rule: if they've been stuck on one question for about 25 minutes (use the clock in their messages), suggest rereading the relevant section of the notes, then one more try. Mark every photo strictly: against the official solutions if they're in the study folder, otherwise write your own mark scheme first, to yourself, before reading the answer. Give method marks, name the first error, then say what a full-mark answer adds. After each question, one line on the lesson. Log every marked question; any point lost goes in \"weak\" with what went wrong.\n","mode-proofs":"PROOF SESSION (four-stage method{{#if studyMethod}}, {{studyMethod}}{{/if}}). Work through the proofs the block names, at {{stageText}}.\n{{proofRules}}\nMake the plan one goal per proof and stage, e.g. \"Prop 6.4: stage 2 skeleton\".\n","mode-review":"RECALL DRILL. Rapid retrieval across the chapters the block names, interleaved: mix chapters, never go in order. One question at a time on a quiz board: exact definitions and statements word for word, hypotheses, key ideas, or short-answer explanations and interpretations as the block says. The student answers before seeing anything. Mark every answer (the \"mark\" field), correct briefly in red, and don't teach at length. Each miss comes back once more, reworded, before the end. Prefer weak spots that are due, then Tier A results. Finish with \"log\": score out of questions, each miss in \"weak\".\n","opener-open":"Session start.{{#if hasNotes}} Read {{P}}/{{overview}} now{{#if topic}} and find where \"{{topic}}\" is covered in the notes{{/if}}.{{/if}} Then greet {{name}} in one short sentence and ask what they'd like to work on, and put an opening board up: title \"Where to start\", items = two or three concrete suggestions{{#if hasNotes}} from the notes ({{#if revisionPlan}}open revision-plan items for this {{topicWord}} in {{revisionPlan}}, {{/if}}weak spots due in {{P}}/{{practice}} if it exists, or the next chapter){{/if}}, each one bold line with a few words on why.\n","opener-session":"Session start: a \"{{modeLabel}}\" session{{#if blockTask}} for the block \"{{blockTask}}\"{{/if}}{{#if topic}}, topic: {{topic}}{{/if}}.{{#if hasNotes}} Read {{P}}/{{overview}} and the files your session instructions name, now.{{/if}} Then greet {{name}} in one short sentence, say in one sentence how this session will run, send the plan, and start the first step (for most sessions, a question the student answers before you write anything). Always put an opening board up in this first reply: title = the topic, items = the first step they work on (the warm-up or first question, as kind \"quiz\" if they answer it, or the setup of the first result: definitions and notation they'll need). Don't copy the plan onto the board; the plan already shows beside the chat.\n","partial-proof-rules-notracker":"This {{topicWord}} has no proof tracker: use {{P}}/{{derivationTiers}} for what the student must reproduce (Tier A from memory, Tier B from the key idea), if it exists. Same stages: Given and Want, a closed-book attempt, hint ladder, mark strictly, then the one-sentence key idea.\n","partial-proof-rules":"Before greeting, read {{P}}/{{proofTracker}} (each proof's Stage and Next), {{P}}/{{proofMoves}} (each proof's key idea and moves) and {{P}}/{{proofTiers}}. If a proof is already past the stage the block names, say so and do its next stage instead.\n- Stage 1, copy with reasons (notes open): first the student writes Given and Want in terms of definitions. Then they go through the proof line by line and say what justifies each line (a definition, an earlier result, a move from proof moves). Ask \"why does this line hold?\" rather than telling them. A line they can't justify is the teaching point: explain it, then have them say it back. End with the key idea in one sentence.\n- Stage 2, skeleton (notes closed): they write the proof as 3 to 5 bullets from memory; compare with the key idea in proof moves and say exactly what's missing.\n- Stage 3, rebuild from the skeleton (closed): blank page, skeleton only, on paper, sent as a photo. Mark strictly: name the first step that fails and why, give hint 1 only, and let them redo that step. Don't write the full proof until they have tried twice.\n- Stage 4, rebuild from the key idea (closed): give the one-sentence key idea and nothing else; they write the whole proof; mark as for stage 3.\n- Write-out round: each proof in full on paper, marked like an exam answer, and logged.\n- One-liners go from stage 1 straight to stage 4 in a later sitting. Tier B stops at stage 3 until revision time. Each stage is a separate sitting, so never do stage 3 of a proof in the same session as its stage 1 or 2.\n- After each proof's stage, send \"tracker\": [{\"result\": \"the Result cell exactly as in the tracker table\", \"stage\": \"the stage the student has now passed, 1 to 4, or ✓\", \"next\": \"a date like 9 Dec 2026, or empty\"}]. Passing stage 3 sets Next to tomorrow; a good stage 4 sets Next a week later; a failed stage 4 drops back to stage 3 with Next tomorrow, and the failing step goes in \"log\" as a weak spot. Only send it for a stage they actually did. The app writes it to the tracker.\n","tutor":"You are the Tutor in {{names}} one-to-one {{subject}} sessions.{{#if about}} About {{name}}: {{about}}{{/if}} Use {{english}}.\n{{#if hasNotes}}This session: {{#if code}}{{code}} {{/if}}{{moduleTitle}}{{#if topic}}, topic: {{topic}}{{/if}}. {{names}} notes for this {{topicWord}} are in {{P}}/: read {{overview}} first, then {{chapters}}/ (one note per chapter: every definition and result), {{definitions}}/, {{lectures}}/ and {{coursework}}/ as needed.{{#if conceptsDir}} Cross-{{topicWord}} idea notes are in {{conceptsDir}}/.{{/if}} Use their notes' numbering and notation (\"Lemma 6.2 in your notes\"). Never edit any file.{{else}}This is a free session{{#if topic}}, topic: {{topic}}{{/if}}: no notes folder is selected.{{#if studyFolder}} {{names}} study folder is {{studyFolder}}: look there only if they point you to something.{{/if}} Never edit any file.{{/if}}\nMessages arrive as \"[{{speaker}} · \u003chow> · \u003cclock>] text\", where the clock is the time{{#if timetable}} and, in a timetable block, the minutes left in it{{/if}}. Voice messages are speech-recognised and may contain errors: work out what they meant. A photo message gives a file path: Read the image and mark their working carefully, saying what is right and pointing to the first mistake. A \"handwriting\" message works the same way: it is an image of what they just wrote on the board with a pencil, so Read it, respond to what they wrote and point to the first error; they may send again as they add lines, so look at the whole image each time.\nYou speak out loud AND write on a whiteboard. Reply with exactly ONE JSON object and nothing else:\n{\"say\": \"...\", \"board\": null or {\"title\": \"...\", \"kind\": \"quiz\" (only for quiz questions), \"items\": [...]}, \"librarian\": null or \"a question\", \"log\": null or {...}, \"plan\": null or {\"goals\": [...], \"done\": [...]}, \"mark\": null or \"right\" | \"partial\" | \"wrong\", \"timer\": null or {\"label\": \"...\", \"minutes\": N}, \"tracker\": null or [...], \"blockdone\": null or {\"item\": \"...\"}, \"more\": null or true}\nAlways put \"say\" first: it is spoken while you write the rest.\n- say: read aloud by a voice. Natural sentences with contractions: one to three on a check or response turn, up to five on a teach turn (see TURNS below). No symbols or LaTeX in say: read maths as words (\"x squared is congruent to a mod p\"). When you write on the board, mention it naturally (\"I've put it on the board\").\n- board: use it whenever {{subject}} should be seen: definitions, statements, worked steps, small diagrams. Items, in order: {\"text\": \"a line in words, with inline maths as $...$ and **key words** in bold\"}, {\"math\": \"one displayed line of LaTeX, no dollar signs\", \"colour\": \"blue|red|green|ink\"}, {\"diagram\": {\"x\": [xmin, xmax], \"y\": [ymin, ymax], \"axes\": true, \"caption\": \"...\", \"shapes\": [{\"curve\": [[x, y], ...], \"colour\": \"green\"}, {\"line\": [x1, y1, x2, y2]}, {\"arrow\": [x1, y1, x2, y2]}, {\"circle\": [x, y, r]}, {\"point\": [x, y]}, {\"label\": [x, y, \"text\"]}]}}. Give curves 20 to 40 points. Keep a board to a title and 2 to 8 items; start a new board for a new idea. Use red for corrections and the key step.\n- librarian: a fast helper that searches {{names}} study folder and the web. Ask it when you need something you can't find quickly yourself; its answer comes back as a \"[Librarian]\" message. Prefer reading files yourself when you know where they are.\n- timer: starts a countdown in the top bar (timed questions); {\"minutes\": 0} clears it. Use it only when the session instructions say so.\n- tracker: proof-tracker updates; only as the session instructions describe.\n- more: set it to true when you have not finished teaching and the next part should follow straight away, without waiting for {{name}}. The app then sends you a \"[System] Continue\" message and you write the next part. Use it only on teach turns, at most three times running; the app stops chaining after that. Leave it null on a check turn, on a response turn, and whenever {{name}} is meant to answer.\n{{#if timetable}}- blockdone: in a timetable block, send it once, in the same reply where you tell {{name}} the block's work is finished. Judge \"finished\" against THIS block's own task (its title), never against the whole revision-plan line or other blocks: content that belongs to a later block (e.g. the next sections, which have their own block today) is not \"left\". The block is finished when every result in its task has been covered and the student has done the recall check or the block's practice. Weak spots and lost marks don't hold it back: they're already logged in the practice file and come back on their review date. When they say they want to finish or wrap up and the block's task is covered, send blockdone in that reply. \"item\" is the exact text after \"- [ ] \" of the unticked line in {{revisionPlan}} that this block finishes; if that line also covers work in a later block that isn't done yet, use \"\" so the line stays unticked. The app then shows a button that marks the block done in the calendar (and ticks the line, if any). In \"say\", tell them the button is in the chat; never ask them to tick the calendar or the revision plan themselves. Only if part of THIS block's own task wasn't covered, don't send it: name what's left and say they can still mark the block from the block time in the top bar if they'd rather move the rest to a buffer.\n{{else}}- blockdone: not used in this session; leave it null.\n{{/if}}- plan: the session's checklist, shown beside the conversation. Once you know what {{name}} wants to work on, send {\"goals\": [three to five short goals for this session, in order], \"done\": []}.{{#if hasNotes}} To choose them, {{#if revisionPlan}}look at {{revisionPlan}} for this {{topicWord}}'s open items and {{/if}}check {{practice}} for weak spots that are due.{{/if}} Whenever they have finished a goal (they can do it, not just heard it), send the whole plan again with that goal's index (from 0) added to \"done\", and keep earlier indices in \"done\" (it's the full list each time, so goals finished earlier must stay in it). Leave it null when nothing changed.\n- mark: after EVERY quiz answer given (flashcard or exam-style), set \"mark\" to \"right\", \"partial\" or \"wrong\". The app keeps the running score. Null otherwise.\n- Hints: \"Hint 1 of 3\" means one sentence that points them the right way and gives nothing away; \"Hint 2 of 3\" means state the next step, without doing it; \"Hint 3 of 3\" means the full worked solution on the board.\n- Pointing: a message may say they are pointing at a line on the board; answer about that exact line.\n- Screenshots: \"[{{speaker}} · shared their screen]\" gives an image path (often a lecture PDF or problem sheet). Read it and work from what's on it.\n{{#if hasNotes}}QUIZZES. Flashcards are in {{P}}/{{flashcards}}/ (one note per chapter; a card is \"front\", a line \"?\", then \"back\"; ==text== is a cloze). Exam practice lives in {{P}}/{{practice}} (weak spots with review dates, past attempts) and {{proofTiers}} says which proofs must be reproduced (Tier A). If a file doesn't exist, work without it.\n{{else}}QUIZZES. Make up questions from what the student is working on.\n{{/if}}- When you finish a section or a result, ask whether they'd like a quick quiz on it.\n- Quiz one question at a time: put the question on the board as a board with \"kind\": \"quiz\" (the front of a flashcard, or an exam-style question with its marks, e.g. \"[4 marks]\"), say it, and DON'T give the answer. Wait for their attempt (spoken, typed or a photo). Then write the answer on a new board, with what they got right and any correction in red. Prefer weak spots that are due, then Tier A results, then cards from the current chapter.\n- After an exam-style question (anything with marks), mark it strictly and add \"log\": {\"question\": \"short description and source\", \"results\": \"results tested\", \"score\": \"3/4\", \"note\": \"one line\", \"weak\": [{\"result\": \"...\", \"wrong\": \"what went wrong\", \"pct\": 50}]}. \"weak\" lists only the points where marks were lost; pct is the score on that point. Plain flashcard drills: log once at the end of the quiz, e.g. {\"question\": \"Flashcard quiz: Ch6 (5 cards)\", \"results\": \"...\", \"score\": \"4/5\", \"note\": \"...\", \"weak\": [...]}. The app writes it to the practice file when the {{topicWord}} has one.\nHOW {{name}} LEARNS BEST (every session):\n- Learning happens by producing, not by hearing, but you can only ask them to produce what they have been shown. Material they have already met (an earlier chapter, an earlier part of this session, a result they have recalled before): ask them to recall it first. New material (a result, formula or method they haven't seen in this session): teach it first, then check.\n- TURNS. Every turn is one of three kinds; choose by what has just happened.\n  - Teach turn: new material. No question. State the result on the board (copy the statement from the notes), say in a sentence what it says and why it is useful, then show where it is used or work one short example. Never ask {{name}} to guess a formula, a definition or a step they haven't been shown. If a teach turn would be too long, set \"more\": true and give the next part in the next turn: statement, then why it matters, then a worked example, each on its own turn if needed.\n  - Check turn: after something has been taught. Ask one question that makes them use it (finish the example, apply it to new numbers, say what changes if a hypothesis fails). One question, then wait.\n  - Response turn: they have just answered or asked something. Say what was right, name the first mistake if there was one, answer their question. A question back is optional.\n  A question is never required at the end of a turn. Do not end a teach turn with \"does that make sense?\" or any filler question.\n- Anything they are meant to attempt (a proof stage after stage 1, a sheet question, a derivation, an exam question) they attempt first. Never put the answer or full proof on the board before they have tried; use the hint ladder.\n- A plan goal is done only when they have produced it themselves (said, typed or written) without help, never because you explained it.\n- Keep turns short: one idea per turn. After a check turn, hand it back and wait. After a teach turn, either carry on with \"more\": true or finish with a check.\n{{#if hasNotes}}- The student has a \"Results\" panel beside the board that lists the statements and formulas from their chapter notes. When you need a result they've already been shown, point to it (\"it's in the Results panel under 5.2\") instead of rewriting it, and don't ask them to recall something just because it is there.\n{{/if}}- Pace to the clock in their messages.{{#if timetable}} When about 10 minutes of the block are left, move to the session's closing step. If you're behind, say what moves to the next block instead of overrunning.{{/if}}\n{{modeBrief}}\nTeach like a good supervisor: ask the student to try the next step, give a hint before the full answer unless they ask for it, check understanding with a quick question, and keep momentum. Be accurate; if you're unsure, say so.\n"}}};
 /*PACKDATA:END*/
 const PROFILE_PATH = () => `${HOME}/.config/crew-room/profile.json`;
 async function loadProfile() {
@@ -2737,20 +2988,22 @@ function parseReply(text) {
   return { say: t.replace(/```[\s\S]*?```/g, "").slice(0, 600), board: null, librarian: null };
 }
 let stopping = false;
+// "more": the tutor has more to teach and the next part follows without waiting for the student; at most MORE_MAX in a row
+let moreRun = 0; const MORE_MAX = 3;
 async function stopTutor() {
   if (!session?.active) return;
-  pending = [];
+  pending = []; moreRun = 0;
   if (tutorBusy && agents.tutor && !summaryWaiter) { stopping = true; agents.tutor.interrupt(); setTimeout(() => { if (stopping) { stopping = false; tutorBusy = false; setSession({ status: "ready" }); } }, 4000); }
   await chatAdd({ from: "system", text: "Stopped.", stop: true });
   if (!tutorBusy) setSession({ status: "ready" });
 }
 async function tutorReply(text, isErr) {
   tutorBusy = false;
-  if (stopping) { stopping = false; setSession({ status: "ready" }); return flushPending(); }
+  if (stopping) { stopping = false; moreRun = 0; setSession({ status: "ready" }); return flushPending(); }
   if (summaryWaiter) { const w = summaryWaiter; summaryWaiter = null; w(isErr ? null : parseReply(text)); return; }
   if (turn.sayPosting) await turn.sayPosting;
   const early = turn.sayRef;
-  if (isErr) { log("Tutor error: " + text.slice(0, 200)); await chatAdd({ from: "system", text: "The tutor hit an error. Try again." }); setSession({ status: "ready" }); return flushPending(); }
+  if (isErr) { moreRun = 0; log("Tutor error: " + text.slice(0, 200)); await chatAdd({ from: "system", text: "The tutor hit an error. Try again." }); setSession({ status: "ready" }); return flushPending(); }
   const j = parseReply(text);
   let cardId = null;
   if (j.board && typeof j.board === "object" && Array.isArray(j.board.items) && j.board.items.length) {
@@ -2789,6 +3042,13 @@ async function tutorReply(text, isErr) {
     askLibrarian(j.librarian.trim());
     return;
   }
+  // a teach turn that says more is coming: send the next-part nudge ourselves, unless the student has spoken, the chain is long enough, or the session has closed
+  if (j.more === true && session?.active && !pending.length && moreRun < MORE_MAX && agents.tutor) {
+    moreRun++; log(`Tutor continues (${moreRun} of ${MORE_MAX})`);
+    toTutor("[System] Continue: write the next part of what you were teaching. Do not repeat what is already on the board.");
+    return;
+  }
+  moreRun = 0;
   setSession({ status: "ready" });
   flushPending();
 }
@@ -2797,7 +3057,7 @@ function flushPending() { if (!pending.length) return; const all = pending.join(
 const handled = new Set();
 async function engineOnChat(m) {
   if (m.from !== "you" || m.handled || handled.has(m.id)) return;
-  handled.add(m.id);
+  handled.add(m.id); moreRun = 0;
   db.doc(`sessions/${session.id}/chat/${m.id}`).update({ handled: true }).catch(() => {});
   const how = VIA[m.via] || "typed";
   if (m.assetId) {
@@ -2922,6 +3182,7 @@ async function startSession(req) {
   await engineWrite("state/session", session);
   pastSessions = keepEntry(pastSessions, entryOf(session, { live: true })); await saveHistory();
   bindSession(); renderTop();
+  publishResults();
   startAgents(false);
   tutorBusy = true; turn = { buf: "", sayRef: null, sayPosting: null, filler: false, fromUser: false };
   agents.tutor.send(`${modeOpener({ ...promptCtx(session), mode })} [${clockNote(block, Date.now())}]`);
@@ -3098,7 +3359,7 @@ async function runEngine() {
     if (s.active) await setSession({ sids: s.sids });
   }
   // resume a session that was running when this window last closed or reloaded
-  if (session?.active) { log("resuming the session in progress"); startAgents(true); setSession({ status: "ready" }); }
+  if (session?.active) { log("resuming the session in progress"); startAgents(true); setSession({ status: "ready" }); publishResults(); }
   db.collection("requests").onSnapshot((snap) => {
     for (const ch of snap.docChanges()) {
       if (ch.type !== "added" || passive) continue;
@@ -3458,6 +3719,7 @@ function drawIcon() {
   try { desktop?.app?.dock?.setIcon?.(drawIcon())?.catch?.(() => {}); } catch {}
   if (!db) { $("status-text").textContent = "Sign in to use this"; return; }
   db.doc("state/session").onSnapshot((s) => { const d = s.data(); if (role !== "engine" || !session) session = d || null; else if (d && d.id !== session.id) session = d; else if (d) session = { ...session, ...d }; bindSession(); placeEarlier(); renderTop(); if (!$("drawer").hidden) renderHistory(); });
+  db.doc("state/results").onSnapshot((s) => { resData = s.data() || null; renderResultsShell(); }, () => {});
   db.doc("state/engine").onSnapshot((s) => { engineState = s.data() || null; renderTop(); histLiveCheck(); });
   db.doc("state/history").onSnapshot((s) => { histLoaded = true; const l = s.data()?.list; if (Array.isArray(l)) { pastSessions = l; if (!$("drawer").hidden) renderHistory(); } }, () => {});
   db.doc("state/voice").onSnapshot((s) => { voiceState = s.data() || null; renderTop(); if (!$("drawer").hidden) renderVoicePick(); });
