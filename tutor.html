@@ -74,6 +74,11 @@ button:focus-visible, textarea:focus-visible, select:focus-visible, input:focus-
 .boardwrap { position: relative; }
 .inkwrap { position: relative; flex: 0 0 auto; height: 50vh; margin-top: 8px; border-radius: 4px; overflow: hidden; background-color: var(--board); background-image: linear-gradient(to bottom, transparent calc(100% - 1px), color-mix(in srgb, var(--m-blue) 13%, transparent) 0); background-size: 100% 40px; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--m-blue) 35%, transparent); }
 .inkwrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.inksplit { display: none; flex: none; height: 22px; margin-top: 2px; align-items: center; justify-content: center; cursor: row-resize; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.boardwrap[data-ink="on"] .inksplit { display: flex; }
+.inksplit i { width: 64px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--m-blue) 45%, transparent); transition: background 0.15s; }
+.inksplit:hover i, .inksplit:focus-visible i, .inksplit[data-drag="1"] i { background: var(--m-blue); }
+.inksplit:focus-visible { outline: none; }
 .inkpad { touch-action: none; cursor: crosshair; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .inkwet { pointer-events: none; }
 .boardwrap[data-ink="on"] .board { min-height: 72px; }
@@ -425,6 +430,7 @@ mjx-assistive-mml { position: absolute !important; top: 0; left: 0; clip: rect(1
           <p id="empty-text">I'll talk it through and write the maths up here. Send a photo of your working and I'll mark it.</p>
         </div>
       </div>
+      <div class="inksplit" id="inksplit" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Drag to resize the board and the writing sheet (double-tap to reset)" title="Drag up for more writing room, down for more board. Double-tap to reset."><i></i></div>
       <div class="inkbar" id="inkbar" data-on="false">
         <div class="inkgrp" id="inktools" role="toolbar" aria-label="Handwriting tools">
           <button type="button" id="ink-pen" data-t="pen" aria-pressed="true" title="Pen: press harder for a thicker line">Pen</button>
@@ -2144,9 +2150,38 @@ function inkSync() {
   $("ink-idle").hidden = !inkAuto;
 }
 // the writing section is its own sheet under the board: about half the screen, leaving a strip of board above it. Its height is fixed in pixels while there is ink, so writing never stretches when the browser's bars come and go.
+const INK_BOARD_MIN = 110;
+let inkFrac = 0; try { inkFrac = Number(localStorage.getItem("inkFrac")) || 0; } catch {}
+// room for the sheet: the whole board column minus a strip of board, the handle, the toolbar and the frame
+const inkMax = () => {
+  const p = inkWrap.parentElement, cs = getComputedStyle(p); let used = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+  for (const c of p.children) { if (c === inkWrap || c === $("board") || getComputedStyle(c).display === "none" || getComputedStyle(c).position === "absolute") continue; const k = getComputedStyle(c); used += c.offsetHeight + parseFloat(k.marginTop) + parseFloat(k.marginBottom); }
+  return Math.max(160, p.clientHeight - used - parseFloat(getComputedStyle(inkWrap).marginTop) - INK_BOARD_MIN);
+};
+function inkSetH(h, save) {
+  const px = Math.round(Math.max(120, Math.min(inkMax(), h)));
+  inkWrap.style.height = px + "px";
+  if (save) { inkFrac = px / Math.max(1, inkWrap.parentElement.clientHeight); try { localStorage.setItem("inkFrac", inkFrac.toFixed(4)); } catch {} }
+  inkFit();
+}
 function inkSize() {
+  if (inkFrac > 0.1 && inkFrac < 0.95) { inkSetH(inkFrac * inkWrap.parentElement.clientHeight, false); return; }
   const room = inkWrap.parentElement.clientHeight - 190;
   inkWrap.style.height = Math.round(Math.max(200, Math.min(window.innerHeight * 0.5, room))) + "px";
+}
+{
+  const h = $("inksplit"); let y0 = 0, h0 = 0, id = null;
+  h.addEventListener("pointerdown", (e) => { id = e.pointerId; y0 = e.clientY; h0 = inkWrap.offsetHeight; h.setPointerCapture(id); h.dataset.drag = "1"; e.preventDefault(); });
+  h.addEventListener("pointermove", (e) => { if (e.pointerId !== id) return; inkSetH(h0 + (y0 - e.clientY), false); });
+  const reset = () => { inkFrac = 0; try { localStorage.removeItem("inkFrac"); } catch {} inkSize(); };
+  let lastTap = 0;
+  const end = (e) => {
+    if (e.pointerId !== id) return; id = null; delete h.dataset.drag;
+    if (Math.abs(e.clientY - y0) < 5) { const t = Date.now(); if (t - lastTap < 400) { lastTap = 0; reset(); return; } lastTap = t; return; }
+    inkSetH(inkWrap.offsetHeight, true);
+  };
+  h.addEventListener("pointerup", end); h.addEventListener("pointercancel", end);
+  h.addEventListener("keydown", (e) => { const d = e.key === "ArrowUp" ? 40 : e.key === "ArrowDown" ? -40 : 0; if (!d) return; e.preventDefault(); inkSetH(inkWrap.offsetHeight + d, true); });
 }
 function inkFit() {
   if (!inkOn) return;
