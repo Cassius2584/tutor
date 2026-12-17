@@ -57,8 +57,8 @@ const fakeClient = () => { const calls = []; const ok = (op) => (...a) => { call
   t("heard text is sent as the student's message", /await say\(text, "mac-voice"\)/.test(html), true);
   t("the helper is started by the engine", /startVoice\(\)\.catch/.test(html), true);
   t("embedded from agent-kit", /\/\*KIT:voiceclient:BEGIN from agent-kit core\/voiceclient\.js/.test(html), true);
-  for (const [name, re] of [["Claude voice window page", /id="voiceview"/], ["opens and closes it", /async function cvOpen/], ["speaks with Claude's tts", /await tts\.speak\(/], ["listens with Claude's dictation", /dict\.start\(\)/], ["Voice button", /id="voicewin"/], ["menu bar item", /Voice window \(Claude's voice\)/], ["voice picker", /id="cv-voice"/]]) t("present: " + name, re.test(html), true);
-  for (const [name, re] of [["speechSynthesis", /speechSynthesis/], ["say command", /exec\(`say |spawn\("say"/], ["floor files", /floorPost|floorWatch/], ["a hard-coded artifact id", /8PXVchTiSHjjBpyLeb9iff/]]) t("absent: " + name, re.test(html), false);
+  for (const [name, re] of [["Claude voice window page", /id="voiceview"/], ["opens and closes it", /async function cvOpen/], ["speaks with Claude's tts", /await tts\.speak\(/], ["listens with Claude's dictation", /dict\.start\(\)/], ["Voice button", /id="voicewin"/], ["menu bar item", /Voice window \(Claude's voice\)/], ["voice picker", /id="cv-voice"/], ["voice pinned in the Tutor page", /id="vdock"/ ], ["pinned only where Claude's voice is offered", /if \(!tts\) return; \/\/ not offered here/]]) t("present: " + name, re.test(html), true);
+  for (const [name, re] of [["speechSynthesis", /speechSynthesis/], ["picture-in-picture", /documentPictureInPicture/], ["say command", /exec\(`say |spawn\("say"/], ["floor files", /floorPost|floorWatch/], ["a hard-coded artifact id", /8PXVchTiSHjjBpyLeb9iff/]]) t("absent: " + name, re.test(html), false);
   t("dictation starts straight from the click (nothing awaited first)", /function toggle\(\) \{[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*dict\.start\(\)/.test(html), true);
   console.log(`voice: ${n - fail}/${n} passed`); if (fail) process.exit(1);
 })();

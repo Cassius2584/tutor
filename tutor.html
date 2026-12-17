@@ -200,6 +200,16 @@ kbd { font-family: var(--f-mono); font-size: 0.72rem; border: 1px solid var(--li
 .voice .line { font-size: 0.82rem; color: var(--muted); overflow: auto; min-height: 0; }
 .voice .vbtn { display: flex; gap: 6px; }
 .voice .btn { padding: 7px 12px; font-size: 0.85rem; }
+/* pinned inside the Tutor page, above the message box: one slim row */
+#vdock { margin-bottom: 8px; }
+.voice.docked { height: auto; padding: 6px 10px; grid-template-rows: none; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+.voice.docked .vtop { display: contents; }
+.voice.docked .vtop b { display: none; }
+.voice.docked .vtop .btn { order: 3; }
+.voice.docked .ring { width: 28px; height: 28px; font-size: 0.95rem; border-width: 2px; }
+.voice.docked .line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.voice.docked .vbtn { order: 2; }
+.voice.docked .vbtn, .voice.docked .vtop .btn { display: inline-flex; }
 .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100%); background: var(--panel); border-left: 1px solid var(--line); box-shadow: var(--shadow); z-index: 15; display: grid; grid-template-rows: auto 1fr; padding-top: env(safe-area-inset-top, 0px); }
 .drawer header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); font-weight: 700; }
 .drawer .inner { overflow: auto; padding: 14px 16px 24px; display: grid; gap: 16px; align-content: start; }
@@ -477,6 +487,7 @@ mjx-assistive-mml { position: absolute !important; top: 0; left: 0; clip: rect(1
     </aside>
   </div>
 
+  <div id="vdock" hidden></div>
   <form class="inputbar" id="inputbar" autocomplete="off">
     <div class="lefttools">
     <label class="iconbtn cam" id="cam" aria-label="Show my working: take or choose a photo">
@@ -529,8 +540,8 @@ mjx-assistive-mml { position: absolute !important; top: 0; left: 0; clip: rect(1
 
 <div class="voice" id="voiceview" hidden data-s="off">
   <div class="vtop"><div class="ring" aria-hidden="true">√</div><b>Tutor voice</b><button type="button" class="btn ghost" id="v-off" title="Close this window">Turn off</button></div>
-  <div class="line" id="v-line" aria-live="polite">Press Start voice once. It then floats above your other windows; if it can't, keep this window where you can see it and don't minimise it.</div>
-  <div class="vbtn"><button type="button" class="btn" id="v-start">Start voice</button><button type="button" class="btn" id="v-talk" hidden title="Talk to your tutor (or press Space). Press again to stop.">Talk (Space)</button><button type="button" class="btn ghost" id="v-pop" hidden title="Float this window above everything, including full-screen apps, like a video call">Float</button></div>
+  <div class="line" id="v-line" aria-live="polite">Press Start voice once. Keep this window where you can see it; other windows can cover it, but don't minimise it.</div>
+  <div class="vbtn"><button type="button" class="btn" id="v-start">Start voice</button><button type="button" class="btn" id="v-talk" hidden title="Talk to your tutor (or press Space). Press again to stop.">Talk (Space)</button></div>
 </div>
 <aside class="drawer" id="drawer" hidden aria-label="Session and settings">
   <header><span>Session</span><button class="iconbtn" id="drawer-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
@@ -1963,7 +1974,7 @@ function bindSession() {
       if (ch.type === "added" && !msgEls.has(m.id)) addMsg(m);
       else if (ch.type === "modified" && msgEls.has(m.id) && ((m.assetId && !msgEls.get(m.id).querySelector("img")) || (m.cardId && !msgEls.get(m.id).querySelector(".onboard")) || (m.block?.done && msgEls.get(m.id).querySelector(".markdone")))) { msgEls.get(m.id).remove(); msgEls.delete(m.id); addMsg(m); }
       if (role === "engine" && ch.type === "added") { engineOnChat(m); voiceOnChat(m); }
-      if (role === "voice" && ch.type === "added") cvOnChat(m);
+      if (cvActive && ch.type === "added") cvOnChat(m);
     }
     $("chat-empty").hidden = msgEls.size > 0;
   }, (e) => log("chat error: " + e.code));
@@ -2842,12 +2853,10 @@ async function talkFinish(step) {
 }
 
 /* ---------- the voice window (#voice): Claude's voice and dictation, in a small browser window ---------- */
-// the voice view can live in the page or in a floating window, so look it up in whichever document holds it
-const V = (id) => (cvPip ? cvPip.document : document).getElementById(id);
-let cvPip = null, cvKeyFn = null, tts = null, dict = null, cvQueue = [], cvBusy = false, cvStarted = 0, cvListening = false, cvSpeaking = false;
-const cvSay = (t) => { V("v-line").textContent = t; };
-function cvReport() { db?.doc("state/cvoice").set({ at: Date.now(), vis: document.visibilityState, started: cvStarted, listening: cvListening, speaking: cvSpeaking, tts: !!tts, dictation: !!dict, floating: !!cvPip }).catch(() => {}); }
-const cvPaint = () => { V("voiceview").dataset.s = cvListening ? "listening" : cvSpeaking ? "speaking" : cvStarted ? "ready" : "off"; };
+let cvActive = false, cvDocked = false, cvDockReady = false, tts = null, dict = null, cvQueue = [], cvBusy = false, cvStarted = 0, cvListening = false, cvSpeaking = false;
+const cvSay = (t) => { $("v-line").textContent = t; };
+function cvReport() { db?.doc("state/cvoice").set({ at: Date.now(), vis: document.visibilityState, started: cvStarted, listening: cvListening, speaking: cvSpeaking, tts: !!tts, dictation: !!dict}).catch(() => {}); }
+const cvPaint = () => { $("voiceview").dataset.s = cvListening ? "listening" : cvSpeaking ? "speaking" : cvStarted ? "ready" : "off"; };
 function cvMuteNow() { try { tts?.stop(); } catch {} cvQueue = []; }
 function cvOnChat(m) {
   if (!cvStarted) return;
@@ -2867,40 +2876,44 @@ async function cvNext() {
   cvSpeaking = false; cvPaint(); cvReport();
   cvBusy = false; cvNext();
 }
-// float the voice window above everything (full-screen apps included) in a Chrome Document Picture-in-Picture window, the way a video call does. Needs a click or key press; if the browser or the page's permissions don't allow it, the corner window stays as it is.
-async function cvPop() {
-  if (cvPip) { cvPip.close(); return; }
-  if (!("documentPictureInPicture" in window)) { cvSay("This browser can't float the window. It stays in the corner."); return; }
-  try {
-    const w = await window.documentPictureInPicture.requestWindow({ width: CV_W, height: CV_H });
-    const st = w.document.createElement("style");
-    st.textContent = [...document.styleSheets].map((sh) => { try { return [...sh.cssRules].map((r) => r.cssText).join("\n"); } catch { return ""; } }).join("\n");
-    w.document.head.append(st);
-    if (document.documentElement.dataset.theme) w.document.documentElement.dataset.theme = document.documentElement.dataset.theme;
-    w.document.body.style.margin = "0"; w.document.body.style.background = getComputedStyle(document.body).backgroundColor || "";
-    const view = V("voiceview"); w.document.body.append(view); cvPip = w;
-    if (cvKeyFn) w.document.addEventListener("keydown", cvKeyFn);
-    V("v-pop").textContent = "Dock"; cvReport();
-    w.addEventListener("pagehide", () => { cvPip = null; document.body.append(view); V("v-pop").textContent = "Float"; cvReport(); });
-  } catch (e) { cvSay("Couldn't float the window (" + ((e && (e.name || e.message)) || "unknown") + "). It stays in the corner."); }
+// the buttons of the voice view, whether it is the corner window (#voice) or the strip pinned inside the Tutor page
+function cvWire(docked) {
+  cvActive = true; cvDocked = docked;
+  const noVoice = "Claude's voice isn't offered in this window. Open this page in Chrome, signed in to claude.ai.";
+  $("v-start").onclick = () => {
+    if (!tts) { cvSay(noVoice); return; }
+    tts.speak("Voice is on.", { voice: voiceSettings.voice || undefined }).catch(() => {});
+    cvStarted = Date.now(); $("v-start").hidden = true; $("v-talk").hidden = !dict; $("v-off").hidden = false; cvPaint();
+    cvSay(dict ? "Ready. Press Talk (or Space) to answer by voice." : "Ready to speak. Dictation isn't offered here, so type your answers.");
+    cvReport(); if (dict && !cvWire.dictating) { cvWire.dictating = true; cvDictation(); }
+  };
+  $("v-off").onclick = () => {
+    try { tts?.stop(); } catch {}
+    if (docked) { try { if (cvListening) dict?.stop(); } catch {} cvMuteNow(); cvStarted = 0; cvSpeaking = false; $("v-start").hidden = false; $("v-talk").hidden = true; $("v-off").hidden = true; cvPaint(); cvSay("Voice is off. Press Start voice to turn it back on."); cvReport(); return; }
+    db?.collection("requests").add({ kind: "voice-off", at: Date.now() }).catch(() => {}); cvSay("Closing…");
+  };
+  if (docked) $("v-off").hidden = true;
+  db.doc("state/preview").onSnapshot((s) => { const d = s.data(); if (d && cvStarted && d.at > cvStarted && Date.now() - d.at < 15000) { cvMuteNow(); cvQueue.push({ id: "", say: d.text || SAMPLES[0], preview: true, rate: d.rate, voice: d.voice }); cvNext(); } }, () => {});
+  cvReport(); setInterval(cvReport, 4000); document.addEventListener("visibilitychange", cvReport);
 }
 async function startVoiceView() {
   role = "voice";
-  document.body.style.background = "var(--bg)"; $("app").hidden = true; $("drawer").hidden = true; V("voiceview").hidden = false;
+  document.body.style.background = "var(--bg)"; $("app").hidden = true; $("drawer").hidden = true; $("voiceview").hidden = false;
   [tts, dict] = await Promise.all([cap("tts"), cap("dictation")]);
   if (!tts) cvSay("Claude's voice isn't offered in this window. Open this page in Chrome, signed in to claude.ai.");
-  V("v-start").onclick = () => {
-    if (!tts) { cvSay("Claude's voice isn't offered in this window. Open this page in Chrome, signed in to claude.ai."); return; }
-    tts.speak("Voice is on.", { voice: voiceSettings.voice || undefined }).catch(() => {});
-    cvStarted = Date.now(); V("v-start").hidden = true; V("v-talk").hidden = !dict; V("v-pop").hidden = !("documentPictureInPicture" in window); cvPaint();
-    if ("documentPictureInPicture" in window) cvPop(); // the Start click is the gesture it needs
-    cvSay(dict ? "Ready. Press Talk (or Space) to answer by voice." : "Ready to speak. Dictation isn't offered here, so type your answers in the Tutor window.");
-    cvReport(); if (dict) cvDictation();
-  };
-  V("v-pop").onclick = () => cvPop();
-  V("v-off").onclick = () => { try { tts?.stop(); } catch {} db?.collection("requests").add({ kind: "voice-off", at: Date.now() }).catch(() => {}); cvSay("Closing…"); };
-  db.doc("state/preview").onSnapshot((s) => { const d = s.data(); if (d && cvStarted && d.at > cvStarted && Date.now() - d.at < 15000) { cvMuteNow(); cvQueue.push({ id: "", say: d.text || SAMPLES[0], preview: true, rate: d.rate, voice: d.voice }); cvNext(); } }, () => {});
-  cvReport(); setInterval(cvReport, 4000); document.addEventListener("visibilitychange", cvReport);
+  cvWire(false);
+}
+// the Tutor page opened in Chrome (not the installed app) can hold the voice itself, pinned above the message box: the installed app keeps running the tutor, this page does the talking and listening
+async function cvDockInit() {
+  [tts, dict] = await Promise.all([cap("tts"), cap("dictation")]);
+  if (!tts) return; // not offered here (Safari, the iPad, the installed app's own window)
+  cvDockReady = true; cvDockCheck();
+}
+function cvDockCheck() {
+  if (!cvDockReady || cvActive || voiceState?.provider !== "claude") return;
+  const v = $("voiceview"); $("vdock").append(v); $("vdock").hidden = false; v.hidden = false; v.classList.add("docked");
+  $("v-off").textContent = "Stop"; $("v-line").textContent = "Claude's voice: press Start voice and the tutor talks and listens from here.";
+  cvWire(true);
 }
 function cvDictation() {
   let buf = "", partial = "", finished = true, why = "";
@@ -2908,7 +2921,7 @@ function cvDictation() {
   dict.onFinal(({ text }) => { buf += (buf ? " " : "") + text; partial = ""; });
   dict.onState(({ state, reason }) => {
     const was = cvListening; cvListening = state === "listening"; why = reason || "";
-    cvPaint(); V("v-talk").textContent = cvListening ? "Stop (Space)" : "Talk (Space)"; if (cvListening) cvSay("Listening…");
+    cvPaint(); $("v-talk").textContent = cvListening ? "Stop (Space)" : "Talk (Space)"; if (cvListening) cvSay("Listening…");
     cvReport(); if (was && state === "idle") setTimeout(finish, 1200);
   });
   function finish() {
@@ -2924,9 +2937,8 @@ function cvDictation() {
     buf = ""; partial = ""; finished = false; cvMuteNow();
     dict.start().catch((e) => { finished = true; cvSay("Couldn't listen: " + (e && (e.code || e.message) || "unknown") + (e && e.code === "not_granted" ? ". Allow the microphone for Claude, then press Talk again." : "")); });
   }
-  V("v-talk").onclick = toggle;
-  cvKeyFn = (e) => { if (e.repeat || e.code !== "Space" || e.target.closest?.("button") && e.target.id !== "v-talk") return; e.preventDefault(); toggle(); };
-  document.addEventListener("keydown", cvKeyFn);
+  $("v-talk").onclick = toggle;
+  document.addEventListener("keydown", (e) => { if (e.repeat || e.code !== "Space" || e.target.closest?.("button") && e.target.id !== "v-talk") return; e.preventDefault(); toggle(); });
 }
 
 /* =========================================================================
@@ -4041,9 +4053,10 @@ function drawIcon() {
   db.doc("state/results").onSnapshot((s) => { resData = s.data() || null; renderResultsShell(); }, () => {});
   db.doc("state/engine").onSnapshot((s) => { engineState = s.data() || null; renderTop(); histLiveCheck(); });
   db.doc("state/history").onSnapshot((s) => { histLoaded = true; const l = s.data()?.list; if (Array.isArray(l)) { pastSessions = l; if (!$("drawer").hidden) renderHistory(); } }, () => {});
-  db.doc("state/voice").onSnapshot((s) => { voiceState = s.data() || null; renderTop(); renderCv(); if (!$("drawer").hidden) renderVoicePick(); if (role === "voice" && voiceState?.muted) cvMuteNow(); });
+  db.doc("state/voice").onSnapshot((s) => { voiceState = s.data() || null; renderTop(); renderCv(); if (!$("drawer").hidden) renderVoicePick(); if (cvActive && voiceState?.muted) cvMuteNow(); cvDockCheck(); });
   db.doc("state/cvoice").onSnapshot((s) => { cvState = s.data() || null; renderTop(); renderCv(); if (!$("drawer").hidden) renderVoicePick(); }, () => {});
   if (location.hash.startsWith("#voice")) { await startVoiceView(); return; } // a small browser window that only speaks and listens
+  if (!desktop?.fs) cvDockInit().catch(() => {}); // a browser tab of Tutor: pin the voice into it when Claude's voice is offered here
   db.doc("state/pack").onSnapshot((s) => { if (role !== "engine") applyPackInfo(s.data()); });
   db.doc("state/modules").onSnapshot((s) => { if (role !== "engine") modules = s.data()?.list || []; });
   db.doc("state/blocks").onSnapshot((s) => { const d = s.data(); if (!d) return; blockDays = d; if (!$("startsheet").hidden) renderBlockList(); });
