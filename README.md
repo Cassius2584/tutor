@@ -56,7 +56,7 @@ Tutor treats an iPad as a second screen and writing tablet. The tutoring itself 
 | **Not exposed to web pages, so not supported** | Apple Pencil Pro squeeze, barrel roll and haptic feedback; double-tap. Safari does not give pages these events |
 | **Not used (could be)** | Tilt/azimuth (no shading), Pencil hover |
 | **Tested** | Used daily by the author on a real iPad with an Apple Pencil in the Claude app. The palm-rejection decision, pressure mapping, stroke simplifying/packing and crop logic are also unit tested (`tests/ink.test.js`), and the layout was checked in desktop Chrome with a touch viewport of 1180 x 820 and synthetic pen events |
-| **Not checked** | One iPad and Pencil only (the author's); iPad Safari rather than the Claude app; how the pen's eraser button and Scribble in the message box behave; no measured pen sample rate or latency |
+| **Not checked** | One iPad and Pencil only (the author's); iPad Safari rather than the Claude app; no measured pen sample rate or latency |
 
 ## Subject packs
 
@@ -97,7 +97,7 @@ Runs seven suites in Node, no browser: ink logic, timetable block parsing and se
 
 ## What is untested
 
-- Other iPads and Pencils, iPad Safari, and the finer pen details listed under "Not checked" above. The author's own iPad and Pencil in the Claude app are used daily.
+- Other iPads and Pencils, iPad Safari, and the points listed under "Not checked" above. The author's own iPad and Pencil in the Claude app are used daily.
 - Any subject other than maths. The pack mechanism is tested; no other pack exists, so other subjects get the same tutor with maths-flavoured prompts until someone writes a pack.
 - Anyone else's study folder. The layout was built around one student's Obsidian vault and is configurable, but it is tested only against the shipped defaults. Converting slides and PDFs into the expected Markdown with Claude, as described in the install guide, is a path I have not run end to end with someone else's materials.
 - Claude's voice: real Claude speech and dictation in the voice strip and in the corner window, the fn-fn shortcut (whether Chrome delivers fn to the page), the strip in the Claude desktop app's main window, the rate-limit retry, and whether the corner window keeps working when fully covered.
