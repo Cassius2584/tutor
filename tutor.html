@@ -1051,7 +1051,7 @@ function parseProfile(text, home = "") {
     claudePath: expandHome(strOf(j.claudePath), home),
     workspace: expandHome(strOf(j.workspace) || DEFAULT_WORKSPACE, home).replace(/\/+$/, ""),
     plan: strOf(j.plan),
-    voice: normVoice(j.voice),
+    voice: (() => { const v = normVoice(j.voice), o = strOf(t.voiceProvider).toLowerCase(); return ["claude", "google-chirp", "none"].includes(o) ? { ...v, provider: o } : v; })(), // tutor.voiceProvider overrides voice.provider for Tutor only, so a profile shared with Crew Room can keep its own
     packs: (Array.isArray(j.packs) ? j.packs : []).filter((p) => typeof p === "string" && p.trim()).map((p) => expandHome(p, home).replace(/\/+$/, "")),
     tutor: { subject: /^[a-z0-9][\w.-]*$/.test(subject) ? subject : "maths", timetable: strOf(t.timetable, "none").toLowerCase() || "none", studyFolder: expandHome(strOf(t.studyFolder), home).replace(/\/+$/, ""), artifactUrl: /^https:\/\/claude\.ai\/artifacts?\/[\w-]{6,64}/.test(strOf(t.artifactUrl).trim()) ? strOf(t.artifactUrl).trim().slice(0, 200) : "", timetableConfig: cfg },
   };

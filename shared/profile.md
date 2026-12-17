@@ -15,6 +15,7 @@ Tutor loads one profile on startup from `~/.config/crew-room/profile.json`. The 
 | `voice` | object | `{ "provider": "claude" }` | Spoken voice and push-to-talk (see below). Shared by Crew Room and Tutor |
 | `tutor.subject` | string | `maths` | Subject pack Tutor uses |
 | `tutor.studyFolder` | string | empty (asked at first run) | Folder you pick on the first run; notes are found inside it |
+| `tutor.voiceProvider` | `claude` \| `google-chirp` \| `none` | empty (use `voice.provider`) | Overrides `voice.provider` for Tutor only. Use it when the profile is shared with Crew Room, which reads `voice.provider` too and treats anything but `google-chirp` as off |
 | `tutor.artifactUrl` | string | empty (asked on first use of Voice) | The `https://claude.ai/artifact/<id>` link of your own published Tutor artifact; anything else is ignored. The voice window opens it. The first Voice press without it opens the side panel with a field to paste it |
 | `tutor.timetable` | `none` \| adapter name | `none` | Optional timetable adapter; off by default. Picking a study folder that has `timetable/blocks/` switches it to `obsidian-full-calendar` |
 | `tutor.timetableConfig` | object | `{}` | Adapter settings, e.g. blocks and done folders, the done.py command, the revision-plan path. Only used when `tutor.timetable` is `obsidian-full-calendar` |

@@ -12,6 +12,7 @@ const def = P.parseProfile("", "/Users/x").profile.voice;
 t("default voice section: Claude's voice", def, { provider: "claude", browser: "", helper: "", config: "", defaultVoice: "", cast: {}, lines: { sessionStart: "", sessionEnd: "" } });
 t("unknown provider falls back to the default", P.parseProfile('{"voice":{"provider":"say"}}', "").profile.voice.provider, "claude");
 t("garbage voice falls back to the default", P.parseProfile('{"voice":"x"}', "").profile.voice.provider, "claude");
+t("tutor.voiceProvider overrides voice.provider for Tutor only", [P.parseProfile('{"voice":{"provider":"google-chirp"},"tutor":{"voiceProvider":"claude"}}', "").profile.voice.provider, P.parseProfile('{"voice":{"provider":"google-chirp"},"tutor":{"voiceProvider":"bogus"}}', "").profile.voice.provider], ["claude", "google-chirp"]);
 t("none is still text only", P.parseProfile('{"voice":{"provider":"none"}}', "").profile.voice.provider, "none");
 t("artifact link: only a claude.ai artifact link is kept", [P.parseProfile('{"tutor":{"artifactUrl":"https://claude.ai/artifact/AbCd1234xyz"}}', "").profile.tutor.artifactUrl, P.parseProfile('{"tutor":{"artifactUrl":"https://evil.example/artifact/AbCd1234xyz"}}', "").profile.tutor.artifactUrl], ["https://claude.ai/artifact/AbCd1234xyz", ""]);
 const pv = P.parseProfile(JSON.stringify({ voice: { provider: "google-chirp", helper: "~/h", defaultVoice: "en-GB-Chirp3-HD-Puck", cast: { Tutor: "en-GB-Chirp3-HD-Sulafat", atlas: "x" }, lines: { sessionStart: "placeholder start", sessionEnd: "placeholder end" } } }), "").profile.voice;
