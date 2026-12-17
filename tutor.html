@@ -2853,9 +2853,9 @@ async function talkFinish(step) {
 }
 
 /* ---------- the voice window (#voice): Claude's voice and dictation, in a small browser window ---------- */
-let cvActive = false, cvDocked = false, cvDockReady = false, tts = null, dict = null, cvQueue = [], cvBusy = false, cvStarted = 0, cvListening = false, cvSpeaking = false;
+let cvRetries = 0, cvActive = false, cvDocked = false, cvDockReady = false, tts = null, dict = null, cvQueue = [], cvBusy = false, cvStarted = 0, cvListening = false, cvSpeaking = false;
 const cvSay = (t) => { $("v-line").textContent = t; };
-function cvReport() { db?.doc("state/cvoice").set({ at: Date.now(), vis: document.visibilityState, started: cvStarted, listening: cvListening, speaking: cvSpeaking, tts: !!tts, dictation: !!dict}).catch(() => {}); }
+function cvReport() { db?.doc("state/cvoice").set({ at: Date.now(), vis: document.visibilityState, started: cvStarted, listening: cvListening, speaking: cvSpeaking, tts: !!tts, dictation: !!dict, retries: cvRetries }).catch(() => {}); }
 const cvPaint = () => { $("voiceview").dataset.s = cvListening ? "listening" : cvSpeaking ? "speaking" : cvStarted ? "ready" : "off"; };
 function cvMuteNow() { try { tts?.stop(); } catch {} cvQueue = []; }
 function cvOnChat(m) {
@@ -2864,13 +2864,26 @@ function cvOnChat(m) {
   if (m.from === "system" && m.stop && m.at > cvStarted) { cvMuteNow(); return; }
   if (m.from === "tutor" && m.say && !m.spokenAt && m.at >= cvStarted) { cvQueue.push(m); cvNext(); }
 }
+// Claude's voice sometimes answers a call with rate_limited and then accepts the same call a moment later (pressing "Hear again" a few times in a row gets through). So try again, a few times, a little apart, instead of giving up on the line.
+async function cvSpeak(text, opts) {
+  let last;
+  for (let i = 0; i < 6; i++) {
+    try { return await tts.speak(text, opts); }
+    catch (e) {
+      last = e; cvRetries++;
+      if (!e || e.code !== "rate_limited" || !cvStarted) throw e;
+      await sleep(250 + i * 250);
+    }
+  }
+  throw last;
+}
 async function cvNext() {
   if (cvBusy || !cvQueue.length) return; cvBusy = true;
   const m = cvQueue.shift();
   if (voiceState?.muted && !m.preview) { cvBusy = false; return cvNext(); } // muted replies stay text, and aren't read out later
   cvSpeaking = true; cvPaint(); cvSay(m.say); cvReport();
   try {
-    await tts.speak(String(m.say).slice(0, 1900), { voice: (CV_VOICES.includes(m.voice) ? m.voice : voiceSettings.voice) || undefined, rate: Math.min(1.5, Math.max(0.7, Number(m.rate || voiceSettings.rate) || 1.1)) });
+    await cvSpeak(String(m.say).slice(0, 1900), { voice: (CV_VOICES.includes(m.voice) ? m.voice : voiceSettings.voice) || undefined, rate: Math.min(1.5, Math.max(0.7, Number(m.rate || voiceSettings.rate) || 1.1)) });
     if (!m.preview && session?.id && m.id) db.doc(`sessions/${session.id}/chat/${m.id}`).update({ spokenAt: Date.now() }).catch(() => {});
   } catch (e) { if (e && e.code !== "viewer_stopped") cvSay("Couldn't speak: " + (e.code || e.message || "unknown") + (e.code === "busy" ? " (you were talking)" : "")); }
   cvSpeaking = false; cvPaint(); cvReport();
