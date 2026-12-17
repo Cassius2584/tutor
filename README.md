@@ -4,7 +4,7 @@ A one-to-one tutor that talks, writes on a hand-drawn whiteboard, and reads your
 
 It is one HTML file (`tutor.html`) that runs as a Claude artifact app on a Mac, uses your own [Claude Code](https://claude.com/claude-code) login for the tutoring, and can be used from an iPad as a second screen. Teaching behaviour lives in **subject packs** (prompts plus a small JSON file), so it works for any subject. Maths is the pack that ships; other subjects need a pack of their own (see [Subject packs](#subject-packs)). It is for any student who has course materials to hand over: lecture slides, PDFs, handouts, notes, past papers. Claude converts them into Markdown files in a study folder, and Tutor reads that folder.
 
-**Status: pre-release (0.0.0).** It is used daily by its author on a Mac. It has not been tested on an iPad with an Apple Pencil by me, and nothing here is a claim about learning outcomes: I have not measured any. See [What is untested](#what-is-untested).
+**Status: pre-release (0.0.0).** Its author uses it daily on a Mac, and on an iPad with an Apple Pencil through the Claude app. Nothing here is a claim about learning outcomes: I have not measured any. See [What is untested](#what-is-untested).
 
 ![A tutoring session: whiteboard, plan, quiz score and conversation](docs/screenshots/session-board.jpg)
 
@@ -55,8 +55,8 @@ Tutor treats an iPad as a second screen and writing tablet. The tutoring itself 
 | **Implemented** | Pointer Events (`pointerType: pen`), pen pressure to line width, coalesced samples and predicted points for low latency, finger ignored once a pen has been seen, while the pen is down and for 0.8 s after it lifts (palm), two-finger touches never draw, the pen's eraser button (`buttons & 32`) erases, `touch-action: none` and cancelled `touchstart`/`touchmove` on the sheet so the page does not scroll or hand the touch to Scribble, full-width sheet with the conversation rail hidden on coarse-pointer screens, 2x canvas for retina, strokes to PNG |
 | **Not exposed to web pages, so not supported** | Apple Pencil Pro squeeze, barrel roll and haptic feedback; double-tap. Safari does not give pages these events |
 | **Not used (could be)** | Tilt/azimuth (no shading), Pencil hover |
-| **Tested** | The palm-rejection decision, pressure mapping, stroke simplifying/packing and crop logic are unit tested (`tests/ink.test.js`). The layout was checked in desktop Chrome with a touch/coarse-pointer viewport of 1180 x 820, driven by synthetic pen events |
-| **Untested** | A real iPad and Apple Pencil, iPad Safari, the Claude app on iPad, whether pressure and prediction behave as the code assumes there, whether the artifact opens on iPad at all in your account, Scribble in the message box |
+| **Tested** | Used daily by the author on a real iPad with an Apple Pencil in the Claude app. The palm-rejection decision, pressure mapping, stroke simplifying/packing and crop logic are also unit tested (`tests/ink.test.js`), and the layout was checked in desktop Chrome with a touch viewport of 1180 x 820 and synthetic pen events |
+| **Not checked** | One iPad and Pencil only (the author's); iPad Safari rather than the Claude app; how the pen's eraser button and Scribble in the message box behave; no measured pen sample rate or latency |
 
 ## Subject packs
 
@@ -97,7 +97,7 @@ Runs seven suites in Node, no browser: ink logic, timetable block parsing and se
 
 ## What is untested
 
-- Apple Pencil and iPad of any kind (see above).
+- Other iPads and Pencils, iPad Safari, and the finer pen details listed under "Not checked" above. The author's own iPad and Pencil in the Claude app are used daily.
 - Any subject other than maths. The pack mechanism is tested; no other pack exists, so other subjects get the same tutor with maths-flavoured prompts until someone writes a pack.
 - Anyone else's study folder. The layout was built around one student's Obsidian vault and is configurable, but it is tested only against the shipped defaults. Converting slides and PDFs into the expected Markdown with Claude, as described in the install guide, is a path I have not run end to end with someone else's materials.
 - Claude's voice: real Claude speech and dictation in the voice strip and in the corner window, the fn-fn shortcut (whether Chrome delivers fn to the page), the strip in the Claude desktop app's main window, the rate-limit retry, and whether the corner window keeps working when fully covered.

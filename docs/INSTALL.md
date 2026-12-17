@@ -107,7 +107,7 @@ Tutor works without voice. There are three tiers; the full description is in the
 
 ## 8. iPad
 
-Open the same artifact on the iPad while the Mac app is running. See [IPAD.md](IPAD.md); this is untested on a real iPad.
+Open the same artifact on the iPad while the Mac app is running. See [IPAD.md](IPAD.md); the author uses this daily with an Apple Pencil in the Claude app.
 
 ## 9. Troubleshooting
 
