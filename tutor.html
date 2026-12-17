@@ -3274,7 +3274,7 @@ function mdOfCard(c) {
   }
   return out.join("\n");
 }
-// Save: the summary and note go into his notes as before, the agents stop, and the session waits in Past sessions with their ids.
+// Save: the summary and note go into the student's notes as before, the agents stop, and the session waits in Past sessions with their ids.
 // Discard: everything the app holds for it is wiped (the vault is never touched).
 async function closeSession(how = "save", offer = false) {
   const s = session; if (!s?.active) return;

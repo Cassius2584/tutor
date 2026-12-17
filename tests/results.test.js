@@ -12,7 +12,7 @@ cssclasses:
   - notes
 ---
 
-# MA32025 – Ch5: Relative risks
+# MA30001 – Ch5: Relative risks
 
 > [!summary] The chapter in one paragraph
 > Not a result card.
@@ -66,7 +66,7 @@ cssclasses:
 `;
 const r = R.parseResults(note, "ch5-relative-risks-odds-ratios.md");
 t("num", r.num, "5");
-t("title", r.title, "MA32025 – Ch5: Relative risks");
+t("title", r.title, "MA30001 – Ch5: Relative risks");
 t("sections", r.sections.map((s) => [s.h, s.items.map((i) => [i.h, i.kind, i.label])]), [["Setup", [["The 2 × 2 table", "def", "Notation"]]], ["5.1 Risk", [["Relative risk", "def", "§5.1 · Relative risk"], ["Worked", "eg", "Example 5.1 · Tier A (method)"]]]]);
 const n0 = r.sections[0].items[0].md, n1 = r.sections[1].items[0].md;
 t("flat links and marks kept raw in md", /module/.test(n0), true);
@@ -82,13 +82,4 @@ t("table cells", tb.rows[1], ["**No** $\\textstyle \\bar D$", "$n_{00}$", "$n_{0
 t("single-line display", R.mdBlocks("$$x^2$$"), [{ t: "math", s: "x^2" }]);
 t("focus", [R.focusChapter("Ch5 notes 1"), R.focusChapter("", "chapter 6 proofs"), R.focusChapter("§4.2"), R.focusChapter("nothing")], ["5", "6", "4", ""]);
 
-// the real note, when it is on this machine
-const real = path.join(process.env.HOME || "", "Claude/projects/MA32025-medical-statistics/chapters/ch5-relative-risks-odds-ratios.md");
-if (fs.existsSync(real)) {
-  const p = R.parseResults(fs.readFileSync(real, "utf8"), "ch5-relative-risks-odds-ratios.md");
-  const items = p.sections.flatMap((s) => s.items);
-  t("real ch5 has results", items.length >= 8, true);
-  t("real ch5 has no proofs", items.some((i) => /\[!proof|\[!eg\]|\[!remark/.test(i.md)), false);
-  t("real ch5 relative risk present", items.some((i) => /Relative risk/.test(i.label) && /RR/.test(i.md)), true);
-}
 console.log(`results: ${n - fail}/${n} passed`); process.exit(fail ? 1 : 0);
