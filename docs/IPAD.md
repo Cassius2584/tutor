@@ -7,7 +7,7 @@ What Tutor does on an iPad, and what it does not. Every row names the code it co
 The page has three roles (comment at the top of the script): the **Mac app** runs the tutor (`window.claude` capabilities `desktop`, `db`, `assets`), and anywhere else (iPhone, iPad, browser) the same page is a **remote**: board, chat, typing, photos and handwriting. The two share one artifact database (`state/session`, `sessions/<id>/chat`, `sessions/<id>/cards`, `requests`). The iPad writes a request or a chat message; the Mac sees it, asks Claude, and writes the board card back.
 
 - The Mac app must be open. If its heartbeat is older than 15 s the status pill reads **Mac offline** and Start is disabled.
-- Voice plays on the Mac, not the iPad. The iPad hint reads "Tap the 🎤 on your keyboard to talk. The voice plays on your Mac." (iPadOS dictation into the message box; nothing Tutor-specific.)
+- Claude's voice is not offered on iPad, so there is no voice window there either. With the Claude voice the Mac's voice window handles speech and dictation; if you use the advanced Google Cloud voice, it plays on the Mac. The iPad hint reads "Tap the 🎤 on your keyboard to talk. The voice plays on your Mac." (iPadOS dictation into the message box; nothing Tutor-specific.)
 - Handwriting is uploaded with the `assets` capability. If a view does not have it, `sendInk` logs "handwriting can't be uploaded from this view" and nothing is sent. Whether the artifact's iPad view provides `assets` is untested.
 
 ## Pen input

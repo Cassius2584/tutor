@@ -1,6 +1,6 @@
 {
-  "version": "0.6.0",
-  "commit": "558d4b198c22a13d5c9bc8bdd806b3647f9c1f1b",
+  "version": "0.6.1",
+  "commit": "e5d1649f7590fb2bb2e950a0a4ea2139f8811c8e",
   "blocks": {
     "cap": "40c05a066e0b2868",
     "dbport": "46166a1b6e3c2cb4",

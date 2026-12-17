@@ -1,8 +1,8 @@
 # Tutor
 
-A one-to-one maths tutor that talks, writes on a hand-drawn whiteboard, and reads your handwriting. You work on paper or in a Write sheet (pencil, finger or mouse); Tutor sends the page to Claude, which marks it against your own notes and carries on.
+A one-to-one tutor that talks, writes on a hand-drawn whiteboard, and reads your handwriting. You work on paper or in a Write sheet (pencil, finger or mouse); Tutor sends the page to Claude, which marks it against your own course materials and carries on.
 
-It is one HTML file (`tutor.html`) that runs as a Claude artifact app on a Mac, uses your own [Claude Code](https://claude.com/claude-code) login for the tutoring, and can be used from an iPad as a second screen. Teaching behaviour lives in **subject packs** (prompts plus a small JSON file), so it is not hard-wired to maths. It is built for university students who keep notes as Markdown files (Obsidian works well) and want a tutor that reads them.
+It is one HTML file (`tutor.html`) that runs as a Claude artifact app on a Mac, uses your own [Claude Code](https://claude.com/claude-code) login for the tutoring, and can be used from an iPad as a second screen. Teaching behaviour lives in **subject packs** (prompts plus a small JSON file), so it works for any subject. Maths is the pack that ships; other subjects need a pack of their own (see [Subject packs](#subject-packs)). It is for any student who has course materials to hand over: lecture slides, PDFs, handouts, notes, past papers. Claude converts them into Markdown files in a study folder, and Tutor reads that folder.
 
 **Status: pre-release (0.0.0).** It is used daily by its author on a Mac. It has not been tested on an iPad with an Apple Pencil by me, and nothing here is a claim about learning outcomes: I have not measured any. See [What is untested](#what-is-untested).
 
@@ -12,13 +12,13 @@ It is one HTML file (`tutor.html`) that runs as a Claude artifact app on a Mac, 
 
 ## How a session works
 
-1. **Start.** Pick a topic folder from your study folder (or a free chat), a session type, and Sonnet or Opus. The pack's maths sessions are: open, learn new results, proofs, derivations, problems, consolidate, recall drill, flashcard quiz, timed paper, marking and weak spots. If you use a timetable, a study block can start the right session type for you.
+1. **Start.** Pick a topic folder from your study folder (or a free chat), a session type, and Sonnet or Opus. The maths pack's sessions are: open, learn new results, proofs, derivations, problems, consolidate, recall drill, flashcard quiz, timed paper, marking and weak spots. If you use a timetable, a study block can start the right session type for you.
 2. **The tutor reads your notes first** (read-only: `Read`, `Grep`, `Glob`), then replies with a JSON message: something to say, optionally a board to write, a plan, a quiz mark, a timer. The app speaks the first part while it draws the rest.
 3. **The whiteboard** shows definitions, displayed maths (MathJax), and small diagrams drawn in a hand-drawn style. Tap a board line to ask about it. Each board can be pinned; "Write again, slower" replays the writing.
-4. **You answer** by typing, by photo, by sharing a window, by voice (optional) or by handwriting. Quizzes are one question at a time and marked right, partial or wrong; the running score is in the top bar.
+4. **You answer** by typing, by photo, by sharing a window, by voice (optional, see below) or by handwriting. Quizzes are one question at a time and marked right, partial or wrong; the running score is in the top bar.
 5. **Hints** come in three steps (a nudge, the next step, the full solution). The prompts tell the tutor to teach new material before quizzing on it and not to show an answer before you have tried. That is an instruction to the model, not something the app enforces.
 6. **Plan and Results.** The tutor sets three to five goals for the session and ticks one only when you produced it yourself. A **Results** panel docks beside the board with the definitions, results and methods from your chapter note, so the tutor can point to them instead of rewriting them.
-7. **Save.** A session is saved to your notes folder (a note under `tutor/` and a log line in `MODULE.md`) and stays in Past sessions to reopen.
+7. **Save.** A session is saved to your study folder (a note under `tutor/` and a log line in `MODULE.md`) and stays in Past sessions to reopen.
 
 ![The Results panel beside the board](docs/screenshots/results-panel.jpg)
 
@@ -32,9 +32,21 @@ Press **Write** to open a ruled sheet under the board. Up to three pages. Stroke
 
 ![The same working as an ink card on the board, with the tutor's reply](docs/screenshots/ipad-ink-card.jpg)
 
+## Voice
+
+The default voice is Claude's own: Tutor speaks with Claude's voices and listens with Claude's dictation. No Google account, key or install is needed beyond Chrome on the Mac.
+
+Claude's voice and dictation are not offered inside an installed-app window, only in a normal browser tab of claude.ai. So Tutor opens a **voice window**: a small Chrome window in the corner of the screen that loads your own published Tutor artifact. Turn it on and off with the **Voice** button in the app (next to Mute) or the "Voice window (Claude's voice)" menu bar item; either one opens or closes the window, and the window has a **Turn off** button too. It opens in the bottom-left corner of the main screen. I have tested the placement in real Chrome and the rest with fakes in a browser, not yet real Claude speech or dictation in that window.
+
+- Leave the window open and not minimised. It can sit behind other windows, but I have not confirmed that it keeps working when it is fully covered. Keep it where you can see it, and if it stops, bring it forward.
+- To talk, press the window's **Talk** button, or Space while the window is focused. Typing in the app always works.
+- Tutor needs the link to your artifact (`tutor.artifactUrl` in the profile, a `https://claude.ai/artifact/<id>` link). The first time you press Voice without it, the side panel opens with a field to paste it and a Save button. `voice.browser` changes the browser (default "Google Chrome").
+- Not available on iPad: Claude's voice is not offered there. The iPad is a writing and second screen.
+- `voice.provider` in the profile is `claude` (default), `none` (text only) or `google-chirp` (see [docs/ADVANCED-VOICE.md](docs/ADVANCED-VOICE.md)).
+
 ## iPad and Apple Pencil
 
-Tutor treats an iPad as a second screen and writing tablet. The tutoring itself (the Claude CLI, your notes, the voice) runs on the Mac and the page on the iPad talks to it through the artifact's shared storage. Details, with the code each claim comes from, are in [docs/IPAD.md](docs/IPAD.md). The short version:
+Tutor treats an iPad as a second screen and writing tablet. The tutoring itself (the Claude CLI, your notes, the voice window) runs on the Mac and the page on the iPad talks to it through the artifact's shared storage. Details, with the code each claim comes from, are in [docs/IPAD.md](docs/IPAD.md). The short version:
 
 | | |
 |---|---|
@@ -46,13 +58,15 @@ Tutor treats an iPad as a second screen and writing tablet. The tutoring itself 
 
 ## Subject packs
 
-A pack is a folder: `pack.json` (name, session types, where things are in your notes, timing) and `prompts/*.md` (the tutor's system prompt and one brief per session type). The core app knows nothing about maths; `packs/maths/` ships inside `tutor.html`. To make your own, copy it or build on it with `"extends": "maths"` and change only what differs. Format, placeholders and an example are in [packs/README.md](packs/README.md) and [packs/maths/README.md](packs/maths/README.md). `npm test` checks every shipped placeholder is one the app fills in and that the pack holds nothing personal.
+A pack is a folder: `pack.json` (name, session types, where things are in your notes, timing) and `prompts/*.md` (the tutor's system prompt and one brief per session type). The core app knows nothing about any one subject; `packs/maths/` is the only pack that ships, and it is inside `tutor.html`. For another subject, copy it and change the prompts. To make your own, copy it or build on it with `"extends": "maths"` and change only what differs. Format, placeholders and an example are in [packs/README.md](packs/README.md) and [packs/maths/README.md](packs/maths/README.md). `npm test` checks every shipped placeholder is one the app fills in and that the pack holds nothing personal.
 
 ## Your notes, and claude-uni-workspace
 
-Tutor reads a folder per module: `MODULE.md`, `chapters/`, `definitions/`, `lectures/`, `coursework/`, `flashcards/obsidian/`, `practice.md` (weak spots with review dates and attempts), optional proof tracker and tiers. Every path is configurable and every file optional.
+Tutor reads a study folder with one folder per module or course: `MODULE.md`, `chapters/`, `definitions/`, `lectures/`, `coursework/`, `flashcards/obsidian/`, `practice.md` (weak spots with review dates and attempts), optional proof tracker and tiers. Every path is configurable and every file optional. You do not need Obsidian: the files are plain Markdown, and the study folder can be any folder.
 
-[claude-uni-workspace](https://github.com/Cassius2584/claude-uni-workspace) is my set of Claude Code skills and conventions for a uni year. Tutor and the workspace share **file conventions, not code**: nothing in the workspace calls Tutor and Tutor calls none of its skills. Several of its outputs are what Tutor reads (`MODULE.md`, flashcard notes, `practice.md`, Full Calendar study blocks), and some of what Tutor needs (a `chapters/` folder, a block-done script) the public workspace does not create. What matches, what needs a small config and what is manual is in [docs/UNI-WORKSPACE.md](docs/UNI-WORKSPACE.md). I have not run the two end to end against a fresh workspace.
+**Getting your materials in.** Give Claude Code your slides, PDFs, handouts, notes and past papers and have it convert them into Markdown inside the study folder. [docs/INSTALL.md](docs/INSTALL.md) has a ready-to-paste prompt and the note format Tutor expects.
+
+**If you use claude-uni-workspace.** [claude-uni-workspace](https://github.com/Cassius2584/claude-uni-workspace) is my set of Claude Code skills and conventions for a uni year. You can attach Tutor to it in one step: in Tutor's start sheet, choose the workspace folder as your study folder. If `<folder>/timetable/blocks/` exists, Tutor also switches on the timetable adapter (`tutor.timetable: "obsidian-full-calendar"`), so your study blocks appear on the start sheet. Tutor also recognises the workspace layout and reads topics from `projects/`, and says "Linked to your vault" on the start sheet. The workspace has a `setup-tutor` skill ("set up the tutor") that does the whole setup, including converting your materials. The two share **file conventions, not code**: nothing in the workspace calls Tutor, and Tutor calls none of its skills. Several workspace outputs are what Tutor reads (`MODULE.md`, flashcard notes, `practice.md`, Full Calendar study blocks); some of what Tutor needs (a `chapters/` folder, a block-done script) the public workspace does not create. What matches, what needs a small config and what is manual is in [docs/UNI-WORKSPACE.md](docs/UNI-WORKSPACE.md). I have not run the two end to end against a fresh workspace.
 
 ## How it relates to Crew Room and agent-kit
 
@@ -60,15 +74,15 @@ Tutor reads a folder per module: `MODULE.md`, `chapters/`, `definitions/`, `lect
 
 ## Install
 
-Needs a Mac with the Claude desktop app, the [Claude Code](https://claude.com/claude-code) CLI installed and signed in, and Node 18+ for the tests and build scripts. Full steps, including the profile and optional voice, are in [docs/INSTALL.md](docs/INSTALL.md). In outline: publish `tutor.html` as your own Claude artifact, install it as a Mac app from the artifact menu (it asks for `full-access`, `menu-bar` and `shortcuts`), create the profile, choose your study folder on the first session. Without the Mac app the page still opens but cannot run the tutor: it shows "Mac offline".
+Needs a Mac with the Claude desktop app, the [Claude Code](https://claude.com/claude-code) CLI installed and signed in, Chrome (for the voice window) and Node 18+ for the tests and build scripts. Full steps are in [docs/INSTALL.md](docs/INSTALL.md). In outline: publish `tutor.html` as your own Claude artifact, install it as a Mac app from the artifact menu (it asks for `full-access`, `menu-bar` and `shortcuts`), have Claude convert your course materials into Markdown in a study folder, create the profile, choose the folder on the first session, turn on Voice. Without the Mac app the page still opens but cannot run the tutor: it shows "Mac offline".
 
 ## Privacy and safety
 
 - **Your notes stay on your Mac** except what the tutor reads into a Claude request. The Tutor agent has read-only tools (`Read`, `Grep`, `Glob`) on your study folder and its own inbox. The app itself (not the model) writes the session note and log line. Claude Code's permission mode is `default`.
 - **A second agent, the Librarian** (Haiku) also has `WebSearch` and `WebFetch`, so a question you ask it can reach the web.
 - **Everything you type, photograph or write goes to Claude** through your own Claude Code login, under your account's terms. Board cards, chat, ink strokes and uploaded images are stored in the artifact's storage (which is what lets an iPad see the session); that is on Anthropic's side, not purely local.
-- **Voice is off by default.** If you turn it on, text to speak and push-to-talk recordings go to Google Cloud Text-to-Speech and Speech-to-Text under *your* Google Cloud project. Recordings are deleted after transcription; no key is written to disk. Nothing else uses Google, except that the page loads the Figtree/Bricolage/JetBrains Mono fonts from Google Fonts and MathJax from cdnjs when it opens.
-- **`full-access` is a broad permission:** the app can run processes and read files on your Mac (it starts the Claude CLI, the voice helper and, to turn Spotify/Music down while the tutor speaks, `osascript`). Read `tutor.html` before you publish it.
+- **Voice.** With the default Claude voice, the text Tutor speaks is spoken through Claude's platform, and what you say is transcribed by Claude's dictation. With `voice.provider` set to `none`, nothing is spoken or recorded. Google Cloud is involved only if you turn on the advanced option in [docs/ADVANCED-VOICE.md](docs/ADVANCED-VOICE.md), in which case speech and recordings go to Google Cloud Text-to-Speech and Speech-to-Text under your own project. The page loads the Figtree/Bricolage/JetBrains Mono fonts from Google Fonts and MathJax from cdnjs when it opens.
+- **`full-access` is a broad permission:** the app can run processes and read files on your Mac (it starts the Claude CLI, opens the voice window in Chrome and, to turn Spotify/Music down while the tutor speaks, `osascript`). Read `tutor.html` before you publish it.
 - The profile (`~/.config/crew-room/profile.json`) is outside the repo and git-ignored.
 
 ## Tests
@@ -82,10 +96,11 @@ Runs seven suites in Node, no browser: ink logic, timetable block parsing and se
 ## What is untested
 
 - Apple Pencil and iPad of any kind (see above).
-- Any subject other than maths. The pack mechanism is tested; no other pack exists.
-- Anyone else's notes layout. It is built around one student's Obsidian vault; the configurable layout is tested only against the shipped defaults.
+- Any subject other than maths. The pack mechanism is tested; no other pack exists, so other subjects get the same tutor with maths-flavoured prompts until someone writes a pack.
+- Anyone else's study folder. The layout was built around one student's Obsidian vault and is configurable, but it is tested only against the shipped defaults. Converting slides and PDFs into the expected Markdown with Claude, as described in the install guide, is a path I have not run end to end with someone else's materials.
+- The Claude voice window: whether it keeps working when it is fully covered by other windows.
 - Whether it teaches well. The prompts encode ideas about retrieval practice and hints; I have not measured learning.
-- Windows, Linux and Intel Macs (voice ducking and the helper are macOS-specific).
+- Windows, Linux and Intel Macs (voice ducking and the desktop app features are macOS-specific).
 
 ## Licence
 

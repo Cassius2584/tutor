@@ -1,6 +1,6 @@
 # Maths pack
 
-The subject pack Tutor ships with. It teaches maths at university level: proofs, derivations, problem sheets, timed papers and recall drills. It assumes nothing about who you are or how your notes are organised, so a fresh install works with an empty study folder. See [packs/README.md](../README.md) for the full pack format.
+The only subject pack Tutor ships with. It teaches maths at university level: proofs, derivations, problem sheets, timed papers and recall drills. It assumes nothing about who you are or how your notes are organised, so a fresh install works with an empty study folder. See [packs/README.md](../README.md) for the full pack format.
 
 ## What is in it
 
@@ -13,7 +13,7 @@ The subject pack Tutor ships with. It teaches maths at university level: proofs,
 
 ## Your notes
 
-Pick a study folder the first time you start a session. Each folder inside it is one topic (a module, a course). The pack looks for these inside a topic folder, and works without any of them:
+The notes are Markdown files; if you have slides or PDFs, [have Claude convert them first](../../docs/INSTALL.md#4-convert-your-materials-to-markdown). Pick a study folder the first time you start a session. Each folder inside it is one topic (a module, a course). The pack looks for these inside a topic folder, and works without any of them:
 
 | Path | Used for |
 |---|---|

@@ -189,6 +189,17 @@ kbd { font-family: var(--f-mono); font-size: 0.72rem; border: 1px solid var(--li
 .btn { border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 700; padding: 9px 16px; border-radius: 10px; }
 .btn.ghost { background: transparent; color: var(--accent); }
 .btn:disabled { opacity: 0.45; cursor: default; }
+/* the Claude voice window (#voice): a small browser window in the corner of the screen */
+.voice { height: 100vh; box-sizing: border-box; padding: 10px 12px; display: grid; grid-template-rows: auto 1fr auto; gap: 8px; background: var(--bg); color: var(--ink); }
+.voice[hidden] { display: none; }
+.voice .vtop { display: flex; align-items: center; gap: 10px; }
+.voice .vtop b { font-size: 0.9rem; flex: 1; }
+.voice .ring { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 3px solid var(--line); display: grid; place-items: center; font-family: var(--f-hand); font-size: 1.2rem; color: var(--m-blue); background: var(--board); }
+.voice[data-s="speaking"] .ring { border-color: var(--m-green); box-shadow: 0 0 0 4px color-mix(in srgb, var(--m-green) 20%, transparent); }
+.voice[data-s="listening"] .ring { border-color: var(--m-red); box-shadow: 0 0 0 4px color-mix(in srgb, var(--m-red) 20%, transparent); }
+.voice .line { font-size: 0.82rem; color: var(--muted); overflow: auto; min-height: 0; }
+.voice .vbtn { display: flex; gap: 6px; }
+.voice .btn { padding: 7px 12px; font-size: 0.85rem; }
 .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100%); background: var(--panel); border-left: 1px solid var(--line); box-shadow: var(--shadow); z-index: 15; display: grid; grid-template-rows: auto 1fr; padding-top: env(safe-area-inset-top, 0px); }
 .drawer header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); font-weight: 700; }
 .drawer .inner { overflow: auto; padding: 14px 16px 24px; display: grid; gap: 16px; align-content: start; }
@@ -475,7 +486,7 @@ mjx-assistive-mml { position: absolute !important; top: 0; left: 0; clip: rect(1
     <button class="hintbtn" id="hintbtn" type="button" title="Ask for a hint. Press again for a bigger one: nudge, next step, full solution"><span class="t">Hint</span><span class="lv" aria-hidden="true"><i></i><i></i><i></i></span></button>
     </div>
     <textarea id="msg" rows="1" placeholder="Type to your tutor. Maths in dollars, like $x^2 \equiv a$" aria-label="Message to your tutor"></textarea>
-    <div class="rtools"><button class="talkbtn" id="talk" type="button" hidden title="Talk to your tutor (Control+Option+M). Press again to stop. Talking stops the tutor mid-sentence.">Talk</button><button class="talkbtn mutebtn" id="mute" type="button" hidden aria-pressed="false" title="Mute the tutor's voice. Replies still appear as text; the menu bar item has the same switch.">Mute</button><button class="send" id="send" type="submit" disabled>Send</button></div>
+    <div class="rtools"><button class="talkbtn" id="talk" type="button" hidden title="Talk to your tutor (Control+Option+M). Press again to stop. Talking stops the tutor mid-sentence.">Talk</button><button class="talkbtn voicewinbtn" id="voicewin" type="button" hidden aria-pressed="false" title="Open or close the small voice window (Claude's own voice)">Voice</button><button class="talkbtn mutebtn" id="mute" type="button" hidden aria-pressed="false" title="Mute the tutor's voice. Replies still appear as text; the menu bar item has the same switch.">Mute</button><button class="send" id="send" type="submit" disabled>Send</button></div>
     <div class="hint" id="hint"></div>
   </form>
 </div>
@@ -485,6 +496,7 @@ mjx-assistive-mml { position: absolute !important; top: 0; left: 0; clip: rect(1
   <form class="sheet" id="startform">
     <h2 id="s-title">Start a session</h2>
     <p id="start-note">Pick a topic, or start a free chat. The tutor reads its notes first.</p>
+    <p id="s-vault" hidden style="margin:0 0 8px;font-size:0.82rem;color:var(--muted)"></p>
     <p id="s-prev" hidden></p>
     <div id="s-study" hidden><button type="button" class="btn ghost" id="s-study-pick">Choose study folder…</button> <input id="s-study-path" type="text" placeholder="or type its path" aria-label="Study folder path" style="min-width:12em"> <button type="button" class="btn ghost" id="s-study-use">Use this folder</button></div>
     <fieldset class="blockpick" id="s-blocks"><legend><span>From your timetable</span><span class="daynav"><button type="button" id="s-day-prev" aria-label="Previous day">‹</button><b id="s-day" aria-live="polite">Today</b><button type="button" id="s-day-next" aria-label="Next day">›</button></span></legend><div class="blocklist" id="s-blocklist"></div></fieldset>
@@ -515,6 +527,11 @@ mjx-assistive-mml { position: absolute !important; top: 0; left: 0; clip: rect(1
   </div>
 </div>
 
+<div class="voice" id="voiceview" hidden data-s="off">
+  <div class="vtop"><div class="ring" aria-hidden="true">√</div><b>Tutor voice</b><button type="button" class="btn ghost" id="v-off" title="Close this window">Turn off</button></div>
+  <div class="line" id="v-line" aria-live="polite">Press Start voice once. Keep this window where you can see it; you can put other windows over it, but don't minimise it.</div>
+  <div class="vbtn"><button type="button" class="btn" id="v-start">Start voice</button><button type="button" class="btn" id="v-talk" hidden title="Talk to your tutor (or press Space). Press again to stop.">Talk (Space)</button></div>
+</div>
 <aside class="drawer" id="drawer" hidden aria-label="Session and settings">
   <header><span>Session</span><button class="iconbtn" id="drawer-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
   <div class="inner">
@@ -525,7 +542,7 @@ mjx-assistive-mml { position: absolute !important; top: 0; left: 0; clip: rect(1
       <button type="button" data-a="end">Save and close (writes to your notes)</button>
     </div></section>
     <section id="histsec"><h4>Past sessions</h4><div class="hist" id="hist"></div></section>
-    <section id="imp-sec" class="impsec"><h4>Import from another Maths Tutor</h4>
+    <section id="imp-sec" class="impsec"><h4>Import from another Tutor</h4>
       <p style="margin:0 0 6px;font-size:0.8rem;color:var(--muted)">Brings your past tutor sessions from the old app into this one. In the old app press “Export everything”, then give the file it wrote here. Sessions that are already here are left alone.</p>
       <div class="ctl"><input id="imp-path" type="text" spellcheck="false" aria-label="Export file" placeholder="~/Downloads/tutor-export-….json"><button type="button" id="imp-pick">Choose file…</button><input id="imp-file" type="file" accept=".json,application/json" hidden><button type="button" id="imp-load">Preview</button></div>
       <progress id="imp-bar" hidden value="0" max="1"></progress>
@@ -540,7 +557,17 @@ mjx-assistive-mml { position: absolute !important; top: 0; left: 0; clip: rect(1
         <span id="rate-val" style="font-family:var(--f-mono);font-size:0.8rem;color:var(--muted);width:3.5em">1.10×</span>
       </div>
       <div class="ctl" style="margin-top:8px"><button type="button" id="sample">Play a sample</button></div>
+      <div id="cv-box" hidden>
+        <div class="ctl" style="margin-top:8px;align-items:center"><button type="button" id="cv-toggle">Open voice window</button>
+          <label for="cv-voice" style="font-size:0.85rem;color:var(--muted)">Voice</label><select id="cv-voice"><option value="">Your Claude voice</option><option value="buttery">Buttery</option><option value="airy">Airy</option><option value="glassy">Glassy</option><option value="rounded">Rounded</option></select></div>
+        <div class="ctl" id="cv-urlrow" style="margin-top:8px" hidden><input id="cv-url" type="url" placeholder="Your Tutor artifact link: https://claude.ai/artifact/…" aria-label="Your Tutor artifact link" style="flex:1;min-width:14em"><button type="button" id="cv-url-save">Save</button></div>
+      </div>
       <p id="voice-note" style="margin:6px 0 0;font-size:0.8rem;color:var(--muted)"></p>
+    </section>
+    <section id="notes-sec"><h4>Notes and timetable</h4>
+      <p id="notes-note" style="margin:0 0 8px;font-size:0.82rem;color:var(--muted)"></p>
+      <div class="ctl"><button type="button" id="notes-pick">Choose study folder…</button></div>
+      <p style="margin:6px 0 0;font-size:0.8rem;color:var(--muted)">Using the claude-uni-workspace vault? Choose its folder: Tutor reads your module notes there and, if it has a <code>timetable/blocks</code> folder, shows your study blocks on the start sheet. Any folder of Markdown notes works, with or without Obsidian.</p>
     </section>
     <section><h4>Other sound</h4><div class="ctl"><button type="button" id="duckbtn" role="switch">Turn Spotify and Music down while a voice speaks</button></div></section>
     <section><h4>Look</h4><div class="ctl" id="themepick" role="radiogroup" aria-label="Light or dark">
@@ -1026,18 +1053,18 @@ function parseProfile(text, home = "") {
     plan: strOf(j.plan),
     voice: normVoice(j.voice),
     packs: (Array.isArray(j.packs) ? j.packs : []).filter((p) => typeof p === "string" && p.trim()).map((p) => expandHome(p, home).replace(/\/+$/, "")),
-    tutor: { subject: /^[a-z0-9][\w.-]*$/.test(subject) ? subject : "maths", timetable: strOf(t.timetable, "none").toLowerCase() || "none", studyFolder: expandHome(strOf(t.studyFolder), home).replace(/\/+$/, ""), timetableConfig: cfg },
+    tutor: { subject: /^[a-z0-9][\w.-]*$/.test(subject) ? subject : "maths", timetable: strOf(t.timetable, "none").toLowerCase() || "none", studyFolder: expandHome(strOf(t.studyFolder), home).replace(/\/+$/, ""), artifactUrl: /^https:\/\/claude\.ai\/artifacts?\/[\w-]{6,64}/.test(strOf(t.artifactUrl).trim()) ? strOf(t.artifactUrl).trim().slice(0, 200) : "", timetableConfig: cfg },
   };
   if (subject !== profile.tutor.subject) warnings.push(`tutor.subject "${subject}" isn't a usable name, so "maths" is used`);
   return { profile, warnings };
 }
 // ---- voice: the profile's voice section, who speaks in which voice, and the Tutor's spoken side as a function of a voice client ----
-// provider none (text only) is the default; lines are optional and empty by default (the public repo has no line text)
+// provider "claude" (Claude's own voice, in a small voice window) is the default; "google-chirp" is the advanced helper; "none" is text only; lines are optional and empty by default (the public repo has no line text)
 function normVoice(raw) {
   const v = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {}, c = v.cast && typeof v.cast === "object" && !Array.isArray(v.cast) ? v.cast : {}, l = v.lines && typeof v.lines === "object" && !Array.isArray(v.lines) ? v.lines : {};
   const one = (x, n) => strOf(x).replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").slice(0, n);
   const cast = {}; for (const [k, x] of Object.entries(c).slice(0, 40)) { const key = one(k, 30).toLowerCase(), name = one(x, 80); if (key && name) cast[key] = name; }
-  return { provider: v.provider === "google-chirp" ? "google-chirp" : "none", helper: one(v.helper, 400), config: one(v.config, 400), defaultVoice: one(v.defaultVoice, 80), cast, lines: { sessionStart: one(l.sessionStart, 300), sessionEnd: one(l.sessionEnd, 300) } };
+  return { provider: v.provider === "google-chirp" ? "google-chirp" : v.provider === "none" ? "none" : "claude", browser: one(v.browser, 40), helper: one(v.helper, 400), config: one(v.config, 400), defaultVoice: one(v.defaultVoice, 80), cast, lines: { sessionStart: one(l.sessionStart, 300), sessionEnd: one(l.sessionEnd, 300) } };
 }
 const castVoice = (voice, who = "tutor") => ((voice && voice.cast) || {})[String(who).toLowerCase()] || (voice && voice.defaultVoice) || "";
 const sessionLine = (voice, which) => { const l = voice && voice.lines && voice.lines[which === "end" ? "sessionEnd" : "sessionStart"]; return typeof l === "string" ? l.trim() : ""; };
@@ -1610,7 +1637,6 @@ function sketchUnderlineSvg(o = {}) {
   return svg;
 }
 /*KIT:sketch:END*/
-const ART_ID = "8PXVchTiSHjjBpyLeb9iff";
 const hhmm = (t) => new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 const LOADED = Date.now();
 let db = null, assets = null, desktop = null;
@@ -1937,6 +1963,7 @@ function bindSession() {
       if (ch.type === "added" && !msgEls.has(m.id)) addMsg(m);
       else if (ch.type === "modified" && msgEls.has(m.id) && ((m.assetId && !msgEls.get(m.id).querySelector("img")) || (m.cardId && !msgEls.get(m.id).querySelector(".onboard")) || (m.block?.done && msgEls.get(m.id).querySelector(".markdone")))) { msgEls.get(m.id).remove(); msgEls.delete(m.id); addMsg(m); }
       if (role === "engine" && ch.type === "added") { engineOnChat(m); voiceOnChat(m); }
+      if (role === "voice" && ch.type === "added") cvOnChat(m);
     }
     $("chat-empty").hidden = msgEls.size > 0;
   }, (e) => log("chat error: " + e.code));
@@ -1997,8 +2024,9 @@ const STATUS = { ready: "Ready", thinking: "Thinking", reading: "Reading your no
 function renderTop() {
   const live = engineState && Date.now() - engineState.beat < 15000;
   let s = !live ? "offline" : !session?.active ? "none" : session.status || "ready";
-  if (voiceState?.listening && Date.now() - voiceState.at < 15000) s = "listening";
-  else if (voiceState?.speaking && Date.now() - voiceState.at < 15000 && s === "ready") s = "speaking";
+  const vs = cvLive() ? cvState : voiceState;
+  if (vs?.listening && Date.now() - vs.at < 15000) s = "listening";
+  else if (vs?.speaking && Date.now() - vs.at < 15000 && s === "ready") s = "speaking";
   { const on = !!session?.active; $("empty-title").textContent = on ? "Setting up the board…" : "Ask me anything from your notes."; $("empty-text").textContent = on ? "Your tutor is reading your notes and will write the first step up here." : "Start a session and your tutor writes up here as it goes. Send a photo of your working and it'll mark it."; }
   $("status").dataset.s = s;
   $("status-text").textContent = s === "listening" ? "Listening" : s === "speaking" ? "Speaking" : STATUS[s] || "Ready";
@@ -2401,11 +2429,14 @@ document.addEventListener("click", (e) => { if (!pop.hidden && !e.target.closest
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePop(); });
 
 /* ---------- voice settings (shared, so the phone can change the speed of the Mac's voice) ---------- */
-let voiceSettings = { rate: 1.1 };
+let voiceSettings = { rate: 1.1, voice: "" };
 const SAMPLES = ["Right, I've put Euler's criterion on the board. Have a go at the first step before I give you a hint.", "Nice, that's correct. Now, why does p have to be odd here?", "Hmm, not quite. Look at the second line again: you've squared both sides, but a minus one doesn't survive that."];
 function renderVoicePick() {
   $("rate").value = voiceSettings.rate; $("rate-val").textContent = Number(voiceSettings.rate).toFixed(2) + "×";
+  renderCv(); renderNotes();
   const on = voiceState && Date.now() - voiceState.at < 15000 && voiceState.available;
+  const claudeVoice = (voiceState?.provider || (role === "engine" ? PROFILE.voice.provider : "")) === "claude";
+  if (claudeVoice) { $("voice-note").textContent = cvLive() ? (cvState.started ? "The voice window is on: replies are spoken in Claude's voice. Press Talk in it to answer by voice. Keep it where you can see it." : "The voice window is open. Press Start voice in it once.") : (role === "engine" && !PROFILE.tutor.artifactUrl ? "Paste the link to your published Tutor artifact below, then open the voice window." : "Voice is off. Open the voice window to hear the tutor in Claude's own voice (no account or setup; needs Chrome). Typing always works."); return; }
   $("voice-note").textContent = on ? "Samples and replies play on your Mac, in the voice set in your profile (voice.cast.tutor)." : voiceState && Date.now() - voiceState.at < 15000 ? "Voice is off: " + (voiceState.reason || "") : "Voice is an optional add-on and is off here. See docs/INSTALL.md to turn it on. Typing always works.";
 }
 let sampleN = 0;
@@ -2417,6 +2448,16 @@ function saveVoice(patch, sample) {
 $("rate").addEventListener("input", (e) => { $("rate-val").textContent = Number(e.target.value).toFixed(2) + "×"; });
 $("rate").addEventListener("change", (e) => saveVoice({ rate: Number(e.target.value) }, true));
 $("sample").onclick = () => saveVoice({}, true);
+$("cv-toggle").onclick = () => cvToggleAny();
+$("voicewin").onclick = () => cvToggleAny();
+$("cv-voice").onchange = (e) => saveVoice({ voice: CV_VOICES.includes(e.target.value) ? e.target.value : "" }, true);
+$("cv-url-save").onclick = () => { const u = $("cv-url").value.trim(); if (!cvArtifactId(u)) { log("That isn't a claude.ai artifact link: it looks like https://claude.ai/artifact/…"); return; } if (role === "engine") setArtifactUrl(u); };
+$("notes-pick").onclick = () => request({ kind: "pickStudyFolder" });
+// the study folder and timetable, as the side panel shows them
+function renderNotes() {
+  const study = packInfo.study, tt = packInfo.timetable && packInfo.timetable !== "none";
+  $("notes-note").textContent = study ? `Study folder: ${study}. ${tt ? "Timetable linked: your study blocks appear when you start a session." : "No timetable linked."}` : "No study folder yet: choose the folder that holds your course notes (Markdown files).";
+}
 
 /* ---------- start sheet and the drawer ---------- */
 let modules = [];
@@ -2492,6 +2533,7 @@ function openStart(firstMessage, prev) {
   $("s-title").textContent = `Start a ${packInfo.name ? packInfo.name + " " : ""}session`;
   $("s-module-label").textContent = word.charAt(0).toUpperCase() + word.slice(1);
   $("s-study").hidden = !live || !packInfo.needsStudy; $("s-blocks").hidden = packInfo.timetable === "none";
+  { const v = $("s-vault"); v.hidden = !live || packInfo.needsStudy; if (!v.hidden) v.textContent = packInfo.timetable === "none" ? "Using the claude-uni-workspace vault? Choose its folder as your study folder (side panel > Notes and timetable) and your timetable blocks appear here." : "Linked to your vault: study blocks from your timetable are listed below."; }
   $("s-go").disabled = !live;
   const sel = $("s-module"); sel.replaceChildren();
   { const o = document.createElement("option"); o.value = ""; o.textContent = "Free chat (no notes folder)"; sel.append(o); }
@@ -2667,17 +2709,55 @@ function newSession() { $("drawer").hidden = true; askKeep((how) => openStart(un
 function reopenAsk(h) { if (session?.active && session.id === h.id) return; askKeep((how) => request({ kind: "reopen", id: h.id, prev: how || undefined })); }
 $("newsession").onclick = newSession;
 
+/*CVOICE:BEGIN — no DOM, no store: the Claude voice window, a small browser window in the corner that speaks and listens with Claude's own voice. Tested in Node (tests/cvoice.test.js). */
+const CV_W = 300, CV_H = 210, CV_MARGIN = 14;
+// "https://claude.ai/artifact/AbC123…" (any trailing path, query or hash) -> the id, or "" when it isn't an artifact link
+const cvArtifactId = (url) => { const m = /^https:\/\/claude\.ai\/artifacts?\/([A-Za-z0-9_-]{6,64})/.exec(String(url || "").trim()); return m ? m[1] : ""; };
+const cvUrl = (url) => { const id = cvArtifactId(url); return id ? `https://claude.ai/artifact/${id}#voice` : ""; };
+// the browser's app name, as AppleScript and `open -a` take it
+const cvBrowser = (name) => String(name || "").replace(/[^A-Za-z0-9 ._-]/g, "").replace(/\s+/g, " ").trim().slice(0, 40) || "Google Chrome";
+// the bottom-left corner of a screen { vx, vy, vw, vh } as [x1, y1, x2, y2], the order AppleScript's bounds take
+const cvBounds = (d, w = CV_W, h = CV_H, m = CV_MARGIN) => [d.vx + m, d.vy + d.vh - m - h, d.vx + m + w, d.vy + d.vh - m].map(Math.round);
+// AppleScript that finds the voice window (the browser window whose tab is this artifact with #voice) and runs `body` on it; "none" when there isn't one
+function cvScript(browser, id, body) {
+  const b = cvBrowser(browser), i = String(id || "").replace(/[^A-Za-z0-9_-]/g, "");
+  return `tell application "${b}"
+  set found to missing value
+  repeat with w in windows
+    try
+      set u to URL of active tab of w
+      if u contains "${i}" and u contains "#voice" then
+        set found to contents of w
+        exit repeat
+      end if
+    end try
+  end repeat
+  if found is missing value then return "none"
+${body}
+  return "ok"
+end tell`;
+}
+const CV_VOICES = ["buttery", "airy", "glassy", "rounded"];
+/*CVOICE:END*/
+
 /* =========================================================================
-   VOICE (the background helper): the tutor's replies and push-to-talk, through the voice client. In the Tutor window
-   (the Mac app); no floating window. Typing always works.
+   VOICE. Two ways to give the tutor a voice, chosen by the profile's voice.provider:
+   - "claude" (the default): Claude's own voice and dictation, in a small browser window the Mac app opens in the corner of the screen (#voice). Claude's voice is only offered in a normal browser window, not in an installed app's window, so it can't live in the Tutor window itself.
+   - "google-chirp" (advanced): a background helper that speaks in the Tutor window (docs/ADVANCED-VOICE.md).
+   Typing always works.
    ========================================================================= */
+let cvState = null, cvHooks = {}; // cvState: what the voice window last reported (state/cvoice); cvHooks: open/close/toggle/front, set by the Mac app
+const cvLive = () => !!cvState && Date.now() - cvState.at < 15000;
+const cvWanted = (set) => { try { if (set === undefined) return localStorage.getItem("tutorVoiceWin") === "1"; localStorage.setItem("tutorVoiceWin", set ? "1" : "0"); } catch {} return !!set; };
 let vc = null, tv = null, voiceStarted = 0, vListening = false, vSpeaking = false, vMuted = false, vLastError = "", talkS = { phase: "idle" };
 const vSpeaks = new Map(); // request id -> the chat message it speaks
 function vlog(t) { log("voice: " + t); }
 function vReport() {
-  const st = vc ? vc.state() : { available: false, reason: "Voice hasn't started." };
+  const claude = PROFILE.voice.provider === "claude";
+  const st = claude ? { available: cvLive(), reason: cvLive() ? "" : "The voice window is closed." } : vc ? vc.state() : { available: false, reason: "Voice hasn't started." };
   db?.doc("state/voice").set({ at: Date.now(), available: !!st.available, reason: st.reason || "", provider: PROFILE.voice.provider, muted: vMuted, listening: vListening, speaking: vSpeaking, lastError: vLastError }).catch(() => {});
   const b = $("talk"); if (b) { b.dataset.on = vListening ? "1" : "0"; b.textContent = vListening ? "Listening…" : "Talk"; }
+  renderCv();
   const mb = $("mute"); if (mb) { mb.setAttribute("aria-pressed", vMuted ? "true" : "false"); mb.textContent = vMuted ? "Muted" : "Mute"; }
 }
 function voiceOnChat(m) {
@@ -2707,6 +2787,11 @@ function setMuted(on) {
 // start the helper (the Mac app calls this once the profile is loaded); with provider none or no helper this is a quiet no-op that says why
 async function startVoice() {
   try { vMuted = localStorage.getItem("tutorVoiceMuted") === "1"; } catch {}
+  if (PROFILE.voice.provider === "claude") { // the voice window does the speaking; this window only opens and closes it
+    voiceStarted = Date.now(); vReport(); setInterval(vReport, 5000);
+    if (cvWanted() && PROFILE.tutor.artifactUrl) setTimeout(() => { if (!cvLive()) cvHooks.open?.(); }, 4000);
+    return;
+  }
   vc = createVoiceClient({ desktop, voice: PROFILE.voice, app: "tutor", home: HOME, log });
   tv = tutorVoice(vc, PROFILE.voice);
   // "started" comes before the audio is fetched: on a slow connection, turning the music down then left a silent gap, so wait for the first audio
@@ -2722,8 +2807,19 @@ async function startVoice() {
   if (!r.available) vlog("off: " + r.reason); else if (document.hasFocus()) tv.focus();
   vReport(); setInterval(vReport, 5000);
 }
+// the Voice button, and the Voice section of the side panel, for the Claude voice window
+function renderCv() {
+  const claude = (voiceState?.provider || (role === "engine" ? PROFILE.voice.provider : "")) === "claude", live = cvLive();
+  const wb = $("voicewin"); if (wb) { wb.hidden = !(role === "engine" && PROFILE.voice.provider === "claude"); wb.setAttribute("aria-pressed", live ? "true" : "false"); wb.dataset.on = live ? "1" : "0"; wb.textContent = live ? "Voice on" : "Voice"; }
+  $("cv-box").hidden = !claude; if (!claude) return;
+  $("cv-toggle").textContent = live ? "Close voice window" : "Open voice window";
+  $("cv-voice").value = voiceSettings.voice || "";
+  $("cv-urlrow").hidden = !(role === "engine" && !PROFILE.tutor.artifactUrl);
+}
+const cvToggleAny = () => (role === "engine" ? cvHooks.toggle?.() : db?.collection("requests").add({ kind: cvLive() ? "voice-off" : "voice-on", at: Date.now() }).catch(() => {}));
 // push-to-talk: a toggle (press to start, press again to stop). Starting stops the tutor's speech (the helper does it); what was heard is sent as if typed.
 async function talkToggle() {
+  if (PROFILE.voice.provider === "claude") { log("To talk, press Talk in the voice window (or Space there)."); cvHooks.front?.(); return; }
   if (!vc) return;
   const step = (ev) => { const r = talkStep(talkS, ev); talkS = r.s; return r.do; };
   const act = step("press");
@@ -2743,6 +2839,72 @@ async function talkFinish(step) {
   if (!text) { vlog("didn't catch anything"); return; }
   if (!session?.active) { log("No session running; start one first."); return; }
   await say(text, "mac-voice");
+}
+
+/* ---------- the voice window (#voice): Claude's voice and dictation, in a small browser window ---------- */
+let tts = null, dict = null, cvQueue = [], cvBusy = false, cvStarted = 0, cvListening = false, cvSpeaking = false;
+const cvSay = (t) => { $("v-line").textContent = t; };
+function cvReport() { db?.doc("state/cvoice").set({ at: Date.now(), vis: document.visibilityState, started: cvStarted, listening: cvListening, speaking: cvSpeaking, tts: !!tts, dictation: !!dict }).catch(() => {}); }
+const cvPaint = () => { $("voiceview").dataset.s = cvListening ? "listening" : cvSpeaking ? "speaking" : cvStarted ? "ready" : "off"; };
+function cvMuteNow() { try { tts?.stop(); } catch {} cvQueue = []; }
+function cvOnChat(m) {
+  if (!cvStarted) return;
+  if (m.from === "you" && m.at > cvStarted) { cvMuteNow(); return; } // typing or sending stops the tutor mid-sentence
+  if (m.from === "system" && m.stop && m.at > cvStarted) { cvMuteNow(); return; }
+  if (m.from === "tutor" && m.say && !m.spokenAt && m.at >= cvStarted) { cvQueue.push(m); cvNext(); }
+}
+async function cvNext() {
+  if (cvBusy || !cvQueue.length) return; cvBusy = true;
+  const m = cvQueue.shift();
+  if (voiceState?.muted && !m.preview) { cvBusy = false; return cvNext(); } // muted replies stay text, and aren't read out later
+  cvSpeaking = true; cvPaint(); cvSay(m.say); cvReport();
+  try {
+    await tts.speak(String(m.say).slice(0, 1900), { voice: (CV_VOICES.includes(m.voice) ? m.voice : voiceSettings.voice) || undefined, rate: Math.min(1.5, Math.max(0.7, Number(m.rate || voiceSettings.rate) || 1.1)) });
+    if (!m.preview && session?.id && m.id) db.doc(`sessions/${session.id}/chat/${m.id}`).update({ spokenAt: Date.now() }).catch(() => {});
+  } catch (e) { if (e && e.code !== "viewer_stopped") cvSay("Couldn't speak: " + (e.code || e.message || "unknown") + (e.code === "busy" ? " (you were talking)" : "")); }
+  cvSpeaking = false; cvPaint(); cvReport();
+  cvBusy = false; cvNext();
+}
+async function startVoiceView() {
+  role = "voice";
+  document.body.style.background = "var(--bg)"; $("app").hidden = true; $("drawer").hidden = true; $("voiceview").hidden = false;
+  [tts, dict] = await Promise.all([cap("tts"), cap("dictation")]);
+  if (!tts) cvSay("Claude's voice isn't offered in this window. Open this page in Chrome, signed in to claude.ai.");
+  $("v-start").onclick = () => {
+    if (!tts) { cvSay("Claude's voice isn't offered in this window. Open this page in Chrome, signed in to claude.ai."); return; }
+    tts.speak("Voice is on.", { voice: voiceSettings.voice || undefined }).catch(() => {});
+    cvStarted = Date.now(); $("v-start").hidden = true; $("v-talk").hidden = !dict; cvPaint();
+    cvSay(dict ? "Ready. Press Talk (or Space) to answer by voice." : "Ready to speak. Dictation isn't offered here, so type your answers in the Tutor window.");
+    cvReport(); if (dict) cvDictation();
+  };
+  $("v-off").onclick = () => { try { tts?.stop(); } catch {} db?.collection("requests").add({ kind: "voice-off", at: Date.now() }).catch(() => {}); cvSay("Closing…"); };
+  db.doc("state/preview").onSnapshot((s) => { const d = s.data(); if (d && cvStarted && d.at > cvStarted && Date.now() - d.at < 15000) { cvMuteNow(); cvQueue.push({ id: "", say: d.text || SAMPLES[0], preview: true, rate: d.rate, voice: d.voice }); cvNext(); } }, () => {});
+  cvReport(); setInterval(cvReport, 4000); document.addEventListener("visibilitychange", cvReport);
+}
+function cvDictation() {
+  let buf = "", partial = "", finished = true, why = "";
+  dict.onPartial(({ text }) => { partial = text; cvSay(text.slice(-120)); });
+  dict.onFinal(({ text }) => { buf += (buf ? " " : "") + text; partial = ""; });
+  dict.onState(({ state, reason }) => {
+    const was = cvListening; cvListening = state === "listening"; why = reason || "";
+    cvPaint(); $("v-talk").textContent = cvListening ? "Stop (Space)" : "Talk (Space)"; if (cvListening) cvSay("Listening…");
+    cvReport(); if (was && state === "idle") setTimeout(finish, 1200);
+  });
+  function finish() {
+    if (finished) return; finished = true;
+    const text = (buf + (partial ? (buf ? " " : "") + partial : "")).trim(); buf = ""; partial = "";
+    if (!text) { cvSay(`Didn't catch anything${why ? " (" + why + ")" : ""}.`); return; }
+    cvSay("“" + text.slice(0, 140) + "”");
+    if (session?.active) db.collection(`sessions/${session.id}/chat`).add({ at: Date.now(), from: "you", via: "mac-voice", text, handled: false }).catch(() => {});
+    else cvSay("No session running: start one in the Tutor window first.");
+  }
+  function toggle() { // start() has to run straight from the click or key press, so nothing is awaited before it
+    if (cvListening) { dict.stop().catch(() => {}).finally(() => setTimeout(finish, 250)); return; }
+    buf = ""; partial = ""; finished = false; cvMuteNow();
+    dict.start().catch((e) => { finished = true; cvSay("Couldn't listen: " + (e && (e.code || e.message) || "unknown") + (e && e.code === "not_granted" ? ". Allow the microphone for Claude, then press Talk again." : "")); });
+  }
+  $("v-talk").onclick = toggle;
+  document.addEventListener("keydown", (e) => { if (e.repeat || e.code !== "Space" || e.target.closest?.("button") && e.target.id !== "v-talk") return; e.preventDefault(); toggle(); });
 }
 
 /* =========================================================================
@@ -2863,27 +3025,55 @@ async function loadPack() {
     built = buildPack(BUILTIN_PACKS.maths.pack, BUILTIN_PACKS.maths.prompts);
   }
   applyPack(built.pack); TT = timetableConfig(PACK, PROFILE, STUDY); if (TT.warning) log("timetable: " + TT.warning);
+  await adaptToStudy();
+}
+// fit the pack and timetable to what is actually in the study folder, without changing anything the profile or pack says
+// - a claude-uni-workspace vault keeps its topics under projects/, so use that as the topic root when the pack doesn't name one
+// - a timetable file that isn't there (the block-done script, the revision plan, the study-method note) is switched off, so nothing offers to use it
+async function adaptToStudy() {
+  if (!STUDY) return;
+  const has = (path) => desktop.fs.stat(path).then(() => true, () => false);
+  if (!PACK.studyLayout.root && (await has(joinPath(STUDY, "projects"))) && ((await has(joinPath(STUDY, "timetable/blocks"))) || (await has(joinPath(STUDY, "projects/DEADLINES.md"))))) {
+    PACK.studyLayout = { ...PACK.studyLayout, root: "projects" }; log("study folder looks like a claude-uni-workspace vault: topics are read from projects/");
+  }
+  if (TT.kind !== "none") {
+    if (TT.doneScript && !(await has(TT.doneScript))) { TT.noDone = true; log("timetable: no block-done script in this folder, so blocks can't be marked done from here"); }
+    for (const k of ["revisionPlan", "studyMethod"]) if (TT[k] && !(await has(TT[k]))) TT[k] = "";
+  }
 }
 async function publishPack() {
   const info = { ...packSummary(PACK, TT), study: STUDY ? STUDY.split("/").pop() : "", needsStudy: !STUDY, at: Date.now() };
   applyPackInfo(info); await engineWrite("state/pack", info);
 }
-async function saveStudyFolder(p) {
+// change some keys under "tutor" in profile.json and leave everything else in it as it was
+async function patchTutorProfile(patch) {
   let j = {}; try { const t = JSON.parse(await desktop.fs.readFile(PROFILE_PATH(), "utf8")); if (t && typeof t === "object" && !Array.isArray(t)) j = t; } catch {}
-  j.tutor = { ...(j.tutor && typeof j.tutor === "object" ? j.tutor : {}), studyFolder: p };
+  j.tutor = { ...(j.tutor && typeof j.tutor === "object" ? j.tutor : {}), ...patch };
   await desktop.fs.mkdir(`${HOME}/.config/crew-room`, { recursive: true }).catch(() => {});
   await desktop.fs.writeFile(PROFILE_PATH(), JSON.stringify(j, null, 2) + "\n", "utf8");
+}
+const saveStudyFolder = (p) => patchTutorProfile({ studyFolder: p });
+async function setArtifactUrl(u) {
+  if (!cvArtifactId(u)) { log("That isn't a claude.ai artifact link."); return; }
+  const clean = u.trim().replace(/#.*$/, "");
+  try { await patchTutorProfile({ artifactUrl: clean }); } catch (e) { log("couldn't save the artifact link to profile.json: " + e.message); return; }
+  PROFILE.tutor.artifactUrl = clean; renderCv(); renderVoicePick(); log("saved your Tutor artifact link");
 }
 async function setStudyFolder(raw) {
   const p = expandHome(String(raw || "").trim(), HOME).replace(/\/+$/, "");
   if (!p || !isAbsPath(p) || !(await desktop.fs.readdir(p).then(() => true, () => false))) { log("that isn't a folder I can open: " + String(raw).slice(0, 120)); return; }
   try { await saveStudyFolder(p); } catch (e) { log("couldn't save the study folder to profile.json: " + e.message); }
-  STUDY = p; PROFILE.tutor.studyFolder = p; TT = timetableConfig(PACK, PROFILE, STUDY);
+  STUDY = p; PROFILE.tutor.studyFolder = p;
+  // a claude-uni-workspace vault has timetable/blocks: switch the timetable on for it, so the study blocks show on the start sheet
+  if (PROFILE.tutor.timetable === "none" && (await desktop.fs.readdir(joinPath(p, "timetable/blocks")).then(() => true, () => false))) {
+    try { await patchTutorProfile({ timetable: "obsidian-full-calendar" }); PROFILE.tutor.timetable = "obsidian-full-calendar"; log("found timetable/blocks in that folder: timetable linked"); } catch (e) { log("couldn't switch the timetable on in profile.json: " + e.message); }
+  }
+  TT = timetableConfig(PACK, PROFILE, STUDY); await adaptToStudy();
   await loadModules(); await loadBlocks().catch(() => {}); await publishPack();
 }
 async function pickStudyFolder() {
   try {
-    const r = await desktop.childProcess.exec(`osascript -e 'POSIX path of (choose folder with prompt "Choose the folder that holds your notes")'`, { timeout: 300000 });
+    const r = await desktop.childProcess.exec(`osascript -e 'POSIX path of (choose folder with prompt "Choose the folder that holds your course notes (Markdown files; a claude-uni-workspace vault works)")'`, { timeout: 300000 });
     if (r.code === 0 && r.stdout.trim()) await setStudyFolder(r.stdout.trim());
   } catch (e) { log("folder picker: " + (e.message || e)); }
 }
@@ -2901,7 +3091,7 @@ function dueCount(md) {
 }
 // after a saved session: offer to mark today's study block for this module done (he presses the button; nothing is marked for him)
 async function offerBlocks(s) {
-  if (TT.kind === "none" || s.block?.done) return;
+  if (TT.kind === "none" || TT.noDone || s.block?.done) return;
   if (s.block) {
     const goals = s.plan?.goals?.length || 0, done = s.plan?.done?.length || 0;
     await chatAdd({ from: "system", text: `This session was your ${s.block.start}–${s.block.end} block, ${s.block.task || s.block.title}.${goals ? ` You finished ${done} of ${goals} goals.` : ""}${goals && done < goals ? " Only mark it done if the block's work is really finished; otherwise move what's left to a buffer slot." : ""}`, block: { slug: s.block.slug, title: s.block.title, date: s.block.date, item: s.blockItem || "" } });
@@ -2918,7 +3108,7 @@ async function offerBlocks(s) {
   } catch (e) { log("couldn't check today's study blocks: " + e.message); }
 }
 async function markBlock(r) {
-  if (TT.kind === "none" || !/^[\w-]{1,120}$/.test(String(r.slug || "")) || !session?.id) return;
+  if (TT.kind === "none" || TT.noDone || !/^[\w-]{1,120}$/.test(String(r.slug || "")) || !session?.id) return;
   try {
     const day = /^\d{4}-\d{2}-\d{2}$/.test(String(r.date || "")) ? " " + r.date : "";
     const x = await desktop.childProcess.exec(`${TT.python} "${TT.doneScript}" done ${r.slug}${day}`, { cwd: TT.cwd, timeout: 15000 });
@@ -3458,12 +3648,16 @@ async function runEngine() {
       else if (r.kind === "markdone") await markBlock(r);
       else if (r.kind === "pickStudyFolder") await pickStudyFolder();
       else if (r.kind === "setStudyFolder") await setStudyFolder(String(r.path || ""));
+      else if (r.kind === "voice-on") await cvHooks.open?.();
+      else if (r.kind === "voice-off") await cvHooks.close?.();
       else if (r.kind === "offerblock" && session?.active && session.block && !session.block.done) await chatAdd({ from: "system", text: `Mark your ${session.block.start}–${session.block.end} block, ${session.block.task || session.block.title}, done?${session.blockItem ? ` This also ticks "${session.blockItem}" in the revision plan.` : " The revision plan line stays as it is."} Anything left over goes in the next buffer slot.`, block: { slug: session.block.slug, title: session.block.title, date: session.block.date, item: session.blockItem || "" } });
       else if (r.kind === "blocks" && Date.now() - (blockDays.at || 0) > 20000) await loadBlocks().catch(() => {});
   }
   setupMac();
   $("talk").hidden = false; $("talk").onclick = () => talkToggle().catch((e) => log("talk: " + (e.message || e)));
   $("mute").hidden = false; $("mute").onclick = () => setMuted(!vMuted);
+  $("talk").hidden = PROFILE.voice.provider === "claude"; // with Claude's voice, you talk in the voice window
+  renderCv();
   // this window is the one in use: tell the helper, so the tutor's speech takes priority over Crew Room's. Control+Option+M also works here if the global shortcut was taken.
   window.addEventListener("focus", () => tv?.focus());
   document.addEventListener("keydown", (e) => { if (e.ctrlKey && e.altKey && e.code === "KeyM" && !e.repeat) { e.preventDefault(); talkToggle().catch((er) => log("talk: " + (er.message || er))); } });
@@ -3727,6 +3921,32 @@ end tell`);
       chatAdd({ from: "system", text: "Screen share didn't work: " + e.message.slice(0, 200) + (/1002|assistive|not allowed/i.test(e.message) ? " (allow Claude under Privacy & Security > Accessibility)" : "") });
     } finally { sharing = false; }
   }
+  // ---- Claude's voice: a small browser window in the bottom-left corner, opened and closed from here ----
+  const cvId = () => cvArtifactId(PROFILE.tutor.artifactUrl);
+  const cvRun = (body) => osa(cvScript(PROFILE.voice.browser, cvId(), body));
+  async function cvPlace(front, quiet) {
+    try {
+      const d = (screens || (await getScreens()))[0]; const [x1, y1, x2, y2] = cvBounds(d);
+      const got = await cvRun(`  set bounds of found to {${x1}, ${y1}, ${x2}, ${y2}}\n  set index of found to 1${front ? "\n  activate" : ""}`);
+      return got !== "none";
+    } catch (e) { if (!quiet) log("couldn't place the voice window: " + e.message); return false; }
+  }
+  async function cvClose() {
+    cvWanted(false);
+    try { await cvRun("  close found"); } catch (e) { log("couldn't close the voice window: " + e.message); }
+    cvState = cvState ? { ...cvState, at: 0 } : cvState; renderCv(); renderVoicePick(); vReport();
+  }
+  async function cvOpen() {
+    const url = cvUrl(PROFILE.tutor.artifactUrl);
+    if (!url) { log("Voice needs the link to your published Tutor artifact: paste it under Voice in the side panel."); await desktop.window.show().catch(() => {}); $("drawer").hidden = false; renderKv(); renderVoicePick(); return false; }
+    try { await cvRun("  close found"); } catch {}
+    try { await desktop.childProcess.exec(`open -na "${cvBrowser(PROFILE.voice.browser)}" --args --app="${url}"`, { timeout: 10000 }); }
+    catch (e) { log(`couldn't open ${cvBrowser(PROFILE.voice.browser)}: ${e.message}`); return false; }
+    cvWanted(true); log("voice window opened: press Start voice in it once");
+    for (let i = 0; i < 14; i++) { await sleep(700); if (await cvPlace(false, true)) break; } // it appears a moment after the browser starts
+    return true;
+  }
+  cvHooks = { open: cvOpen, close: cvClose, toggle: () => (cvLive() ? cvClose() : cvOpen()), front: () => cvPlace(true) };
   let boardBig = true;
   // "big" fills the display the window is on (the visible area, so the menu bar and Dock stay clear)
   const fillDisplay = async () => {
@@ -3748,6 +3968,7 @@ end tell`);
   // menu bar + shortcuts
   const menu = () => [
     { label: session?.active ? `${sessLabel(session)} session running` : "No session", enabled: false },
+    ...(PROFILE.voice.provider === "claude" ? [{ label: "Voice window (Claude's voice)", type: "checkbox", checked: cvLive(), click: () => cvHooks.toggle() }] : []),
     { label: vListening ? "Stop listening   ⌃⌥M" : "Talk   ⌃⌥M", click: () => talkToggle().catch((e) => log("talk: " + (e.message || e))) },
     { label: "Type to the tutor   ⌃⌥T", click: typeNow },
     { label: "Share a window   ⌃⌥S", click: () => shareScreen(false) },
@@ -3766,7 +3987,7 @@ end tell`);
   let trayKey = "";
   setInterval(() => {
     const title = (vMuted ? "🔇 " : "") + (!session?.active ? "√ Tutor" : vListening ? "● Listening" : session.status === "ready" || !session.status ? "√ Tutor" : "√ " + (STATUS[session.status] || "Tutor").split(" ")[0]);
-    const key = title + "|" + (session?.active ? 1 : 0) + "|" + pastSessions.length + "|" + (vListening ? 1 : 0) + "|" + (vMuted ? 1 : 0);
+    const key = title + "|" + (session?.active ? 1 : 0) + "|" + pastSessions.length + "|" + (vListening ? 1 : 0) + "|" + (vMuted ? 1 : 0) + "|" + (cvLive() ? 1 : 0);
     if (key === trayKey) return; trayKey = key;
     desktop.tray.set({ title, toolTip: "Tutor", menu: menu() }).catch((e) => log("menu bar item: " + (e.message || e)));
   }, 1000);
@@ -3798,11 +4019,13 @@ function drawIcon() {
   db.doc("state/results").onSnapshot((s) => { resData = s.data() || null; renderResultsShell(); }, () => {});
   db.doc("state/engine").onSnapshot((s) => { engineState = s.data() || null; renderTop(); histLiveCheck(); });
   db.doc("state/history").onSnapshot((s) => { histLoaded = true; const l = s.data()?.list; if (Array.isArray(l)) { pastSessions = l; if (!$("drawer").hidden) renderHistory(); } }, () => {});
-  db.doc("state/voice").onSnapshot((s) => { voiceState = s.data() || null; renderTop(); if (!$("drawer").hidden) renderVoicePick(); });
+  db.doc("state/voice").onSnapshot((s) => { voiceState = s.data() || null; renderTop(); renderCv(); if (!$("drawer").hidden) renderVoicePick(); if (role === "voice" && voiceState?.muted) cvMuteNow(); });
+  db.doc("state/cvoice").onSnapshot((s) => { cvState = s.data() || null; renderTop(); renderCv(); if (!$("drawer").hidden) renderVoicePick(); }, () => {});
+  if (location.hash.startsWith("#voice")) { await startVoiceView(); return; } // a small browser window that only speaks and listens
   db.doc("state/pack").onSnapshot((s) => { if (role !== "engine") applyPackInfo(s.data()); });
   db.doc("state/modules").onSnapshot((s) => { if (role !== "engine") modules = s.data()?.list || []; });
   db.doc("state/blocks").onSnapshot((s) => { const d = s.data(); if (!d) return; blockDays = d; if (!$("startsheet").hidden) renderBlockList(); });
-  db.doc("state/settings").onSnapshot((s) => { const d = s.data(); if (d) { voiceSettings = { rate: Number(d.rate) || 1.1 }; if (!$("drawer").hidden) renderVoicePick(); } });
+  db.doc("state/settings").onSnapshot((s) => { const d = s.data(); if (d) { voiceSettings = { rate: Number(d.rate) || 1.1, voice: CV_VOICES.includes(d.voice) ? d.voice : "" }; if (!$("drawer").hidden) renderVoicePick(); } });
   // samples and "Hear again", asked for from any device, play on the Mac through the helper
   db.doc("state/preview").onSnapshot((s) => { const d = s.data(); if (role === "engine" && d && voiceStarted && d.at > voiceStarted && Date.now() - d.at < 15000) playPreview(d); });
   if (desktop?.fs) {

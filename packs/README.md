@@ -1,6 +1,6 @@
 # Packs
 
-A pack tells Tutor what it is teaching: the prompts, the session types and where your notes live. The core app knows nothing about any one subject. `packs/maths/` is the pack that ships with the app; [its README](maths/README.md) explains how to make your own.
+A pack tells Tutor what it is teaching: the prompts, the session types and where your notes live. The core app knows nothing about any one subject, so Tutor works for any subject that has a pack. `packs/maths/` is the only pack that ships with the app; [its README](maths/README.md) explains how to make your own.
 
 ## Which pack loads
 
@@ -13,7 +13,7 @@ Tutor reads `~/.config/crew-room/profile.json` (spec in [shared/profile.md](../s
 | `name`, `about`, `locale` | Fill `{{name}}`, `{{about}}` and the spelling in the prompts. With no name, messages are tagged `[You · …]` |
 | `claudePath` | The Claude CLI. Empty means `command -v claude` |
 | `workspace` | Where sessions, the inbox and agent working folders live. Default `~/Library/Application Support/crew-room` |
-| `tutor.studyFolder` | The folder holding your notes. Asked on the first session (a folder picker), then saved here |
+| `tutor.studyFolder` | The folder holding your course materials as Markdown (see [INSTALL.md](../docs/INSTALL.md#4-convert-your-materials-to-markdown)). Asked on the first session (a folder picker), then saved here |
 | `tutor.timetable` | `none` (default) or `obsidian-full-calendar` |
 | `tutor.timetableConfig` | Optional overrides for the timetable paths (see below) |
 

@@ -1,12 +1,16 @@
 # Install
 
-Pre-release. These steps are what the code expects; I have followed them on one Mac only.
+Pre-release. These steps are what the code expects; I have followed them on one Mac only. The route is the same for any subject: get your course materials into Markdown files in one folder, then point Tutor at it.
+
+If you use [claude-uni-workspace](https://github.com/Cassius2584/claude-uni-workspace), its `setup-tutor` skill does steps 3 to 6 for you: open a Claude Code session in the workspace and say "set up the tutor". See [UNI-WORKSPACE.md](UNI-WORKSPACE.md).
 
 ## 1. Prerequisites
 
 - A Mac with the Claude desktop app, able to publish artifacts and install one as a Mac app.
 - [Claude Code](https://claude.com/claude-code) installed and signed in (`claude` on your path, or set `claudePath` in the profile). Tutor starts it for you: Sonnet or Opus for the tutor, Haiku for the Librarian.
-- Node 18+ if you want to run the tests or rebuild.
+- Chrome, for the voice window (step 7). Without it Tutor still works as text and handwriting.
+- Your course materials: lecture slides, PDFs, handouts, your own notes, problem sheets, past papers.
+- Node 18+ only if you want to run the tests or rebuild.
 
 ## 2. Get the code
 
@@ -19,65 +23,93 @@ To run `npm test` or `npm run embed`, clone [agent-kit](https://github.com/Cassi
 
 ## 3. Publish and install
 
-Publish `tutor.html` as your own Claude artifact (ask Claude in the desktop app to publish the file), open it, and install it as a Mac app from the artifact's menu. It asks for the `full-access`, `menu-bar` and `shortcuts` permissions (declared in the manifest at the top of the file). Read what `full-access` means in the [README](../README.md#privacy-and-safety) first.
+Publish `tutor.html` as your own Claude artifact (ask Claude in the desktop app to publish the file), open it, and install it as a Mac app from the artifact's menu. It asks for the `full-access`, `menu-bar` and `shortcuts` permissions (declared in the manifest at the top of the file). Read what `full-access` means in the [README](../README.md#privacy-and-safety) first. Copy the artifact's claude.ai link: you need it for the profile and the voice window.
 
-## 4. Profile and first session
+## 4. Convert your materials to Markdown
 
-On first run Tutor creates `~/.config/crew-room/profile.json` (spec: [shared/profile.md](../shared/profile.md)); it is shared with Crew Room. Set at least `name`. Start a session: Tutor asks for your study folder with a folder picker and saves it as `tutor.studyFolder`. With an empty folder you can still have free chats.
+Tutor reads Markdown files; it does not read PDFs or slides itself. Make one study folder (anywhere, for example `~/study`) with one folder per module or course, and have Claude Code convert your materials into it.
 
-## 5. Subject pack and notes
+```
+~/study/
+└── <CODE>-<short-name>/
+    ├── MODULE.md        what the course is and how it is assessed; its title: line names it on the start sheet
+    ├── chapters/        one note per chapter: every definition, result, example and proof
+    ├── lectures/        one file per week, if you want a lecture log
+    ├── coursework/      problem sheets, past papers, solutions
+    └── resources/       the original PDFs and slides
+```
 
-The shipped maths pack works with an empty folder. To have it read your notes, see [packs/README.md](../packs/README.md) and, if you use claude-uni-workspace, [UNI-WORKSPACE.md](UNI-WORKSPACE.md).
+Every folder and file is optional; a missing one only switches that feature off. The layout is configurable (`studyLayout` in a pack, see [packs/README.md](../packs/README.md)).
 
-## 6. iPad
+Open Claude Code in the study folder and paste this, with your own paths and module:
 
-Open the same artifact on the iPad while the Mac app is running. See [IPAD.md](IPAD.md); this is untested on a real iPad.
+```text
+I use a tutor app that reads Markdown files in this folder. Convert my course materials into notes for it.
 
-## 7. Troubleshooting
+Materials: ~/Downloads/<module-materials> (PDFs, slides, handouts, past papers)
+Module: <CODE> <title>
 
-- *Status says "Mac offline":* the Mac app is not running or its heartbeat is stale (over 15 s).
-- *Nothing starts / "claude couldn't start":* check `claude` runs in a normal terminal, or set `claudePath`. The in-app log (menu, Log) shows the error.
-- *A pack was ignored:* a missing prompt or bad path is logged and the built-in maths pack is used.
-- *`npm test` fails the kit check:* your `../agent-kit` is at a different version from `kit.lock`. Check out the tag in `kit.lock`, or run `npm run embed`.
+Create <CODE>-<short-name>/ with:
+- MODULE.md: front matter (kind: module, code, title, credits, assessment), a short description of the course, and a ## Log section.
+- chapters/ch<N>-<topic>.md: one note per chapter. Keep every definition, theorem, method and worked example, in the author's order. Do not summarise anything away. Start each note with a "# Ch<N> <title>" heading. Under "##" section headings, give each result a "### Name" heading followed straight away by a card:
+  > [!def] Definition 1.1   for definitions
+  > [!thm] Theorem 1.2      for theorems, lemmas, propositions
+  > [!test] ...             for a statistical test or method
+  > [!topic] ...            for anything else
+  Put worked examples inside the card as a nested "> > [!eg]" box, and fold proofs as a nested "> > [!proof]- Proof". Write maths as LaTeX: display equations with $$ alone on their own lines, inline with $...$.
+- coursework/: problem sheets and past papers as Markdown, solutions in a separate file.
+- resources/: copy the original PDFs and slides here unchanged.
 
-## Voice (optional)
+Ask before overwriting any existing file. Put any questions the source has at the end of the chapter under "## Self-test". Leave out anything you cannot read instead of guessing it. When done, list what you converted, what you skipped and why, and anything that looked wrong in the source (scanned pages, missing symbols).
+```
 
-Voice is an add-on. The default is text only: with `voice.provider` set to `none` (or left out of the profile) Tutor never starts the voice helper, speaks nothing and records nothing. There is no floating window: voice is in the Tutor window.
+Check a chapter or two against the original before trusting the rest; scanned pages and handwriting are where conversion goes wrong. I have not run this prompt end to end with someone else's materials.
 
-### 1. Set up the helper
+## 5. Profile
 
-The helper is a small background process in [agent-kit](https://github.com/Cassius2584/agent-kit) (`voice/`). It streams Google Cloud Text-to-Speech (Chirp 3 HD voices) and sends push-to-talk recordings to Google Speech-to-Text, all under your own Google Cloud project.
-
-1. Install the tools: `brew install sox` (records the mic) and the [Google Cloud CLI](https://cloud.google.com/sdk/docs/install).
-2. From your agent-kit folder run `voice/setup.sh` once. It builds the helper's own Python environment, so nothing else on your Mac changes.
-3. Use a separate gcloud configuration, so your normal one is untouched:
-   `gcloud config configurations create tts && gcloud auth login && gcloud config set project YOUR_PROJECT`
-4. Enable the two APIs on that project, and link billing to it (both APIs need billing enabled, even inside the free tier; [billing console](https://console.cloud.google.com/billing)):
-   `gcloud services enable texttospeech.googleapis.com speech.googleapis.com --project YOUR_PROJECT`
-5. Write the helper's config at `~/Library/Application Support/agent-kit/voice/config.json`:
+On first run Tutor creates `~/.config/crew-room/profile.json` (spec: [shared/profile.md](../shared/profile.md)); the file is shared with Crew Room. The keys you will want:
 
 ```json
 {
-  "provider": "google-chirp",
-  "gcloudConfig": "tts",
-  "projectId": "YOUR_PROJECT",
-  "defaultVoice": "en-GB-Chirp3-HD-Puck",
-  "stt": { "enabled": true, "model": "chirp_3", "location": "us", "languageCode": "en-GB" }
+  "name": "Alex",
+  "locale": "en-GB",
+  "tutor": {
+    "studyFolder": "~/study",
+    "artifactUrl": "https://claude.ai/...your own Tutor artifact link...",
+    "timetable": "none"
+  },
+  "voice": { "provider": "claude" }
 }
 ```
 
-6. Check it: `voice/status`, then `voice/say "Hello" --voice en-GB-Chirp3-HD-Puck`. The helper never enables an API or turns billing on for you.
+`tutor.artifactUrl` must be a `https://claude.ai/artifact/<id>` link; anything else is ignored. The first time you press Voice without it, the side panel opens with a field to paste the link and a Save button. Tutor asks for the study folder at your first session; the side panel's "Notes and timetable" section has a Choose study folder button.
 
-Free tiers (check current pricing before relying on them): Chirp 3 HD gets 1 million characters a month free ([Text-to-Speech pricing](https://cloud.google.com/text-to-speech/pricing)); Speech-to-Text gets 60 minutes a month free ([Speech-to-Text pricing](https://cloud.google.com/speech-to-text/pricing)). Past that you pay Google directly.
+## 6. Choose your study folder
 
-### 2. Turn it on in the profile
+Start a session. Tutor shows a folder picker; choose the study folder from step 4 (or use Choose study folder in the side panel's "Notes and timetable" section). It is saved as `tutor.studyFolder`, and each folder inside it is offered as a topic. With an empty folder you can still have free chats. If the folder is a claude-uni-workspace vault, Tutor reads topics from `projects/`, turns on the timetable adapter when `timetable/blocks/` exists (logged) and shows "Linked to your vault" on the start sheet.
 
-Add a `voice` section to `~/.config/crew-room/profile.json` (the keys are in [shared/profile.md](../shared/profile.md)): set `provider` to `google-chirp`, and optionally `helper` (default `~/Library/Application Support/agent-kit/voice/helper`; point it at `<agent-kit>/voice/helper` if you run the helper from the clone), `config`, `defaultVoice` and `cast`. Restart Tutor. The log shows `voice: ready` with whether the voices and speech-to-text check out. If the helper is missing or its config is wrong, Tutor stays text only and the log says why in plain words.
+## 7. Turn on voice
 
-### 3. Using it
+Press **Voice** in the app (next to Mute) or use "Voice window (Claude's voice)" in the menu bar item. Tutor opens a small Chrome window in the bottom-left corner of the main screen at your artifact link. Claude's voices and dictation work only in a normal browser tab of claude.ai, not inside an installed-app window, which is why the window exists. I have checked that the window opens, replies are spoken, Talk and Space start dictation and closing works, using fakes in a browser and real Chrome window placement. I have not yet checked real Claude speech and dictation in that window.
 
-- **Talk:** use the **Talk** button next to Send, or press **⌃⌥M** (a toggle: press to start, press again to stop). Starting to talk stops the tutor at once (barge-in). What was heard is sent to the tutor as if you had typed it. Typing always works.
-- **Speaking:** the tutor's replies play from the helper in the Tutor voice (`voice.cast.tutor`). When Tutor is the window you are using, it tells the helper (`focus tutor`) so its speech takes priority over Crew Room's.
-- **Optional spoken lines:** `voice.lines.sessionStart` and `voice.lines.sessionEnd` are spoken when a Tutor session starts and ends. They are off by default; there is no built-in wording.
+- Sign in to claude.ai in that Chrome if it asks, and allow the microphone when Chrome asks.
+- Leave the window open and not minimised. It can sit behind other windows; I have not confirmed it keeps working when fully covered. Keep it where you can see it, and if it stops, bring it forward.
+- Talk with the window's **Talk** button, or Space while the window is focused.
+- Close it with Voice again, the menu bar item or the window's **Turn off** button. The browser defaults to Google Chrome; `voice.browser` changes it. Set `voice.provider` to `none` for text only.
+- Not available on iPad.
 
-The first time you talk, macOS asks for microphone access for the app that started the helper (Claude). Recording only runs between the two presses (55 seconds at most), goes to a private temporary file, and is deleted after it is transcribed. Text that is spoken, and recordings, are processed by Google Cloud under your own project; nothing goes anywhere else, and no key or token is written to disk.
+Advanced: [your own voice provider](ADVANCED-VOICE.md) (Google Cloud).
+
+## 8. iPad
+
+Open the same artifact on the iPad while the Mac app is running. See [IPAD.md](IPAD.md); this is untested on a real iPad.
+
+## 9. Troubleshooting
+
+- *Status says "Mac offline":* the Mac app is not running or its heartbeat is stale (over 15 s).
+- *Nothing starts / "claude couldn't start":* check `claude` runs in a normal terminal, or set `claudePath`. The in-app log (menu, Log) shows the error.
+- *No topics on the start sheet:* the study folder has no module folders in it, or you picked a folder one level too deep. A claude-uni-workspace vault (a `projects/` folder plus `timetable/blocks/` or `projects/DEADLINES.md`) is recognised automatically; pick the vault root (see [UNI-WORKSPACE.md](UNI-WORKSPACE.md)).
+- *The Results button is missing for a topic:* the topic has no `chapters/` folder, or its notes lack the `> [!def]` and `> [!thm]` cards.
+- *The voice window did nothing or stopped:* check `tutor.artifactUrl` is your own artifact's link, you are signed in to claude.ai in Chrome, and the window is open and visible. If it still fails, set `voice.provider` to `none`.
+- *A pack was ignored:* a missing prompt or bad path is logged and the built-in maths pack is used.
+- *`npm test` fails the kit check:* your `../agent-kit` is at a different version from `kit.lock`. Check out the tag in `kit.lock`, or run `npm run embed`.

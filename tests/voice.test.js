@@ -1,4 +1,4 @@
-// Tests for the Tutor's voice wiring: the profile's voice section, the cast, focus and the optional session lines (with placeholder text), push-to-talk, and that the old Chrome voice window is gone.
+// Tests for the Tutor's voice wiring: the profile's voice section (Claude's voice by default, the Google helper as the advanced option), the cast, focus and the optional session lines (with placeholder text), push-to-talk, and the voice window.
 // Pulls the PACK block (and the embedded agent-kit voiceclient) out of tutor.html like the other suites. Run: node tests/voice.test.js
 const fs = require("fs"), path = require("path");
 const html = fs.readFileSync(path.join(__dirname, "..", "tutor.html"), "utf8");
@@ -9,9 +9,11 @@ const t = (name, got, want) => { n++; const ok = JSON.stringify(got) === JSON.st
 
 // ---- profile: text only by default, and no line text anywhere by default
 const def = P.parseProfile("", "/Users/x").profile.voice;
-t("default voice section", def, { provider: "none", helper: "", config: "", defaultVoice: "", cast: {}, lines: { sessionStart: "", sessionEnd: "" } });
-t("unknown provider is none", P.parseProfile('{"voice":{"provider":"say"}}', "").profile.voice.provider, "none");
-t("garbage voice", P.parseProfile('{"voice":"x"}', "").profile.voice.provider, "none");
+t("default voice section: Claude's voice", def, { provider: "claude", browser: "", helper: "", config: "", defaultVoice: "", cast: {}, lines: { sessionStart: "", sessionEnd: "" } });
+t("unknown provider falls back to the default", P.parseProfile('{"voice":{"provider":"say"}}', "").profile.voice.provider, "claude");
+t("garbage voice falls back to the default", P.parseProfile('{"voice":"x"}', "").profile.voice.provider, "claude");
+t("none is still text only", P.parseProfile('{"voice":{"provider":"none"}}', "").profile.voice.provider, "none");
+t("artifact link: only a claude.ai artifact link is kept", [P.parseProfile('{"tutor":{"artifactUrl":"https://claude.ai/artifact/AbCd1234xyz"}}', "").profile.tutor.artifactUrl, P.parseProfile('{"tutor":{"artifactUrl":"https://evil.example/artifact/AbCd1234xyz"}}', "").profile.tutor.artifactUrl], ["https://claude.ai/artifact/AbCd1234xyz", ""]);
 const pv = P.parseProfile(JSON.stringify({ voice: { provider: "google-chirp", helper: "~/h", defaultVoice: "en-GB-Chirp3-HD-Puck", cast: { Tutor: "en-GB-Chirp3-HD-Sulafat", atlas: "x" }, lines: { sessionStart: "placeholder start", sessionEnd: "placeholder end" } } }), "").profile.voice;
 t("chirp profile", [pv.provider, pv.cast.tutor, pv.lines], ["google-chirp", "en-GB-Chirp3-HD-Sulafat", { sessionStart: "placeholder start", sessionEnd: "placeholder end" }]);
 t("cast: tutor, then default, then empty", [P.castVoice(pv), P.castVoice({ ...pv, cast: {} }), P.castVoice(def)], ["en-GB-Chirp3-HD-Sulafat", "en-GB-Chirp3-HD-Puck", ""]);
@@ -34,8 +36,9 @@ const fakeClient = () => { const calls = []; const ok = (op) => (...a) => { call
   t("no voice set: the helper's default", vc.calls[0][2].voice, undefined);
 
   // the real client with provider none: every call is a no-op that says why (typing is the fallback)
-  const off = K.createVoiceClient({ desktop: { childProcess: { spawn: () => { throw new Error("must not spawn"); } } }, voice: def, app: "tutor" });
-  const tvOff = P.tutorVoice(off, def); await off.start();
+  const defNone = { ...def, provider: "none" };
+  const off = K.createVoiceClient({ desktop: { childProcess: { spawn: () => { throw new Error("must not spawn"); } } }, voice: defNone, app: "tutor" });
+  const tvOff = P.tutorVoice(off, defNone); await off.start();
   t("provider none: speak says why", [(await tvOff.speak("hi")).available, /text-only/.test((await tvOff.speak("hi")).reason)], [false, true]);
 
   // push-to-talk toggle is the shared one
@@ -53,6 +56,8 @@ const fakeClient = () => { const calls = []; const ok = (op) => (...a) => { call
   t("heard text is sent as the student's message", /await say\(text, "mac-voice"\)/.test(html), true);
   t("the helper is started by the engine", /startVoice\(\)\.catch/.test(html), true);
   t("embedded from agent-kit", /\/\*KIT:voiceclient:BEGIN from agent-kit core\/voiceclient\.js/.test(html), true);
-  for (const [name, re] of [["setupWindows", /setupWindows/], ["VOICE_URL", /VOICE_URL/], ["BROWSER()", /BROWSER\(\)|BROWSERS/], ["open -na --app", /open -na|--app=/], ["#voice view", /#voice|id="voiceview"|startVoiceView/], ["Claude tts", /\btts\b/], ["dictation", /dictation/], ["Mac voice button", /id="voicepill"|data-a="voice-/], ["speechSynthesis", /speechSynthesis/], ["say command", /exec\(`say |spawn\("say"/], ["floor files", /floorPost|floorWatch/], ["Claude voice picker", /VOICES\b|id="voicepick"/]]) t("gone: " + name, re.test(html), false);
+  for (const [name, re] of [["Claude voice window page", /id="voiceview"/], ["opens and closes it", /async function cvOpen/], ["speaks with Claude's tts", /await tts\.speak\(/], ["listens with Claude's dictation", /dict\.start\(\)/], ["Voice button", /id="voicewin"/], ["menu bar item", /Voice window \(Claude's voice\)/], ["voice picker", /id="cv-voice"/]]) t("present: " + name, re.test(html), true);
+  for (const [name, re] of [["speechSynthesis", /speechSynthesis/], ["say command", /exec\(`say |spawn\("say"/], ["floor files", /floorPost|floorWatch/], ["a hard-coded artifact id", /8PXVchTiSHjjBpyLeb9iff/]]) t("absent: " + name, re.test(html), false);
+  t("dictation starts straight from the click (nothing awaited first)", /function toggle\(\) \{[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*dict\.start\(\)/.test(html), true);
   console.log(`voice: ${n - fail}/${n} passed`); if (fail) process.exit(1);
 })();

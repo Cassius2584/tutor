@@ -12,19 +12,29 @@ Tutor loads one profile on startup from `~/.config/crew-room/profile.json`. The 
 | `claudePath` | string | empty | Path to the Claude CLI. If empty, auto-detected with `command -v claude` |
 | `workspace` | string | `~/Library/Application Support/crew-room` | Where sessions, the inbox and working folders live. Shared with Crew Room, so the two apps' voices can take turns (`floor/`) |
 | `packs` | string[] | `[]` | Folder paths of subject packs to load before the one shipped in `packs/` |
-| `voice` | object | `{ "provider": "none" }` | Optional spoken voice and push-to-talk (see below). Text only unless `provider` is set. Shared by Crew Room and Tutor |
+| `voice` | object | `{ "provider": "claude" }` | Spoken voice and push-to-talk (see below). Shared by Crew Room and Tutor |
 | `tutor.subject` | string | `maths` | Subject pack Tutor uses |
 | `tutor.studyFolder` | string | empty (asked at first run) | Folder you pick on the first run; notes are found inside it |
-| `tutor.timetable` | `none` \| adapter name | `none` | Optional timetable adapter; off by default |
+| `tutor.artifactUrl` | string | empty (asked on first use of Voice) | The `https://claude.ai/artifact/<id>` link of your own published Tutor artifact; anything else is ignored. The voice window opens it. The first Voice press without it opens the side panel with a field to paste it |
+| `tutor.timetable` | `none` \| adapter name | `none` | Optional timetable adapter; off by default. Picking a study folder that has `timetable/blocks/` switches it to `obsidian-full-calendar` |
 | `tutor.timetableConfig` | object | `{}` | Adapter settings, e.g. blocks and done folders, the done.py command, the revision-plan path. Only used when `tutor.timetable` is `obsidian-full-calendar` |
 
 ## Voice
 
-Voice is an optional add-on. With `provider` `none` (the default, and the same as leaving `voice` out) the apps stay text-only and never start the voice helper. Setup, gcloud, the APIs, billing and the free tiers are in [docs/INSTALL.md](../docs/INSTALL.md#voice-optional); the helper itself is [agent-kit/voice](https://github.com/Cassius2584/agent-kit/tree/main/voice).
+`voice.provider` chooses how Tutor speaks and listens.
+
+| Value | Meaning |
+|---|---|
+| `claude` (default) | Claude's own voices and dictation, shown in a small Chrome voice window that Tutor opens from its Voice button or menu bar item. The window loads your own Tutor artifact, so it needs `tutor.artifactUrl`. No Google account, key or install; needs Chrome. Not available on iPad |
+| `none` | Text only. Nothing is spoken or recorded |
+| `google-chirp` | Advanced: Google Cloud Chirp 3 HD through the agent-kit helper, under your own Google Cloud project. Setup, gcloud, the APIs and billing are in [docs/ADVANCED-VOICE.md](../docs/ADVANCED-VOICE.md) |
+
+The keys below apply to `google-chirp` only, except `voice.browser`, which is for `claude` (the helper itself is [agent-kit/voice](https://github.com/Cassius2584/agent-kit/tree/main/voice)). With `claude` or `none` the apps never start the helper.
 
 | Key | Type | Default | Meaning |
 |---|---|---|---|
-| `voice.provider` | `none` \| `google-chirp` | `none` | `none` is text only. `google-chirp` speaks through the helper with Google Chirp 3 HD, using your own Google Cloud project. No Apple voices, `say` or speech synthesis are used anywhere |
+| `voice.provider` | `claude` \| `google-chirp` \| `none` | `claude` | See the table above. No Apple voices, `say` or speech synthesis are used anywhere |
+| `voice.browser` | string | `Google Chrome` | `claude` provider only: the browser the voice window opens in |
 | `voice.helper` | string | `~/Library/Application Support/agent-kit/voice/helper` | Path to the helper script (from `voice/setup.sh`). If nothing is there, the app stays text-only and says so in its log |
 | `voice.config` | string | `~/Library/Application Support/agent-kit/voice/config.json` | The helper's config file (gcloud configuration, project, STT). Not secrets: no keys go in it |
 | `voice.defaultVoice` | string | empty | The voice for a speaker with no `cast` entry, for example `en-GB-Chirp3-HD-Puck`. Empty means the helper's own default |
