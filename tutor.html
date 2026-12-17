@@ -93,6 +93,9 @@ button:focus-visible, textarea:focus-visible, select:focus-visible, input:focus-
 .inkbar button, .inkbar select { height: 34px; min-width: 34px; padding: 0 11px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-weight: 700; font-size: 0.82rem; font-family: inherit; }
 .inkbar button[aria-pressed="true"], .inkbar button[aria-checked="true"] { border-color: var(--m-blue); box-shadow: inset 0 0 0 1.5px var(--m-blue); }
 .inkbar button:disabled { opacity: 0.4; }
+.inkbar .inkpages { display: inline-flex; gap: 4px; align-items: center; padding-right: 6px; margin-right: 2px; border-right: 1px solid var(--line); }
+.inkbar .inkpages button { position: relative; min-width: 34px; padding: 0 9px; }
+.inkbar .inkpages button.has::after { content: ""; position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--m-blue); }
 .inkbar .inkgo { background: var(--m-blue); border-color: var(--m-blue); color: #fff; }
 .inkbar .sw { width: 34px; padding: 0; display: grid; place-items: center; }
 .inkbar .sw i { width: 18px; height: 18px; border-radius: 50%; display: block; }
@@ -433,6 +436,7 @@ mjx-assistive-mml { position: absolute !important; top: 0; left: 0; clip: rect(1
       <div class="inksplit" id="inksplit" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Drag to resize the board and the writing sheet (double-tap to reset)" title="Drag up for more writing room, down for more board. Double-tap to reset."><i></i></div>
       <div class="inkbar" id="inkbar" data-on="false">
         <div class="inkgrp" id="inktools" role="toolbar" aria-label="Handwriting tools">
+          <div class="inkpages" id="inkpages" role="group" aria-label="Writing pages"><button type="button" data-p="0" aria-pressed="true" title="Page 1">1</button><button type="button" data-p="1" aria-pressed="false" title="Page 2">2</button><button type="button" data-p="2" aria-pressed="false" title="Page 3">3</button></div>
           <button type="button" id="ink-pen" data-t="pen" aria-pressed="true" title="Pen: press harder for a thicker line">Pen</button>
           <button type="button" id="ink-eraser" data-t="eraser" aria-pressed="false" title="Eraser: touch a stroke to remove it">Erase</button>
           <button type="button" class="sw" data-c="ink" aria-checked="true" aria-label="Ink colour"><i style="background:var(--m-ink)"></i></button>
@@ -1780,7 +1784,7 @@ async function renderCard(card, animate) {
   const steps = [];
   if (card.kind === "quiz") { el.classList.add("quiz"); meta.textContent = "Quiz · " + hhmm(card.at); }
   if (card.title) { const h = document.createElement("h3"); h.textContent = String(card.title).slice(0, 140); h.dataset.src = h.textContent; el.append(h); steps.push({ el: h }); }
-  if (card.kind === "ink") { el.classList.add("inkcard"); meta.textContent = "Your handwriting · " + hhmm(card.at); el.append(inkCardCanvas(card)); }
+  if (card.kind === "ink") { el.classList.add("inkcard"); meta.textContent = "Your handwriting" + (card.title ? " · " + card.title : "") + " · " + hhmm(card.at); el.append(inkCardCanvas(card)); }
   for (const it of (Array.isArray(card.items) ? card.items : []).slice(0, 30)) {
     if (it && typeof it.text === "string") { const p = document.createElement("div"); p.className = "bt"; p.dataset.src = it.text.slice(0, 600); await richText(p, it.text); el.append(p); steps.push({ el: p }); }
     else if (it && typeof it.math === "string") {
@@ -2141,12 +2145,24 @@ function inkCardCanvas(card) {
   return c;
 }
 const pad = $("inkpad"), pg = pad.getContext("2d"), wet = $("inkwet"), wg = wet.getContext("2d"), inkWrap = $("inkwrap");
+const INK_PAGES = 3; // sheets of writing: only the ones with ink are sent
+let inkPages = Array.from({ length: INK_PAGES }, () => ({ s: [], u: [], id: null })), inkPage = 0;
 let inkOn = false, inkTool = "pen", inkColour = "ink", inkStrokes = [], inkUndo = [], inkCur = null, inkW = 1, inkHpx = 1, inkDpr = 1;
 let inkPenSeen = false, inkPenDown = false, inkPenAt = 0, inkLastAt = 0, inkSentAt = 0, inkTimer = 0, inkBusy = false, inkCardId = null, inkRaf = 0, inkPred = [], inkRateSaid = false;
 const inkTouches = new Set();
 let inkAuto = false, inkIdle = 4; try { inkAuto = localStorage.getItem("inkAuto") === "on"; inkIdle = Number(localStorage.getItem("inkIdle")) || 4; } catch {}
+// the working page lives in inkStrokes / inkUndo / inkCardId; inkKeep() files it back into inkPages
+const inkKeep = () => { inkPages[inkPage] = { s: inkStrokes, u: inkUndo, id: inkCardId }; };
+const inkAny = () => inkPages.some((p, i) => (i === inkPage ? inkStrokes : p.s).length > 0);
+function inkGo(i) {
+  if (i === inkPage || !(i >= 0 && i < INK_PAGES)) return;
+  if (inkCur) { if (inkCur.type === "touch") inkDropCur(); else inkFinish(); }
+  inkKeep(); inkPage = i; ({ s: inkStrokes, u: inkUndo, id: inkCardId } = inkPages[i]);
+  inkErase.snap = false; inkRedraw(); inkWetDraw(); inkSync();
+}
 function inkSync() {
-  $("ink-undo").disabled = !inkUndo.length; $("ink-clear").disabled = !inkStrokes.length; $("ink-send").disabled = !inkStrokes.length || inkBusy;
+  $("ink-undo").disabled = !inkUndo.length; $("ink-clear").disabled = !inkStrokes.length; $("ink-send").disabled = !inkAny() || inkBusy;
+  for (const b of $("inkpages").children) { const i = +b.dataset.p; b.setAttribute("aria-pressed", i === inkPage); b.classList.toggle("has", i !== inkPage && inkPages[i].s.length > 0); }
   $("ink-idle").hidden = !inkAuto;
 }
 // the writing section is its own sheet under the board: about half the screen, leaving a strip of board above it. Its height is fixed in pixels while there is ink, so writing never stretches when the browser's bars come and go.
@@ -2201,15 +2217,16 @@ function inkWetDraw() {
 }
 const inkWetSoon = () => { if (!inkRaf) inkRaf = requestAnimationFrame(inkWetDraw); };
 new ResizeObserver(inkFit).observe(inkWrap);
-window.addEventListener("resize", () => { if (inkOn && !inkStrokes.length) inkSize(); inkFit(); });
+window.addEventListener("resize", () => { if (inkOn && !inkAny()) inkSize(); inkFit(); });
 function inkSnapshot() { inkUndo.push(inkStrokes.slice()); if (inkUndo.length > 60) inkUndo.shift(); }
-function inkReset() { inkStrokes = []; inkUndo = []; inkCur = null; inkPred = []; inkCardId = null; inkLastAt = inkSentAt = 0; clearTimeout(inkTimer); inkTouches.clear(); if (inkOn) { inkRedraw(); inkWetDraw(); } inkSync(); }
+function inkReset() { inkPages = Array.from({ length: INK_PAGES }, () => ({ s: [], u: [], id: null })); inkPage = 0; inkStrokes = []; inkUndo = []; inkCur = null; inkPred = []; inkCardId = null; inkLastAt = inkSentAt = 0; clearTimeout(inkTimer); inkTouches.clear(); if (inkOn) { inkRedraw(); inkWetDraw(); } inkSync(); }
 function inkSetOn(on) {
   inkOn = on; $("ink-toggle").setAttribute("aria-pressed", on); $("inkbar").dataset.on = on; $("ink-toggle").textContent = on ? "Done writing" : "Write";
   inkWrap.hidden = !on; inkWrap.parentElement.dataset.ink = on ? "on" : "off";
-  if (on) { if (!inkStrokes.length || !inkWrap.style.height) inkSize(); inkFit(); const b = $("board"); b.scrollTop = b.scrollHeight; } else clearTimeout(inkTimer);
+  if (on) { if (!inkAny() || !inkWrap.style.height) inkSize(); inkFit(); const b = $("board"); b.scrollTop = b.scrollHeight; } else clearTimeout(inkTimer);
 }
 $("ink-toggle").onclick = () => inkSetOn(!inkOn);
+for (const b of $("inkpages").children) b.onclick = () => inkGo(+b.dataset.p);
 for (const b of $("inktools").querySelectorAll("[data-t]")) b.onclick = () => { inkTool = b.dataset.t; pad.dataset.tool = inkTool; for (const x of $("inktools").querySelectorAll("[data-t]")) x.setAttribute("aria-pressed", x === b); };
 for (const b of $("inktools").querySelectorAll("[data-c]")) b.onclick = () => { inkColour = b.dataset.c; inkTool = "pen"; pad.dataset.tool = "pen"; for (const x of $("inktools").querySelectorAll("[data-c]")) x.setAttribute("aria-checked", x === b); for (const x of $("inktools").querySelectorAll("[data-t]")) x.setAttribute("aria-pressed", x.dataset.t === "pen"); };
 $("ink-undo").onclick = () => { const prev = inkUndo.pop(); if (!prev) return; inkStrokes = prev; inkRedraw(); inkSync(); };
@@ -2305,31 +2322,55 @@ pad.addEventListener("pointerup", inkEnd); pad.addEventListener("pointercancel",
 for (const t of ["touchstart", "touchmove"]) pad.addEventListener(t, (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
 pad.addEventListener("contextmenu", (e) => e.preventDefault());
 
-async function inkPng(snap) {
-  const W = inkW, H = inkHpx, plan = exportPlan(strokesBBox(snap, W, H), W, H);
-  if (!plan) return null;
-  const c = document.createElement("canvas"); c.width = plan.outW; c.height = plan.outH;
-  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
-  g.setTransform(plan.k, 0, 0, plan.k, -plan.sx * plan.k, -plan.sy * plan.k);
-  inkPaint(g, snap, W, H, (k) => INK_RGB[k] || INK_RGB.ink);
-  return await new Promise((r) => c.toBlob(r, "image/png"));
+async function inkPng(snaps) {
+  const W = inkW, H = inkHpx, parts = [];
+  for (const snap of snaps) {
+    const plan = exportPlan(strokesBBox(snap, W, H), W, H); if (!plan) continue;
+    const c = document.createElement("canvas"); c.width = plan.outW; c.height = plan.outH;
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+    g.setTransform(plan.k, 0, 0, plan.k, -plan.sx * plan.k, -plan.sy * plan.k);
+    inkPaint(g, snap, W, H, (k) => INK_RGB[k] || INK_RGB.ink);
+    parts.push(c);
+  }
+  if (!parts.length) return null;
+  let out = parts[0];
+  if (parts.length > 1) { // several pages: stack them under "Page N" labels, scaled to keep the image a sensible size
+    const lab = 34, gap = 14, w = Math.max(...parts.map((c) => c.width)), h = parts.reduce((t, c) => t + c.height + lab + gap, 0) - gap, k = Math.min(1, 3200 / h);
+    out = document.createElement("canvas"); out.width = Math.round(w * k); out.height = Math.round(h * k);
+    const g = out.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, out.width, out.height); g.scale(k, k);
+    let y = 0;
+    parts.forEach((c, i) => {
+      g.fillStyle = "#5b6770"; g.font = "600 22px system-ui, sans-serif"; g.textBaseline = "top"; g.fillText("Page " + snaps.pageNos[i], 6, y + 4);
+      g.drawImage(c, 0, y + lab); g.strokeStyle = "#c5ccd2"; g.lineWidth = 2; g.strokeRect(1, y + lab, c.width - 2, c.height);
+      y += c.height + lab + gap;
+    });
+  }
+  return await new Promise((r) => out.toBlob(r, "image/png"));
 }
 async function sendInk(auto) {
-  if (inkBusy || !inkStrokes.length) return;
+  if (inkBusy || !inkAny()) return;
   if (!session?.active) { if (!auto) openStart(); return; }
   if (!assets) { log("handwriting can't be uploaded from this view"); return; }
-  inkBusy = true; inkSync();
-  const snap = inkStrokes.slice(), at = Date.now(), sid = session.id;
+  inkBusy = true; inkSync(); inkKeep();
+  const idx = inkPages.map((p, i) => (p.s.length ? i : -1)).filter((i) => i >= 0), snaps = idx.map((i) => inkPages[i].s.slice());
+  snaps.pageNos = idx.map((i) => i + 1);
+  const at = Date.now(), sid = session.id, ar = Math.round((inkW / inkHpx) * 1000) / 1000;
   try {
-    const blob = await inkPng(snap); if (!blob) return;
+    const blob = await inkPng(snaps); if (!blob) return;
     const a = await assets.upload(blob);
-    const strokes = packStrokes(snap, inkW / inkHpx), ar = Math.round((inkW / inkHpx) * 1000) / 1000;
-    if (inkCardId) await db.doc(`sessions/${sid}/cards/${inkCardId}`).update({ strokes, ar }).catch((e) => log("ink card update failed: " + (e.code || e.message)));
-    else { const ref = await db.collection(`sessions/${sid}/cards`).add({ at, kind: "ink", title: "", ar, strokes }).catch((e) => { log("ink card failed: " + (e.code || e.message)); return null; }); inkCardId = ref?.id || null; }
+    for (const [n, i] of idx.entries()) { // one card on the board per page, updated in place while the page is still being written
+      const strokes = packStrokes(snaps[n], inkW / inkHpx), pg = inkPages[i], title = idx.length > 1 || i > 0 ? "Page " + (i + 1) : "";
+      if (pg.id) await db.doc(`sessions/${sid}/cards/${pg.id}`).update({ strokes, ar }).catch((e) => log("ink card update failed: " + (e.code || e.message)));
+      else { const ref = await db.collection(`sessions/${sid}/cards`).add({ at: at + n, kind: "ink", title, ar, strokes }).catch((e) => { log("ink card failed: " + (e.code || e.message)); return null; }); pg.id = ref?.id || null; }
+    }
+    inkCardId = inkPages[inkPage].id;
     const caption = auto ? "" : ta.value.trim(); if (!auto) { ta.value = ""; grow(); }
-    await say(caption || "Here's what I've written.", "ink", { assetId: a.id });
+    await say(caption || (idx.length > 1 ? `Here's what I've written (pages ${idx.map((i) => i + 1).join(", ")}).` : "Here's what I've written."), "ink", { assetId: a.id });
     inkSentAt = at;
-    if (!auto) { inkSnapshot(); inkStrokes = []; inkCardId = null; inkRedraw(); }
+    if (!auto) { // sent: wipe every page (each kept in the undo history) and go back to page 1
+      for (const i of idx) { if (i === inkPage) inkSnapshot(); else { const q = inkPages[i]; q.u.push(q.s); q.s = []; q.id = null; } }
+      inkStrokes = []; inkCardId = null; inkKeep(); inkGo(0); inkRedraw();
+    }
   } catch (err) { log("handwriting upload failed: " + (err.code || err.message)); }
   finally { inkBusy = false; inkSync(); inkArm(); }
 }
