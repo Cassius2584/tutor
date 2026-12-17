@@ -529,8 +529,8 @@ mjx-assistive-mml { position: absolute !important; top: 0; left: 0; clip: rect(1
 
 <div class="voice" id="voiceview" hidden data-s="off">
   <div class="vtop"><div class="ring" aria-hidden="true">√</div><b>Tutor voice</b><button type="button" class="btn ghost" id="v-off" title="Close this window">Turn off</button></div>
-  <div class="line" id="v-line" aria-live="polite">Press Start voice once. Keep this window where you can see it; you can put other windows over it, but don't minimise it.</div>
-  <div class="vbtn"><button type="button" class="btn" id="v-start">Start voice</button><button type="button" class="btn" id="v-talk" hidden title="Talk to your tutor (or press Space). Press again to stop.">Talk (Space)</button></div>
+  <div class="line" id="v-line" aria-live="polite">Press Start voice once. It then floats above your other windows; if it can't, keep this window where you can see it and don't minimise it.</div>
+  <div class="vbtn"><button type="button" class="btn" id="v-start">Start voice</button><button type="button" class="btn" id="v-talk" hidden title="Talk to your tutor (or press Space). Press again to stop.">Talk (Space)</button><button type="button" class="btn ghost" id="v-pop" hidden title="Float this window above everything, including full-screen apps, like a video call">Float</button></div>
 </div>
 <aside class="drawer" id="drawer" hidden aria-label="Session and settings">
   <header><span>Session</span><button class="iconbtn" id="drawer-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
@@ -2842,10 +2842,12 @@ async function talkFinish(step) {
 }
 
 /* ---------- the voice window (#voice): Claude's voice and dictation, in a small browser window ---------- */
-let tts = null, dict = null, cvQueue = [], cvBusy = false, cvStarted = 0, cvListening = false, cvSpeaking = false;
-const cvSay = (t) => { $("v-line").textContent = t; };
-function cvReport() { db?.doc("state/cvoice").set({ at: Date.now(), vis: document.visibilityState, started: cvStarted, listening: cvListening, speaking: cvSpeaking, tts: !!tts, dictation: !!dict }).catch(() => {}); }
-const cvPaint = () => { $("voiceview").dataset.s = cvListening ? "listening" : cvSpeaking ? "speaking" : cvStarted ? "ready" : "off"; };
+// the voice view can live in the page or in a floating window, so look it up in whichever document holds it
+const V = (id) => (cvPip ? cvPip.document : document).getElementById(id);
+let cvPip = null, cvKeyFn = null, tts = null, dict = null, cvQueue = [], cvBusy = false, cvStarted = 0, cvListening = false, cvSpeaking = false;
+const cvSay = (t) => { V("v-line").textContent = t; };
+function cvReport() { db?.doc("state/cvoice").set({ at: Date.now(), vis: document.visibilityState, started: cvStarted, listening: cvListening, speaking: cvSpeaking, tts: !!tts, dictation: !!dict, floating: !!cvPip }).catch(() => {}); }
+const cvPaint = () => { V("voiceview").dataset.s = cvListening ? "listening" : cvSpeaking ? "speaking" : cvStarted ? "ready" : "off"; };
 function cvMuteNow() { try { tts?.stop(); } catch {} cvQueue = []; }
 function cvOnChat(m) {
   if (!cvStarted) return;
@@ -2865,19 +2867,38 @@ async function cvNext() {
   cvSpeaking = false; cvPaint(); cvReport();
   cvBusy = false; cvNext();
 }
+// float the voice window above everything (full-screen apps included) in a Chrome Document Picture-in-Picture window, the way a video call does. Needs a click or key press; if the browser or the page's permissions don't allow it, the corner window stays as it is.
+async function cvPop() {
+  if (cvPip) { cvPip.close(); return; }
+  if (!("documentPictureInPicture" in window)) { cvSay("This browser can't float the window. It stays in the corner."); return; }
+  try {
+    const w = await window.documentPictureInPicture.requestWindow({ width: CV_W, height: CV_H });
+    const st = w.document.createElement("style");
+    st.textContent = [...document.styleSheets].map((sh) => { try { return [...sh.cssRules].map((r) => r.cssText).join("\n"); } catch { return ""; } }).join("\n");
+    w.document.head.append(st);
+    if (document.documentElement.dataset.theme) w.document.documentElement.dataset.theme = document.documentElement.dataset.theme;
+    w.document.body.style.margin = "0"; w.document.body.style.background = getComputedStyle(document.body).backgroundColor || "";
+    const view = V("voiceview"); w.document.body.append(view); cvPip = w;
+    if (cvKeyFn) w.document.addEventListener("keydown", cvKeyFn);
+    V("v-pop").textContent = "Dock"; cvReport();
+    w.addEventListener("pagehide", () => { cvPip = null; document.body.append(view); V("v-pop").textContent = "Float"; cvReport(); });
+  } catch (e) { cvSay("Couldn't float the window (" + ((e && (e.name || e.message)) || "unknown") + "). It stays in the corner."); }
+}
 async function startVoiceView() {
   role = "voice";
-  document.body.style.background = "var(--bg)"; $("app").hidden = true; $("drawer").hidden = true; $("voiceview").hidden = false;
+  document.body.style.background = "var(--bg)"; $("app").hidden = true; $("drawer").hidden = true; V("voiceview").hidden = false;
   [tts, dict] = await Promise.all([cap("tts"), cap("dictation")]);
   if (!tts) cvSay("Claude's voice isn't offered in this window. Open this page in Chrome, signed in to claude.ai.");
-  $("v-start").onclick = () => {
+  V("v-start").onclick = () => {
     if (!tts) { cvSay("Claude's voice isn't offered in this window. Open this page in Chrome, signed in to claude.ai."); return; }
     tts.speak("Voice is on.", { voice: voiceSettings.voice || undefined }).catch(() => {});
-    cvStarted = Date.now(); $("v-start").hidden = true; $("v-talk").hidden = !dict; cvPaint();
+    cvStarted = Date.now(); V("v-start").hidden = true; V("v-talk").hidden = !dict; V("v-pop").hidden = !("documentPictureInPicture" in window); cvPaint();
+    if ("documentPictureInPicture" in window) cvPop(); // the Start click is the gesture it needs
     cvSay(dict ? "Ready. Press Talk (or Space) to answer by voice." : "Ready to speak. Dictation isn't offered here, so type your answers in the Tutor window.");
     cvReport(); if (dict) cvDictation();
   };
-  $("v-off").onclick = () => { try { tts?.stop(); } catch {} db?.collection("requests").add({ kind: "voice-off", at: Date.now() }).catch(() => {}); cvSay("Closing…"); };
+  V("v-pop").onclick = () => cvPop();
+  V("v-off").onclick = () => { try { tts?.stop(); } catch {} db?.collection("requests").add({ kind: "voice-off", at: Date.now() }).catch(() => {}); cvSay("Closing…"); };
   db.doc("state/preview").onSnapshot((s) => { const d = s.data(); if (d && cvStarted && d.at > cvStarted && Date.now() - d.at < 15000) { cvMuteNow(); cvQueue.push({ id: "", say: d.text || SAMPLES[0], preview: true, rate: d.rate, voice: d.voice }); cvNext(); } }, () => {});
   cvReport(); setInterval(cvReport, 4000); document.addEventListener("visibilitychange", cvReport);
 }
@@ -2887,7 +2908,7 @@ function cvDictation() {
   dict.onFinal(({ text }) => { buf += (buf ? " " : "") + text; partial = ""; });
   dict.onState(({ state, reason }) => {
     const was = cvListening; cvListening = state === "listening"; why = reason || "";
-    cvPaint(); $("v-talk").textContent = cvListening ? "Stop (Space)" : "Talk (Space)"; if (cvListening) cvSay("Listening…");
+    cvPaint(); V("v-talk").textContent = cvListening ? "Stop (Space)" : "Talk (Space)"; if (cvListening) cvSay("Listening…");
     cvReport(); if (was && state === "idle") setTimeout(finish, 1200);
   });
   function finish() {
@@ -2903,8 +2924,9 @@ function cvDictation() {
     buf = ""; partial = ""; finished = false; cvMuteNow();
     dict.start().catch((e) => { finished = true; cvSay("Couldn't listen: " + (e && (e.code || e.message) || "unknown") + (e && e.code === "not_granted" ? ". Allow the microphone for Claude, then press Talk again." : "")); });
   }
-  $("v-talk").onclick = toggle;
-  document.addEventListener("keydown", (e) => { if (e.repeat || e.code !== "Space" || e.target.closest?.("button") && e.target.id !== "v-talk") return; e.preventDefault(); toggle(); });
+  V("v-talk").onclick = toggle;
+  cvKeyFn = (e) => { if (e.repeat || e.code !== "Space" || e.target.closest?.("button") && e.target.id !== "v-talk") return; e.preventDefault(); toggle(); };
+  document.addEventListener("keydown", cvKeyFn);
 }
 
 /* =========================================================================
