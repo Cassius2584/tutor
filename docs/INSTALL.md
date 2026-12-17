@@ -1,15 +1,44 @@
 # Install
 
-TODO outline:
+Pre-release. These steps are what the code expects; I have followed them on one Mac only.
 
-1. Prerequisites: Node 18+, Claude Code CLI installed and logged in
-2. Clone the repo (and, until agent-kit is public, clone [agent-kit](https://github.com/Cassius2584/agent-kit) next to it)
-3. Publish `tutor.html` as your own artifact, or open it locally
-4. Install as a Mac app
-5. First run: create `~/.config/crew-room/profile.json` (see [shared/profile.md](../shared/profile.md)) and pick your study folder
-6. Choose a subject pack (see [packs/README.md](../packs/README.md))
-7. Troubleshooting
-8. Optional: voice (see [Voice](#voice-optional) below)
+## 1. Prerequisites
+
+- A Mac with the Claude desktop app, able to publish artifacts and install one as a Mac app.
+- [Claude Code](https://claude.com/claude-code) installed and signed in (`claude` on your path, or set `claudePath` in the profile). Tutor starts it for you: Sonnet or Opus for the tutor, Haiku for the Librarian.
+- Node 18+ if you want to run the tests or rebuild.
+
+## 2. Get the code
+
+```bash
+git clone https://github.com/Cassius2584/tutor.git
+cd tutor
+```
+
+To run `npm test` or `npm run embed`, clone [agent-kit](https://github.com/Cassius2584/agent-kit) next to it (`../agent-kit`, at the tag in `kit.lock`); `tutor.html` itself needs nothing else.
+
+## 3. Publish and install
+
+Publish `tutor.html` as your own Claude artifact (ask Claude in the desktop app to publish the file), open it, and install it as a Mac app from the artifact's menu. It asks for the `full-access`, `menu-bar` and `shortcuts` permissions (declared in the manifest at the top of the file). Read what `full-access` means in the [README](../README.md#privacy-and-safety) first.
+
+## 4. Profile and first session
+
+On first run Tutor creates `~/.config/crew-room/profile.json` (spec: [shared/profile.md](../shared/profile.md)); it is shared with Crew Room. Set at least `name`. Start a session: Tutor asks for your study folder with a folder picker and saves it as `tutor.studyFolder`. With an empty folder you can still have free chats.
+
+## 5. Subject pack and notes
+
+The shipped maths pack works with an empty folder. To have it read your notes, see [packs/README.md](../packs/README.md) and, if you use claude-uni-workspace, [UNI-WORKSPACE.md](UNI-WORKSPACE.md).
+
+## 6. iPad
+
+Open the same artifact on the iPad while the Mac app is running. See [IPAD.md](IPAD.md); this is untested on a real iPad.
+
+## 7. Troubleshooting
+
+- *Status says "Mac offline":* the Mac app is not running or its heartbeat is stale (over 15 s).
+- *Nothing starts / "claude couldn't start":* check `claude` runs in a normal terminal, or set `claudePath`. The in-app log (menu, Log) shows the error.
+- *A pack was ignored:* a missing prompt or bad path is logged and the built-in maths pack is used.
+- *`npm test` fails the kit check:* your `../agent-kit` is at a different version from `kit.lock`. Check out the tag in `kit.lock`, or run `npm run embed`.
 
 ## Voice (optional)
 
