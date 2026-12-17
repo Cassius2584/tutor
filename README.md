@@ -58,6 +58,17 @@ Tutor treats an iPad as a second screen and writing tablet. The tutoring itself 
 | **Tested** | Used daily by the author on a real iPad with an Apple Pencil in the Claude app. The palm-rejection decision, pressure mapping, stroke simplifying/packing and crop logic are also unit tested (`tests/ink.test.js`), and the layout was checked in desktop Chrome with a touch viewport of 1180 x 820 and synthetic pen events |
 | **Not checked** | One iPad and Pencil only (the author's); iPad Safari rather than the Claude app; no measured pen sample rate or latency |
 
+## What it remembers
+
+Sessions leave a record that the next one uses.
+
+- **Weak spots.** After each marked question, and once at the end of a flashcard quiz, the tutor logs the question, the score, a one-line note and every point where marks were lost, with the percentage scored on it. The app writes this into the module's `practice.md` (an Attempts table and a Weak spots table with next-review dates).
+- **Planning from them.** When the tutor sets a session's goals it checks `practice.md` for weak spots that are due. The weak spots session starts from the due ones, and the start sheet shows how many are due.
+- **Sessions.** Each session is saved as a note under `tutor/` with a summary, plus a log line in `MODULE.md`, and stays in Past sessions to reopen.
+- **Timetable.** If your study folder has timetable blocks, a block starts the matching session type, and the tutor marks the block done when its work is finished.
+
+Limits: it only logs if the module has a `practice.md` (otherwise the activity log says the result was not logged). Records are per module, with no profile across modules. It tracks weak spots and scores, not a separate list of strong areas. Only questions the tutor marks are logged, not free explanation. Tutor does not edit your timetable or plan weeks; for that use the `create-study-timetable` skill in claude-uni-workspace.
+
 ## Subject packs
 
 A pack is a folder: `pack.json` (name, session types, where things are in your notes, timing) and `prompts/*.md` (the tutor's system prompt and one brief per session type). The core app knows nothing about any one subject; `packs/maths/` is the only pack that ships, and it is inside `tutor.html`. For another subject, copy it and change the prompts. To make your own, copy it or build on it with `"extends": "maths"` and change only what differs. Format, placeholders and an example are in [packs/README.md](packs/README.md) and [packs/maths/README.md](packs/maths/README.md). `npm test` checks every shipped placeholder is one the app fills in and that the pack holds nothing personal.
