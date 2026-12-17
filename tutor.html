@@ -541,7 +541,7 @@ mjx-assistive-mml { position: absolute !important; top: 0; left: 0; clip: rect(1
 <div class="voice" id="voiceview" hidden data-s="off">
   <div class="vtop"><div class="ring" aria-hidden="true">√</div><b>Tutor voice</b><button type="button" class="btn ghost" id="v-off" title="Close this window">Turn off</button></div>
   <div class="line" id="v-line" aria-live="polite">Press Start voice once. Keep this window where you can see it; other windows can cover it, but don't minimise it.</div>
-  <div class="vbtn"><button type="button" class="btn" id="v-start">Start voice</button><button type="button" class="btn" id="v-talk" hidden title="Talk to your tutor (or press Space). Press again to stop.">Talk (Space)</button></div>
+  <div class="vbtn"><button type="button" class="btn" id="v-start">Start voice</button><button type="button" class="btn" id="v-talk" hidden title="Talk to your tutor: press this, tap fn twice, or press Control+Option+M. Do the same again to stop.">Talk (fn fn)</button></div>
 </div>
 <aside class="drawer" id="drawer" hidden aria-label="Session and settings">
   <header><span>Session</span><button class="iconbtn" id="drawer-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
@@ -1070,12 +1070,12 @@ function parseProfile(text, home = "") {
   return { profile, warnings };
 }
 // ---- voice: the profile's voice section, who speaks in which voice, and the Tutor's spoken side as a function of a voice client ----
-// provider "claude" (Claude's own voice, in a small voice window) is the default; "google-chirp" is the advanced helper; "none" is text only; lines are optional and empty by default (the public repo has no line text)
+// provider "none" (text only) is the default; "google-chirp" is the helper for real voice; "claude" opens Claude's own voice in a small voice window (experimental). A Tutor page open in Chrome shows Claude's voice itself unless google-chirp is on; lines are optional and empty by default (the public repo has no line text)
 function normVoice(raw) {
   const v = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {}, c = v.cast && typeof v.cast === "object" && !Array.isArray(v.cast) ? v.cast : {}, l = v.lines && typeof v.lines === "object" && !Array.isArray(v.lines) ? v.lines : {};
   const one = (x, n) => strOf(x).replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").slice(0, n);
   const cast = {}; for (const [k, x] of Object.entries(c).slice(0, 40)) { const key = one(k, 30).toLowerCase(), name = one(x, 80); if (key && name) cast[key] = name; }
-  return { provider: v.provider === "google-chirp" ? "google-chirp" : v.provider === "none" ? "none" : "claude", browser: one(v.browser, 40), helper: one(v.helper, 400), config: one(v.config, 400), defaultVoice: one(v.defaultVoice, 80), cast, lines: { sessionStart: one(l.sessionStart, 300), sessionEnd: one(l.sessionEnd, 300) } };
+  return { provider: v.provider === "google-chirp" ? "google-chirp" : v.provider === "claude" ? "claude" : "none", browser: one(v.browser, 40), helper: one(v.helper, 400), config: one(v.config, 400), defaultVoice: one(v.defaultVoice, 80), cast, lines: { sessionStart: one(l.sessionStart, 300), sessionEnd: one(l.sessionEnd, 300) } };
 }
 const castVoice = (voice, who = "tutor") => ((voice && voice.cast) || {})[String(who).toLowerCase()] || (voice && voice.defaultVoice) || "";
 const sessionLine = (voice, which) => { const l = voice && voice.lines && voice.lines[which === "end" ? "sessionEnd" : "sessionStart"]; return typeof l === "string" ? l.trim() : ""; };
@@ -2448,7 +2448,7 @@ function renderVoicePick() {
   const on = voiceState && Date.now() - voiceState.at < 15000 && voiceState.available;
   const claudeVoice = (voiceState?.provider || (role === "engine" ? PROFILE.voice.provider : "")) === "claude";
   if (claudeVoice) { $("voice-note").textContent = cvLive() ? (cvState.started ? "The voice window is on: replies are spoken in Claude's voice. Press Talk in it to answer by voice. Keep it where you can see it." : "The voice window is open. Press Start voice in it once.") : (role === "engine" && !PROFILE.tutor.artifactUrl ? "Paste the link to your published Tutor artifact below, then open the voice window." : "Voice is off. Open the voice window to hear the tutor in Claude's own voice (no account or setup; needs Chrome). Typing always works."); return; }
-  $("voice-note").textContent = on ? "Samples and replies play on your Mac, in the voice set in your profile (voice.cast.tutor)." : voiceState && Date.now() - voiceState.at < 15000 ? "Voice is off: " + (voiceState.reason || "") : "Voice is an optional add-on and is off here. See docs/INSTALL.md to turn it on. Typing always works.";
+  $("voice-note").textContent = on ? "Samples and replies play on your Mac, in the voice set in your profile (voice.cast.tutor)." : voiceState && Date.now() - voiceState.at < 15000 ? "Voice is off: " + (voiceState.reason || "") : "Voice is off here (typing always works). Open this Tutor page in Chrome for Claude's voice, or set up Google Cloud voice: see docs/INSTALL.md.";
 }
 let sampleN = 0;
 function saveVoice(patch, sample) {
@@ -2830,7 +2830,7 @@ function renderCv() {
 const cvToggleAny = () => (role === "engine" ? cvHooks.toggle?.() : db?.collection("requests").add({ kind: cvLive() ? "voice-off" : "voice-on", at: Date.now() }).catch(() => {}));
 // push-to-talk: a toggle (press to start, press again to stop). Starting stops the tutor's speech (the helper does it); what was heard is sent as if typed.
 async function talkToggle() {
-  if (PROFILE.voice.provider === "claude") { log("To talk, press Talk in the voice window (or Space there)."); cvHooks.front?.(); return; }
+  if (PROFILE.voice.provider === "claude") { log("To talk, press Talk in the voice window, or tap fn twice while it is focused."); cvHooks.front?.(); return; }
   if (!vc) return;
   const step = (ev) => { const r = talkStep(talkS, ev); talkS = r.s; return r.do; };
   const act = step("press");
@@ -2897,7 +2897,7 @@ function cvWire(docked) {
     if (!tts) { cvSay(noVoice); return; }
     tts.speak("Voice is on.", { voice: voiceSettings.voice || undefined }).catch(() => {});
     cvStarted = Date.now(); $("v-start").hidden = true; $("v-talk").hidden = !dict; $("v-off").hidden = false; cvPaint();
-    cvSay(dict ? "Ready. Press Talk (or Space) to answer by voice." : "Ready to speak. Dictation isn't offered here, so type your answers.");
+    cvSay(dict ? "Ready. Press Talk or tap fn twice to answer by voice." : "Ready to speak. Dictation isn't offered here, so type your answers.");
     cvReport(); if (dict && !cvWire.dictating) { cvWire.dictating = true; cvDictation(); }
   };
   $("v-off").onclick = () => {
@@ -2923,9 +2923,10 @@ async function cvDockInit() {
   cvDockReady = true; cvDockCheck();
 }
 function cvDockCheck() {
-  if (!cvDockReady || cvActive || voiceState?.provider !== "claude") return;
+  if (!cvDockReady || cvActive || !voiceState || voiceState.provider === "google-chirp") return; // google-chirp speaks already: never two voices
   const v = $("voiceview"); $("vdock").append(v); $("vdock").hidden = false; v.hidden = false; v.classList.add("docked");
-  $("v-off").textContent = "Stop"; $("v-line").textContent = "Claude's voice: press Start voice and the tutor talks and listens from here.";
+  $("v-off").textContent = "Stop"; $("v-line").textContent = "Claude's voice: press Start voice, then Talk or tap fn twice to answer.";
+  $("hint").replaceChildren(...hintKeys([["fn", "fn"], "talk"], [["Return"], "send"], [["Shift", "Return"], "new line"]));
   cvWire(true);
 }
 function cvDictation() {
@@ -2934,7 +2935,7 @@ function cvDictation() {
   dict.onFinal(({ text }) => { buf += (buf ? " " : "") + text; partial = ""; });
   dict.onState(({ state, reason }) => {
     const was = cvListening; cvListening = state === "listening"; why = reason || "";
-    cvPaint(); $("v-talk").textContent = cvListening ? "Stop (Space)" : "Talk (Space)"; if (cvListening) cvSay("Listening…");
+    cvPaint(); $("v-talk").textContent = cvListening ? "Stop (fn fn)" : "Talk (fn fn)"; if (cvListening) cvSay("Listening…");
     cvReport(); if (was && state === "idle") setTimeout(finish, 1200);
   });
   function finish() {
@@ -2951,7 +2952,12 @@ function cvDictation() {
     dict.start().catch((e) => { finished = true; cvSay("Couldn't listen: " + (e && (e.code || e.message) || "unknown") + (e && e.code === "not_granted" ? ". Allow the microphone for Claude, then press Talk again." : "")); });
   }
   $("v-talk").onclick = toggle;
-  document.addEventListener("keydown", (e) => { if (e.repeat || e.code !== "Space" || e.target.closest?.("button") && e.target.id !== "v-talk") return; e.preventDefault(); toggle(); });
+  let lastFn = 0; // tap fn twice to talk (a double tap within half a second); Control+Option+M does the same. Space is not used: it is for typing.
+  document.addEventListener("keydown", (e) => {
+    if (e.repeat) return;
+    if (e.key === "Fn" || e.key === "Globe" || e.code === "Fn" || e.code === "Globe") { const now = Date.now(); if (now - lastFn < 500) { lastFn = 0; e.preventDefault(); toggle(); } else lastFn = now; return; }
+    if (e.ctrlKey && e.altKey && e.code === "KeyM") { e.preventDefault(); toggle(); }
+  });
 }
 
 /* =========================================================================
@@ -3655,7 +3661,7 @@ async function runEngine() {
   await loadPack();
   for (const d of [`${WS}/tutor`, `${WS}/librarian`, INBOX]) await desktop.fs.mkdir(d, { recursive: true }).catch(() => {});
   $("mac-ctl").hidden = false;
-  $("hint").replaceChildren(...hintKeys([["Control", "Option", "M"], "talk"], [["Control", "Option", "T"], "type"], [["Control", "Option", "S"], "share my window"], [["Return"], "send"], [["Shift", "Return"], "new line"]));
+  $("hint").replaceChildren(...hintKeys(...(PROFILE.voice.provider === "google-chirp" ? [[["Control", "Option", "M"], "talk"]] : PROFILE.voice.provider === "claude" ? [[["fn", "fn"], "talk (in the voice window)"]] : []), [["Control", "Option", "T"], "type"], [["Control", "Option", "S"], "share my window"], [["Return"], "send"], [["Shift", "Return"], "new line"]));
   await loadModules();
   await loadBlocks().catch((e) => log("couldn't read the timetable: " + e.message));
   await publishPack();

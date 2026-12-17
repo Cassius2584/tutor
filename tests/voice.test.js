@@ -9,11 +9,11 @@ const t = (name, got, want) => { n++; const ok = JSON.stringify(got) === JSON.st
 
 // ---- profile: text only by default, and no line text anywhere by default
 const def = P.parseProfile("", "/Users/x").profile.voice;
-t("default voice section: Claude's voice", def, { provider: "claude", browser: "", helper: "", config: "", defaultVoice: "", cast: {}, lines: { sessionStart: "", sessionEnd: "" } });
-t("unknown provider falls back to the default", P.parseProfile('{"voice":{"provider":"say"}}', "").profile.voice.provider, "claude");
-t("garbage voice falls back to the default", P.parseProfile('{"voice":"x"}', "").profile.voice.provider, "claude");
+t("default voice section: text only", def, { provider: "none", browser: "", helper: "", config: "", defaultVoice: "", cast: {}, lines: { sessionStart: "", sessionEnd: "" } });
+t("unknown provider falls back to the default", P.parseProfile('{"voice":{"provider":"say"}}', "").profile.voice.provider, "none");
+t("garbage voice falls back to the default", P.parseProfile('{"voice":"x"}', "").profile.voice.provider, "none");
+t("claude is opt-in", P.parseProfile('{"voice":{"provider":"claude"}}', "").profile.voice.provider, "claude");
 t("tutor.voiceProvider overrides voice.provider for Tutor only", [P.parseProfile('{"voice":{"provider":"google-chirp"},"tutor":{"voiceProvider":"claude"}}', "").profile.voice.provider, P.parseProfile('{"voice":{"provider":"google-chirp"},"tutor":{"voiceProvider":"bogus"}}', "").profile.voice.provider], ["claude", "google-chirp"]);
-t("none is still text only", P.parseProfile('{"voice":{"provider":"none"}}', "").profile.voice.provider, "none");
 t("artifact link: only a claude.ai artifact link is kept", [P.parseProfile('{"tutor":{"artifactUrl":"https://claude.ai/artifact/AbCd1234xyz"}}', "").profile.tutor.artifactUrl, P.parseProfile('{"tutor":{"artifactUrl":"https://evil.example/artifact/AbCd1234xyz"}}', "").profile.tutor.artifactUrl], ["https://claude.ai/artifact/AbCd1234xyz", ""]);
 const pv = P.parseProfile(JSON.stringify({ voice: { provider: "google-chirp", helper: "~/h", defaultVoice: "en-GB-Chirp3-HD-Puck", cast: { Tutor: "en-GB-Chirp3-HD-Sulafat", atlas: "x" }, lines: { sessionStart: "placeholder start", sessionEnd: "placeholder end" } } }), "").profile.voice;
 t("chirp profile", [pv.provider, pv.cast.tutor, pv.lines], ["google-chirp", "en-GB-Chirp3-HD-Sulafat", { sessionStart: "placeholder start", sessionEnd: "placeholder end" }]);
@@ -57,8 +57,8 @@ const fakeClient = () => { const calls = []; const ok = (op) => (...a) => { call
   t("heard text is sent as the student's message", /await say\(text, "mac-voice"\)/.test(html), true);
   t("the helper is started by the engine", /startVoice\(\)\.catch/.test(html), true);
   t("embedded from agent-kit", /\/\*KIT:voiceclient:BEGIN from agent-kit core\/voiceclient\.js/.test(html), true);
-  for (const [name, re] of [["Claude voice window page", /id="voiceview"/], ["opens and closes it", /async function cvOpen/], ["speaks with Claude's tts", /await tts\.speak\(/], ["listens with Claude's dictation", /dict\.start\(\)/], ["Voice button", /id="voicewin"/], ["menu bar item", /Voice window \(Claude's voice\)/], ["voice picker", /id="cv-voice"/], ["rate_limited is retried", /async function cvSpeak[\s\S]*e\.code !== "rate_limited"/], ["voice pinned in the Tutor page", /id="vdock"/ ], ["pinned only where Claude's voice is offered", /if \(!tts\) return; \/\/ not offered here/]]) t("present: " + name, re.test(html), true);
-  for (const [name, re] of [["speechSynthesis", /speechSynthesis/], ["picture-in-picture", /documentPictureInPicture/], ["say command", /exec\(`say |spawn\("say"/], ["floor files", /floorPost|floorWatch/], ["a hard-coded artifact id", /8PXVchTiSHjjBpyLeb9iff/]]) t("absent: " + name, re.test(html), false);
+  for (const [name, re] of [["Claude voice window page", /id="voiceview"/], ["opens and closes it", /async function cvOpen/], ["speaks with Claude's tts", /await tts\.speak\(/], ["listens with Claude's dictation", /dict\.start\(\)/], ["Voice button", /id="voicewin"/], ["menu bar item", /Voice window \(Claude's voice\)/], ["voice picker", /id="cv-voice"/], ["double fn to talk", /e\.key === "Fn"[\s\S]*now - lastFn < 500/], ["Control+Option+M in the strip", /e\.ctrlKey && e\.altKey && e\.code === "KeyM"\) \{ e\.preventDefault\(\); toggle/], ["fn fn shown on the Talk button", /Talk \(fn fn\)/], ["not when google-chirp is on", /voiceState\.provider === "google-chirp"\) return;/], ["rate_limited is retried", /async function cvSpeak[\s\S]*e\.code !== "rate_limited"/], ["voice pinned in the Tutor page", /id="vdock"/ ], ["pinned only where Claude's voice is offered", /if \(!tts\) return; \/\/ not offered here/]]) t("present: " + name, re.test(html), true);
+  for (const [name, re] of [["speechSynthesis", /speechSynthesis/], ["picture-in-picture", /documentPictureInPicture/], ["Space to talk", /e\.code !== "Space"/], ["say command", /exec\(`say |spawn\("say"/], ["floor files", /floorPost|floorWatch/], ["a hard-coded artifact id", /8PXVchTiSHjjBpyLeb9iff/]]) t("absent: " + name, re.test(html), false);
   t("dictation starts straight from the click (nothing awaited first)", /function toggle\(\) \{[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*dict\.start\(\)/.test(html), true);
   console.log(`voice: ${n - fail}/${n} passed`); if (fail) process.exit(1);
 })();

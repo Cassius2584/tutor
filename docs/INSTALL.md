@@ -8,7 +8,7 @@ If you use [claude-uni-workspace](https://github.com/Cassius2584/claude-uni-work
 
 - A Mac with the Claude desktop app, able to publish artifacts and install one as a Mac app.
 - [Claude Code](https://claude.com/claude-code) installed and signed in (`claude` on your path, or set `claudePath` in the profile). Tutor starts it for you: Sonnet or Opus for the tutor, Haiku for the Librarian.
-- Chrome, for the voice window (step 7). Without it Tutor still works as text and handwriting.
+- Chrome, only if you want Claude's experimental voice (step 7). Without it Tutor still works as text and handwriting.
 - Your course materials: lecture slides, PDFs, handouts, your own notes, problem sheets, past papers.
 - Node 18+ only if you want to run the tests or rebuild.
 
@@ -78,28 +78,32 @@ On first run Tutor creates `~/.config/crew-room/profile.json` (spec: [shared/pro
     "artifactUrl": "https://claude.ai/...your own Tutor artifact link...",
     "timetable": "none"
   },
-  "voice": { "provider": "claude" }
+  "voice": { "provider": "none" }
 }
 ```
 
-`tutor.artifactUrl` must be a `https://claude.ai/artifact/<id>` link; anything else is ignored. The first time you press Voice without it, the side panel opens with a field to paste the link and a Save button. Tutor asks for the study folder at your first session; the side panel's "Notes and timetable" section has a Choose study folder button.
+`tutor.artifactUrl` must be a `https://claude.ai/artifact/<id>` link; anything else is ignored. It is only needed for the corner voice window (step 7); the first Voice press without it opens the side panel with a field to paste the link and a Save button. Tutor asks for the study folder at your first session; the side panel's "Notes and timetable" section has a Choose study folder button.
 
 ## 6. Choose your study folder
 
 Start a session. Tutor shows a folder picker; choose the study folder from step 4 (or use Choose study folder in the side panel's "Notes and timetable" section). It is saved as `tutor.studyFolder`, and each folder inside it is offered as a topic. With an empty folder you can still have free chats. If the folder is a claude-uni-workspace vault, Tutor reads topics from `projects/`, turns on the timetable adapter when `timetable/blocks/` exists (logged) and shows "Linked to your vault" on the start sheet.
 
-## 7. Turn on voice
+## 7. Voice (optional)
 
-Press **Voice** in the app (next to Mute) or use "Voice window (Claude's voice)" in the menu bar item. Tutor opens a small Chrome window in the bottom-left corner of the main screen at your artifact link. Claude's voices and dictation work only in a normal browser tab of claude.ai, not inside an installed-app window, which is why the window exists. I have checked that the window opens, replies are spoken, Talk and Space start dictation and closing works, using fakes in a browser and real Chrome window placement. I have not yet checked real Claude speech and dictation in that window.
+Tutor works without voice. There are three tiers; the full description is in the [README](../README.md#voice).
 
-- Sign in to claude.ai in that Chrome if it asks, and allow the microphone when Chrome asks.
-- **Pinned in the page (best with a full-screen board):** open your Tutor artifact's link in Chrome while the installed app is running. When Claude's voice is offered there, the voice sits in a slim strip above the message box, always visible with the board, so there is no separate window. Press **Start voice** once; **Talk** (or Space) answers by voice and **Stop** turns it off. The installed app keeps running the tutor in the background. Safari and the iPad do not offer Claude's voice, so they show no strip.
-- Leave the window open and not minimised. It can sit behind other windows; I have not confirmed it keeps working when fully covered. Keep it where you can see it, and if it stops, bring it forward.
-- Talk with the window's **Talk** button, or Space while the window is focused.
-- Close it with Voice again, the menu bar item or the window's **Turn off** button. The browser defaults to Google Chrome; `voice.browser` changes it. Set `voice.provider` to `none` for text only.
-- Not available on iPad.
+**No voice (default).** `voice.provider` is `none`. Nothing to do.
 
-Advanced: [your own voice provider](ADVANCED-VOICE.md) (Google Cloud).
+**Google Chirp: the recommended route for real voice.** Needs a Google Cloud project with billing enabled, gcloud and the agent-kit helper; within the free tier it costs nothing, but billing must be on. Follow [ADVANCED-VOICE.md](ADVANCED-VOICE.md), then set `voice.provider` to `google-chirp`. Push-to-talk is ⌃⌥M.
+
+**Claude's voice: experimental.** No setup beyond Claude.
+
+1. With the installed app running, open your Tutor artifact's link in Chrome (or in the Claude desktop app's main window).
+2. When Claude's voice is offered there, a voice strip appears above the message box. It shows whenever the voice provider is `none` or `claude`, and not with `google-chirp`. Sign in to claude.ai in that Chrome if asked and allow the microphone.
+3. Press **Start voice**. Answer with the **Talk** button, by tapping **fn** twice, or with Control+Option+M. Control+Option+M is the dependable key: I have not confirmed Chrome passes fn to the page, and macOS can use double-fn for its own Dictation or emoji picker (change that setting if it clashes). **Stop** turns it off.
+4. It is Claude's own platform feature, so it can rate-limit (Tutor retries a line a few times), it needs the page open and visible, and it is not offered on iPad or in Safari. Space no longer toggles Talk.
+
+*Corner window instead.* To have the voice outside the browser, set `voice.provider` (or `tutor.voiceProvider`, which overrides it for Tutor only) to `claude` and `tutor.artifactUrl` to your artifact's link. The **Voice** button next to Mute, or "Voice window (Claude's voice)" in the menu bar item, opens a small Chrome window in the bottom-left corner of the main screen. Keep it open and visible; I have not confirmed it keeps working when fully covered. The **Turn off** button, the Voice button or the menu item closes it, and `voice.browser` changes the browser. I have checked the placement in real Chrome and the rest with fakes, not yet real Claude speech and dictation in it.
 
 ## 8. iPad
 
@@ -111,6 +115,6 @@ Open the same artifact on the iPad while the Mac app is running. See [IPAD.md](I
 - *Nothing starts / "claude couldn't start":* check `claude` runs in a normal terminal, or set `claudePath`. The in-app log (menu, Log) shows the error.
 - *No topics on the start sheet:* the study folder has no module folders in it, or you picked a folder one level too deep. A claude-uni-workspace vault (a `projects/` folder plus `timetable/blocks/` or `projects/DEADLINES.md`) is recognised automatically; pick the vault root (see [UNI-WORKSPACE.md](UNI-WORKSPACE.md)).
 - *The Results button is missing for a topic:* the topic has no `chapters/` folder, or its notes lack the `> [!def]` and `> [!thm]` cards.
-- *The voice window did nothing or stopped:* check `tutor.artifactUrl` is your own artifact's link, you are signed in to claude.ai in Chrome, and the window is open and visible. If it still fails, set `voice.provider` to `none`.
+- *No voice strip, or Claude's voice stopped:* the page has to be open and visible in Chrome, you have to be signed in to claude.ai, and the provider must be `none` or `claude` (not `google-chirp`). It can also be rate-limited; wait and press Start voice again. For the corner window, check `tutor.artifactUrl` is your own artifact's link. Typing always works.
 - *A pack was ignored:* a missing prompt or bad path is logged and the built-in maths pack is used.
 - *`npm test` fails the kit check:* your `../agent-kit` is at a different version from `kit.lock`. Check out the tag in `kit.lock`, or run `npm run embed`.

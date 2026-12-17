@@ -34,20 +34,21 @@ Press **Write** to open a ruled sheet under the board. Up to three pages. Stroke
 
 ## Voice
 
-The default voice is Claude's own: Tutor speaks with Claude's voices and listens with Claude's dictation. No Google account, key or install is needed beyond Chrome on the Mac.
+Three tiers. Tutor works fully without voice; you can add either of the others.
 
-Claude's voice and dictation are not offered inside an installed-app window, only in a normal browser tab of claude.ai. So Tutor opens a **voice window**: a small Chrome window in the corner of the screen that loads your own published Tutor artifact. Turn it on and off with the **Voice** button in the app (next to Mute) or the "Voice window (Claude's voice)" menu bar item; either one opens or closes the window, and the window has a **Turn off** button too. It opens in the bottom-left corner of the main screen. I have tested the placement in real Chrome and the rest with fakes in a browser, not yet real Claude speech or dictation in that window.
+1. **No voice (the default).** `voice.provider` is `none`. Everything works with typing, photos and handwriting.
+2. **Google Chirp: the recommended route for real voice.** Real spoken replies in the Mac app, plus push-to-talk (⌃⌥M). It needs a Google Cloud project with billing enabled, the gcloud CLI and the agent-kit helper. Usage within Google's free tier costs nothing, but billing has to be switched on. Setup is in [docs/ADVANCED-VOICE.md](docs/ADVANCED-VOICE.md); set `voice.provider` to `google-chirp`.
+3. **Claude's voice: experimental, in a browser tab.** No setup and no account beyond Claude. Open your Tutor artifact's link in Chrome (or in the main window of the Claude desktop app) while the installed app is running. When Claude's voice is offered there, a voice strip appears above the message box. It appears whenever the voice provider is `none` or `claude`, and not with `google-chirp`, so two voices never speak at once. Press **Start voice**. To answer by voice press **Talk** or tap the **fn key twice**; **Stop** turns it off. Control+Option+M also works in the strip and is the dependable key. Double-fn works while that page is focused, but macOS can use double-fn for its own Dictation or emoji picker, so change that setting if it clashes. I have not confirmed that Chrome delivers the fn key to the page.
 
-- **Pinned in the page (best with a full-screen board):** open your Tutor artifact's link in Chrome while the installed app is running. When Claude's voice is offered there, the voice sits in a slim strip above the message box, always visible with the board, so there is no separate window. Press **Start voice** once; **Talk** (or Space) answers by voice and **Stop** turns it off. The installed app keeps running the tutor in the background. Safari and the iPad do not offer Claude's voice, so they show no strip.
-- Leave the window open and not minimised. It can sit behind other windows, but I have not confirmed that it keeps working when it is fully covered. Keep it where you can see it, and if it stops, bring it forward.
-- To talk, press the window's **Talk** button, or Space while the window is focused. Typing in the app always works.
-- Tutor needs the link to your artifact (`tutor.artifactUrl` in the profile, a `https://claude.ai/artifact/<id>` link). The first time you press Voice without it, the side panel opens with a field to paste it and a Save button. `voice.browser` changes the browser (default "Google Chrome").
-- Not available on iPad: Claude's voice is not offered there. The iPad is a writing and second screen.
-- `voice.provider` in the profile is `claude` (default), `none` (text only) or `google-chirp` (see [docs/ADVANCED-VOICE.md](docs/ADVANCED-VOICE.md)).
+   It is experimental because it is Claude's own platform feature: it can rate-limit (Tutor retries a line a few times), it needs the page open and visible, and it is not offered on iPad or in Safari. Typing in the app always works.
+
+   If you would rather have the voice outside the browser, the installed app can open a small voice window in the corner of the screen at your artifact link. Opt in with `voice.provider` or `tutor.voiceProvider` set to `claude` and `tutor.artifactUrl` (a `https://claude.ai/artifact/<id>` link; the first Voice press without it opens the side panel with a field to paste it). The **Voice** button next to Mute and the "Voice window (Claude's voice)" menu bar item open and close it; keep it where you can see it. `voice.browser` changes the browser (default "Google Chrome").
+
+`tutor.voiceProvider` overrides `voice.provider` for Tutor only, which helps when the profile is shared with Crew Room. Voice is not available on iPad, which is a writing and second screen. Space no longer toggles Talk.
 
 ## iPad and Apple Pencil
 
-Tutor treats an iPad as a second screen and writing tablet. The tutoring itself (the Claude CLI, your notes, the voice window) runs on the Mac and the page on the iPad talks to it through the artifact's shared storage. Details, with the code each claim comes from, are in [docs/IPAD.md](docs/IPAD.md). The short version:
+Tutor treats an iPad as a second screen and writing tablet. The tutoring itself (the Claude CLI, your notes, the voice) runs on the Mac and the page on the iPad talks to it through the artifact's shared storage. Details, with the code each claim comes from, are in [docs/IPAD.md](docs/IPAD.md). The short version:
 
 | | |
 |---|---|
@@ -75,15 +76,15 @@ Tutor reads a study folder with one folder per module or course: `MODULE.md`, `c
 
 ## Install
 
-Needs a Mac with the Claude desktop app, the [Claude Code](https://claude.com/claude-code) CLI installed and signed in, Chrome (for the voice window) and Node 18+ for the tests and build scripts. Full steps are in [docs/INSTALL.md](docs/INSTALL.md). In outline: publish `tutor.html` as your own Claude artifact, install it as a Mac app from the artifact menu (it asks for `full-access`, `menu-bar` and `shortcuts`), have Claude convert your course materials into Markdown in a study folder, create the profile, choose the folder on the first session, turn on Voice. Without the Mac app the page still opens but cannot run the tutor: it shows "Mac offline".
+Needs a Mac with the Claude desktop app, the [Claude Code](https://claude.com/claude-code) CLI installed and signed in, optionally Chrome (for Claude's experimental voice) and Node 18+ for the tests and build scripts. Full steps are in [docs/INSTALL.md](docs/INSTALL.md). In outline: publish `tutor.html` as your own Claude artifact, install it as a Mac app from the artifact menu (it asks for `full-access`, `menu-bar` and `shortcuts`), have Claude convert your course materials into Markdown in a study folder, create the profile, choose the folder on the first session, optionally turn on a voice (see [Voice](#voice)). Without the Mac app the page still opens but cannot run the tutor: it shows "Mac offline".
 
 ## Privacy and safety
 
 - **Your notes stay on your Mac** except what the tutor reads into a Claude request. The Tutor agent has read-only tools (`Read`, `Grep`, `Glob`) on your study folder and its own inbox. The app itself (not the model) writes the session note and log line. Claude Code's permission mode is `default`.
 - **A second agent, the Librarian** (Haiku) also has `WebSearch` and `WebFetch`, so a question you ask it can reach the web.
 - **Everything you type, photograph or write goes to Claude** through your own Claude Code login, under your account's terms. Board cards, chat, ink strokes and uploaded images are stored in the artifact's storage (which is what lets an iPad see the session); that is on Anthropic's side, not purely local.
-- **Voice.** With the default Claude voice, the text Tutor speaks is spoken through Claude's platform, and what you say is transcribed by Claude's dictation. With `voice.provider` set to `none`, nothing is spoken or recorded. Google Cloud is involved only if you turn on the advanced option in [docs/ADVANCED-VOICE.md](docs/ADVANCED-VOICE.md), in which case speech and recordings go to Google Cloud Text-to-Speech and Speech-to-Text under your own project. The page loads the Figtree/Bricolage/JetBrains Mono fonts from Google Fonts and MathJax from cdnjs when it opens.
-- **`full-access` is a broad permission:** the app can run processes and read files on your Mac (it starts the Claude CLI, opens the voice window in Chrome and, to turn Spotify/Music down while the tutor speaks, `osascript`). Read `tutor.html` before you publish it.
+- **Voice.** With the default (`none`) nothing is spoken or recorded. With Claude's experimental voice, the text Tutor speaks is spoken through Claude's platform and what you say is transcribed by Claude's dictation. With Google Chirp, speech and recordings go to Google Cloud Text-to-Speech and Speech-to-Text under your own project (see [docs/ADVANCED-VOICE.md](docs/ADVANCED-VOICE.md)); Google Cloud is not involved otherwise. The page loads the Figtree/Bricolage/JetBrains Mono fonts from Google Fonts and MathJax from cdnjs when it opens.
+- **`full-access` is a broad permission:** the app can run processes and read files on your Mac (it starts the Claude CLI, the Google voice helper if you turn it on, can open a voice window in Chrome and, to turn Spotify/Music down while the tutor speaks, `osascript`). Read `tutor.html` before you publish it.
 - The profile (`~/.config/crew-room/profile.json`) is outside the repo and git-ignored.
 
 ## Tests
@@ -99,7 +100,8 @@ Runs seven suites in Node, no browser: ink logic, timetable block parsing and se
 - Apple Pencil and iPad of any kind (see above).
 - Any subject other than maths. The pack mechanism is tested; no other pack exists, so other subjects get the same tutor with maths-flavoured prompts until someone writes a pack.
 - Anyone else's study folder. The layout was built around one student's Obsidian vault and is configurable, but it is tested only against the shipped defaults. Converting slides and PDFs into the expected Markdown with Claude, as described in the install guide, is a path I have not run end to end with someone else's materials.
-- The Claude voice window: whether it keeps working when it is fully covered by other windows.
+- Claude's voice: real Claude speech and dictation in the voice strip and in the corner window, the fn-fn shortcut (whether Chrome delivers fn to the page), the strip in the Claude desktop app's main window, the rate-limit retry, and whether the corner window keeps working when fully covered.
+- Google Chirp with real audio (the helper is not covered by the test suite).
 - Whether it teaches well. The prompts encode ideas about retrieval practice and hints; I have not measured learning.
 - Windows, Linux and Intel Macs (voice ducking and the desktop app features are macOS-specific).
 

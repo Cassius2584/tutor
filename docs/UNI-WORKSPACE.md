@@ -34,4 +34,4 @@ What the public workspace creates: `projects/<CODE>-<name>/MODULE.md`, `lectures
 
 ## Shared profile
 
-Tutor reads `~/.config/crew-room/profile.json`, the same file as Crew Room; the workspace does not use it. Tutor's keys are `tutor.subject`, `tutor.studyFolder`, `tutor.artifactUrl`, `tutor.timetable`, `tutor.timetableConfig`, plus `name`, `about`, `locale`, `packs`, `voice`. See [shared/profile.md](../shared/profile.md).
+Tutor reads `~/.config/crew-room/profile.json`, the same file as Crew Room; the workspace does not use it. Tutor's keys are `tutor.subject`, `tutor.studyFolder`, `tutor.artifactUrl`, `tutor.voiceProvider` (overrides `voice.provider` for Tutor only; the default is `none`, no voice), `tutor.timetable`, `tutor.timetableConfig`, plus `name`, `about`, `locale`, `packs`, `voice`. See [shared/profile.md](../shared/profile.md).

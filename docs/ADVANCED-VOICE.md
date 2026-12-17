@@ -1,8 +1,8 @@
-# Advanced voice: Google Cloud (Chirp 3 HD)
+# Voice: Google Cloud (Chirp 3 HD)
 
-This is Cassius's own setup. It needs a Google Cloud project with billing enabled, and most people should use the default Claude voice instead.
+This is the recommended route for real voice in the Mac app. It needs a Google Cloud project with billing enabled (usage within the free tier costs nothing, but billing has to be on), gcloud and the agent-kit helper. It is the author's own setup. If you don't want that, Tutor works without voice, and Claude's experimental voice needs no setup (see the [README](../README.md#voice)).
 
-With `voice.provider` set to `google-chirp`, Tutor starts a helper process and speaks and listens in the Tutor window itself; no voice window is opened.
+With `voice.provider` set to `google-chirp`, Tutor starts a helper process and speaks and listens in the Tutor window itself. The Claude voice strip is not shown, so two voices never speak at once.
 
 ## 1. Set up the helper
 
@@ -36,7 +36,7 @@ Add a `voice` section to `~/.config/crew-room/profile.json` (the keys are in [sh
 
 ## 3. Using it
 
-- **Talk:** use the **Talk** button next to Send, or press **⌃⌥M** (this global shortcut is for this option only; the default Claude voice has its own Talk button in the voice window) (a toggle: press to start, press again to stop). Starting to talk stops the tutor at once (barge-in). What was heard is sent to the tutor as if you had typed it. Typing always works.
+- **Talk:** use the **Talk** button next to Send, or press **⌃⌥M** (this global shortcut works with this option and also in the Claude voice strip) (a toggle: press to start, press again to stop). Starting to talk stops the tutor at once (barge-in). What was heard is sent to the tutor as if you had typed it. Typing always works.
 - **Speaking:** the tutor's replies play from the helper in the Tutor voice (`voice.cast.tutor`). When Tutor is the window you are using, it tells the helper (`focus tutor`) so its speech takes priority over Crew Room's.
 - **Optional spoken lines:** `voice.lines.sessionStart` and `voice.lines.sessionEnd` are spoken when a Tutor session starts and ends. They are off by default; there is no built-in wording.
 
