@@ -180,5 +180,21 @@ t("guard refuses an empty read", M.editGuard("", "## Log\n- b\n"), "the file rea
 t("guard refuses gutting", !!M.editGuard(big, "\n\n## Log\n- b\n"), true);
 t("guard allows a small edit", M.editGuard("| a | 1 |\n| b | — |", "| a | 1 |\n| b | 2 |"), null);
 t("guard refuses empty output", M.editGuard(big, "  "), "the new text is empty");
+// pack-defined block keywords come first; the maths rules stay as the default after them
+{
+  const R = readPack("physics"), mm = M.mergePackSources(maths, R), pb = M.buildPack(mm.raw, mm.prompts);
+  M.applyPack(pb.pack);
+  t("blockModes: lab report / write-up / practical", ["Lab report write-up", "Lab write-up: pendulum", "Practical 3 notes"].map(M.modeOf), ["lab", "lab", "lab"]);
+  t("blockModes: first match wins over the default rules", [M.modeOf("Problem sheet 2"), M.modeOf("Derive the wave equation")], ["practice", "derive"]);
+  t("blockModes: case-insensitive", M.modeOf("LAB REPORT"), "lab");
+  t("blockModes: maths defaults still apply after the pack's list", [M.modeOf("Ch3 notes 1"), M.modeOf("Flashcards: Ch2"), M.modeOf("Reading: Ch3")], ["learn", "flashcards", "open"]);
+  const only = M.buildPack({ ...maths.raw, blockModes: [{ match: "^essay", mode: "learn" }, { match: "^reading", mode: "review" }, { match: "(", mode: "learn" }] }, maths.prompts);
+  M.applyPack(only.pack);
+  t("blockModes: essay and reading blocks", [M.modeOf("Essay plan"), M.modeOf("Reading: Ch3"), M.modeOf("Mark paper"), only.warnings.length], ["learn", "review", "mark", 1]);
+  t("blockModes: a mode the pack has disabled falls back to open", (M.applyPack(M.buildPack({ ...maths.raw, blockModes: [{ match: "^essay", mode: "learn" }] }, maths.prompts).pack), M.MODE_ORDER.splice(M.MODE_ORDER.indexOf("learn"), 1), M.modeEnabled(M.modeOf("Essay plan"))), "open");
+  M.applyPack(built.pack);
+  t("blockModes: none means the default rules only", [M.modeOf("Essay plan"), M.modeOf("Ch3 notes 1")], ["open", "learn"]);
+}
+
 console.log(fail ? `${n - fail}/${n} passed, ${fail} failed` : `${n}/${n} passed`);
 process.exit(fail ? 1 : 0);

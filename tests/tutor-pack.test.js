@@ -122,5 +122,27 @@ const { readPacks, embedded, line } = require("../scripts/embed-pack.js");
 t("embedded packs are up to date", embedded(html).text === line(readPacks()), true);
 t("packs/README.md and packs/maths/README.md exist", [fs.existsSync(path.join(root, "packs", "README.md")), fs.existsSync(path.join(root, "packs", "maths", "README.md"))], [true, true]);
 
+// blockModes and ui: validated, merged through extends
+const bm = P.buildPack({ ...src.raw, blockModes: [{ match: "^essay", mode: "learn" }, { match: "(", mode: "learn" }, { match: "x", mode: "nope" }, { match: "y" }, "junk"] }, src.prompts);
+t("blockModes: valid kept, bad regex / unknown mode / junk dropped with warnings", [bm.pack.blockModes, bm.warnings.length], [[{ match: "^essay", mode: "learn" }], 4]);
+t("blockModes: a disabled mode is refused", P.buildPack({ ...src.raw, modes: src.raw.modes.map((m) => (m.id === "exam" ? { ...m, enabled: false } : m)), blockModes: [{ match: "paper", mode: "exam" }] }, src.prompts).pack.blockModes, []);
+t("blockModes: none by default", B.pack.blockModes, []);
+const ex = P.mergePackSources(src, { raw: { extends: "maths", name: "X", blockModes: [{ match: "^lab", mode: "learn" }], ui: { emptyText: "Hi" } }, prompts: {} });
+t("extends: blockModes ahead of the base's, ui key by key", [ex.raw.blockModes.length, ex.raw.blockModes[0].match, ex.raw.ui.emptyText, ex.raw.ui.messagePlaceholder === src.raw.ui.messagePlaceholder], [1, "^lab", "Hi", true]);
+t("ui: maths values kept", [B.pack.ui.messagePlaceholder, B.pack.ui.emptyText === src.raw.ui.emptyText], [src.raw.ui.messagePlaceholder, true]);
+const uiNeutral = P.buildPack({ ...src.raw, ui: undefined }, src.prompts).pack.ui;
+t("ui: neutral defaults when omitted", [uiNeutral.messagePlaceholder, /maths/i.test(uiNeutral.emptyText)], ["Type to your tutor", false]);
+const uiBad = P.buildPack({ ...src.raw, ui: { messagePlaceholder: 5, emptyText: "x".repeat(400), other: "y" } }, src.prompts);
+t("ui: non-strings and over-long text fall back, unknown keys ignored", [uiBad.pack.ui.messagePlaceholder, uiBad.pack.ui.emptyText === uiNeutral.emptyText, "other" in uiBad.pack.ui, uiBad.warnings.length], ["Type to your tutor", true, false, 2]);
+t("summary carries ui", P.packSummary(B.pack, { kind: "none" }).ui.messagePlaceholder, B.pack.ui.messagePlaceholder);
+
+// the example physics pack (not built into the app) builds on maths
+const phys = readDir("physics"), PB = (() => { const m = P.mergePackSources(src, phys); return P.buildPack(m.raw, m.prompts); })();
+t("physics example builds cleanly", [!!PB.pack, PB.warnings], [true, []]);
+t("physics example: names, ui, modes", [PB.pack.subject, PB.pack.topicWord, PB.pack.ui.messagePlaceholder.includes("$F = ma$"), PB.pack.modes.find((m) => m.id === "proofs").enabled, PB.pack.modes.find((m) => m.id === "lab").enabled, PB.pack.modes.find((m) => m.id === "derive").label], ["physics", "course", true, false, true, "Derivations and limits"]);
+t("physics example: blockModes and prompt overrides", [PB.pack.blockModes.length, PB.pack.prompts["mode-lab"].startsWith("LAB REPORT"), PB.pack.prompts["mode-derive"].includes("dimensions"), PB.pack.prompts.tutor === src.prompts.tutor], [3, true, true, true]);
+t("physics example holds nothing personal", Object.entries({ ...phys.prompts, "pack.json": JSON.stringify(phys.raw) }).filter(([, v]) => PERSONAL.test(v)).map(([k]) => k), []);
+t("physics example is not embedded, maths is", [Object.keys(readPacks()), fs.existsSync(path.join(root, "packs", "physics", "README.md"))], [["maths"], true]);
+
 console.log(`${n - fail}/${n} passed`);
 if (fail) process.exit(1);

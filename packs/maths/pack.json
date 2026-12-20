@@ -3,6 +3,10 @@
   "subject": "maths",
   "version": 1,
   "topicWord": "module",
+  "ui": {
+    "messagePlaceholder": "Type to your tutor. Maths in dollars, like $x^2 \\equiv a$",
+    "emptyText": "Start a session and your tutor writes up here as it goes. Send a photo of your working and it'll mark it."
+  },
   "modes": [
     { "id": "open", "label": "Open session", "blurb": "Ask anything; the tutor picks the approach.", "model": "", "enabled": true },
     { "id": "learn", "label": "Notes: learn new results", "blurb": "Unpack each result, then a closed-book recall check on paper.", "model": "sonnet", "enabled": true },

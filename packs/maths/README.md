@@ -1,6 +1,6 @@
 # Maths pack
 
-The only subject pack Tutor ships with. It teaches maths at university level: proofs, derivations, problem sheets, timed papers and recall drills. It assumes nothing about who you are or how your notes are organised, so a fresh install works with an empty study folder. See [packs/README.md](../README.md) for the full pack format.
+The only subject pack built into Tutor. It teaches maths at university level: proofs, derivations, problem sheets, timed papers and recall drills. It assumes nothing about who you are or how your notes are organised, so a fresh install works with an empty study folder. See [packs/README.md](../README.md) for the full pack format.
 
 ## What is in it
 

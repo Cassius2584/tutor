@@ -1,0 +1,20 @@
+{
+  "extends": "maths",
+  "name": "Physics",
+  "subject": "physics",
+  "topicWord": "course",
+  "ui": {
+    "messagePlaceholder": "Type to your tutor. Write equations in dollars, like $F = ma$",
+    "emptyText": "Start a session and your tutor talks it through and sketches on the board. Send a photo of your working and it'll mark it."
+  },
+  "modes": [
+    { "id": "proofs", "enabled": false },
+    { "id": "derive", "label": "Derivations and limits", "blurb": "Starting principles, a derivation from memory, then units and limiting cases." },
+    { "id": "lab", "label": "Lab report", "blurb": "Plan, check and critique a lab report: uncertainties, units, conclusions.", "model": "opus", "enabled": true }
+  ],
+  "blockModes": [
+    { "match": "lab (report|write-?up)|practical", "mode": "lab" },
+    { "match": "problem (sheet|set)|^problems?\\b", "mode": "practice" },
+    { "match": "\\bderivations?\\b|\\bderive\\b", "mode": "derive" }
+  ]
+}

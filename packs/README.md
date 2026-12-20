@@ -1,6 +1,6 @@
 # Packs
 
-A pack tells Tutor what it is teaching: the prompts, the session types and where your notes live. The core app knows nothing about any one subject, so Tutor works for any subject that has a pack. `packs/maths/` is the only pack that ships with the app; [its README](maths/README.md) explains how to make your own.
+A pack tells Tutor what it is teaching: the prompts, the session types and where your notes live. The core app knows nothing about any one subject, so Tutor works for any subject that has a pack. `packs/maths/` is the only pack built into the app; [its README](maths/README.md) explains how to make your own, and [`packs/physics/`](physics/README.md) is a short example of one built on it (a folder to copy, not built in).
 
 ## Which pack loads
 
@@ -17,7 +17,7 @@ Tutor reads `~/.config/crew-room/profile.json` (spec in [shared/profile.md](../s
 | `tutor.timetable` | `none` (default) or `obsidian-full-calendar` |
 | `tutor.timetableConfig` | Optional overrides for the timetable paths (see below) |
 
-If no folder in `packs` has a matching pack, the copy inside `tutor.html` is used. That copy is generated from `packs/` by `node scripts/embed-pack.js` (run it after editing a shipped pack; `npm test` fails if it is stale).
+If no folder in `packs` has a matching pack, the copy inside `tutor.html` is used (only `maths` is built in, so another subject needs its folder in `packs`, or the app falls back to maths). That copy is generated from `packs/maths` by `node scripts/embed-pack.js` (run it after editing it; `npm test` fails if it is stale). Other folders under `packs/` are examples and are not embedded.
 
 ## Pack format
 
@@ -44,8 +44,10 @@ my-pack/
 | `studyLayout` | Where things are, relative to one topic folder (see below) |
 | `defaultPerMark`, `perMark` | Minutes per mark in timed papers: a default, and a map from topic code to minutes |
 | `variants[]` | `{ "mode", "prompt", "when": { "code": ["AB1"], "folderMatch": "^AB" } }`: use another prompt file for a mode when the topic matches. The first match wins; a variant with no `when` never applies |
+| `blockModes[]` | Which session type a timetable block runs as: `{ "match": "lab (report\|write-?up)", "mode": "lab" }`. `match` is a regular expression, tested case-insensitively against the block's task text (the part of the title after the topic code). The first match wins and the list is checked before the built-in maths rules, which still apply to anything it doesn't match. An invalid regular expression, or a mode that doesn't exist or is disabled, is ignored with a warning |
+| `ui` | Words in the app: `messagePlaceholder` (the hint in the message box) and `emptyText` (shown on the empty board before a session). Strings of at most 300 characters; anything omitted gets a neutral default |
 | `timetable` | Per-adapter path defaults (see below) |
-| `extends` | The id of another pack to build on. Your `pack.json` fields override the base's (modes by id, `studyLayout` and `perMark` key by key, `variants` ahead of the base's) and your prompt files replace the base's by name |
+| `extends` | The id of another pack to build on. Your `pack.json` fields override the base's (modes by id, `studyLayout` and `perMark` key by key, `variants` and `blockModes` ahead of the base's, `ui` key by key) and your prompt files replace the base's by name |
 
 ### studyLayout
 

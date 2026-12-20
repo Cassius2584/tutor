@@ -2,7 +2,7 @@
 
 A one-to-one tutor that talks, writes on a hand-drawn whiteboard, and reads your handwriting. You work on paper or in a Write sheet (pencil, finger or mouse); Tutor sends the page to Claude, which marks it against your own course materials and carries on.
 
-It is one HTML file (`tutor.html`) that runs as a Claude artifact app on a Mac, uses your own [Claude Code](https://claude.com/claude-code) login for the tutoring, and can be used from an iPad as a second screen. Teaching behaviour lives in **subject packs** (prompts plus a small JSON file), so it works for any subject. Maths is the pack that ships; other subjects need a pack of their own (see [Subject packs](#subject-packs)). It is for any student who has course materials to hand over: lecture slides, PDFs, handouts, notes, past papers. Claude converts them into Markdown files in a study folder, and Tutor reads that folder.
+It is one HTML file (`tutor.html`) that runs as a Claude artifact app on a Mac, uses your own [Claude Code](https://claude.com/claude-code) login for the tutoring, and can be used from an iPad as a second screen. Teaching behaviour lives in **subject packs** (prompts plus a small JSON file), so it works for any subject. Maths is the pack built in; other subjects need a pack of their own, which is prompt files rather than code changes (see [Subject packs](#subject-packs)). It is for any student who has course materials to hand over: lecture slides, PDFs, handouts, notes, past papers. Claude converts them into Markdown files in a study folder, and Tutor reads that folder.
 
 **Status: pre-release (0.0.0).** Its author uses it daily on a Mac, and on an iPad with an Apple Pencil through the Claude app. Nothing here is a claim about learning outcomes: I have not measured any. See [What is untested](#what-is-untested).
 
@@ -71,7 +71,7 @@ Limits: it only logs if the module has a `practice.md` (otherwise the activity l
 
 ## Subject packs
 
-A pack is a folder: `pack.json` (name, session types, where things are in your notes, timing) and `prompts/*.md` (the tutor's system prompt and one brief per session type). The core app knows nothing about any one subject; `packs/maths/` is the only pack that ships, and it is inside `tutor.html`. For another subject, copy it and change the prompts. To make your own, copy it or build on it with `"extends": "maths"` and change only what differs. Format, placeholders and an example are in [packs/README.md](packs/README.md) and [packs/maths/README.md](packs/maths/README.md). `npm test` checks every shipped placeholder is one the app fills in and that the pack holds nothing personal.
+A pack is a folder: `pack.json` (name, session types, where things are in your notes, timing) and `prompts/*.md` (the tutor's system prompt and one brief per session type). The core app knows nothing about any one subject; `packs/maths/` is the only pack built into `tutor.html`. Another subject needs a pack of prompt files, not code changes: [`packs/physics/`](packs/physics/README.md) is a short example you can copy. To make your own, copy it or build on it with `"extends": "maths"` and change only what differs. Format, placeholders and an example are in [packs/README.md](packs/README.md) and [packs/maths/README.md](packs/maths/README.md). `npm test` checks every shipped placeholder is one the app fills in and that the pack holds nothing personal.
 
 ## Your notes, and claude-uni-workspace
 
@@ -109,7 +109,7 @@ Runs seven suites in Node, no browser: ink logic, timetable block parsing and se
 ## What is untested
 
 - Other iPads and Pencils, iPad Safari, and the points listed under "Not checked" above. The author's own iPad and Pencil in the Claude app are used daily.
-- Any subject other than maths. The pack mechanism is tested; no other pack exists, so other subjects get the same tutor with maths-flavoured prompts until someone writes a pack.
+- Any subject other than maths is only lightly covered. The pack mechanism is tested and [`packs/physics/`](packs/physics/README.md) is a small example, but there is no fully written non-maths pack: other subjects get the maths prompts with your changes on top until someone writes one.
 - Anyone else's study folder. The layout was built around one student's Obsidian vault and is configurable, but it is tested only against the shipped defaults. Converting slides and PDFs into the expected Markdown with Claude, as described in the install guide, is a path I have not run end to end with someone else's materials.
 - Claude's voice: real Claude speech and dictation in the voice strip and in the corner window, the fn-fn shortcut (whether Chrome delivers fn to the page), the strip in the Claude desktop app's main window, the rate-limit retry, and whether the corner window keeps working when fully covered.
 - Google Chirp with real audio (the helper is not covered by the test suite).
