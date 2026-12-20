@@ -87,7 +87,7 @@ Tutor reads a study folder with one folder per module or course: `MODULE.md`, `c
 
 ## Install
 
-Needs a Mac with the Claude desktop app, the [Claude Code](https://claude.com/claude-code) CLI installed and signed in, optionally Chrome (for Claude's experimental voice) and Node 18+ for the tests and build scripts. Full steps are in [docs/INSTALL.md](docs/INSTALL.md). In outline: publish `tutor.html` as your own Claude artifact, install it as a Mac app from the artifact menu (it asks for `full-access`, `menu-bar` and `shortcuts`), have Claude convert your course materials into Markdown in a study folder, create the profile, choose the folder on the first session, optionally turn on a voice (see [Voice](#voice)). Without the Mac app the page still opens but cannot run the tutor: it shows "Mac offline".
+Needs a Mac with the Claude desktop app, the [Claude Code](https://claude.com/claude-code) CLI installed and signed in, optionally Chrome (for Claude's experimental voice) and Node 18+ for the tests and build scripts. Full steps are in [docs/INSTALL.md](docs/INSTALL.md), or open Claude Code in a clone of this repo and say "set up the tutor": the repo's `first-run` skill guides you through them. In outline: publish `tutor.html` as your own Claude artifact, install it as a Mac app from the artifact menu (it asks for `full-access`, `menu-bar` and `shortcuts`), have Claude convert your course materials into Markdown in a study folder, create the profile, choose the folder on the first session, optionally turn on a voice (see [Voice](#voice)). Without the Mac app the page still opens but cannot run the tutor: it shows "Mac offline".
 
 ## Privacy and safety
 

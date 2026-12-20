@@ -1,0 +1,32 @@
+// Tests for the first-run skill and CLAUDE.md: valid front matter, and every relative link (and #section) they use exists. Run: node tests/skill.test.js
+const fs = require("fs"), path = require("path");
+const root = path.join(__dirname, "..");
+let fail = 0, n = 0;
+const t = (name, got, want) => { n++; if (JSON.stringify(got) !== JSON.stringify(want)) { fail++; console.log("FAIL", name, "got", JSON.stringify(got), "want", JSON.stringify(want)); } };
+const slug = (h) => h.toLowerCase().replace(/[^\w\s-]/g, "").trim().replace(/\s/g, "-");
+const anchors = (file) => new Set([...fs.readFileSync(file, "utf8").matchAll(/^#{1,6}\s+(.+)$/gm)].map((m) => slug(m[1])));
+function links(file) {
+  const bad = [];
+  for (const m of fs.readFileSync(file, "utf8").matchAll(/\]\(([^)\s]+)\)/g)) {
+    const href = m[1]; if (/^(https?:|mailto:)/.test(href)) continue;
+    const [rel, frag] = href.split("#"), target = rel ? path.resolve(path.dirname(file), rel) : file;
+    let target2 = target; if (fs.existsSync(target) && fs.statSync(target).isDirectory()) target2 = path.join(target, "README.md");
+    if (!fs.existsSync(target2)) { bad.push(href + " (missing file)"); continue; }
+    if (frag && !anchors(target2).has(frag)) bad.push(href + " (missing section)");
+  }
+  return bad;
+}
+const skill = path.join(root, ".claude", "skills", "first-run", "SKILL.md"), text = fs.readFileSync(skill, "utf8");
+const fm = /^---\n([\s\S]*?)\n---\n/.exec(text);
+t("skill has front matter", !!fm, true);
+const field = (k) => ((fm && new RegExp("^" + k + ":\\s*(.+)$", "m").exec(fm[1])) || [])[1] || "";
+t("skill name matches its folder", field("name"), "first-run");
+t("skill description is substantial and says when to use it", [field("description").length > 80, /use when/i.test(field("description"))], [true, true]);
+t("skill name doesn't clash with the workspace's setup-tutor", field("name") !== "setup-tutor", true);
+t("skill links all resolve", links(skill), []);
+t("CLAUDE.md links all resolve", links(path.join(root, "CLAUDE.md")), []);
+t("CLAUDE.md names the skill", /first-run/.test(fs.readFileSync(path.join(root, "CLAUDE.md"), "utf8")), true);
+t("skill points at the INSTALL.md conversion section rather than copying the card format", [/INSTALL\.md#4-convert-your-materials-to-markdown/.test(text), /\[!thm\]/.test(text)], [true, false]);
+t("INSTALL.md and README mention the route", [/first-run/.test(fs.readFileSync(path.join(root, "docs", "INSTALL.md"), "utf8")), /first-run|set up Tutor/i.test(fs.readFileSync(path.join(root, "README.md"), "utf8"))], [true, true]);
+console.log(fail ? `${n - fail}/${n} passed, ${fail} failed` : `${n}/${n} passed`);
+process.exit(fail ? 1 : 0);

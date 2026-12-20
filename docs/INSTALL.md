@@ -2,6 +2,8 @@
 
 Pre-release. These steps are what the code expects; I have followed them on one Mac only. The route is the same for any subject: get your course materials into Markdown files in one folder, then point Tutor at it.
 
+The quickest route: open Claude Code in your clone of this repo and say "set up the tutor" or just "hello". The repo's `first-run` skill (`.claude/skills/first-run/`) walks you through the steps below and waits where you need to click something. The numbered steps are the manual route and the reference it follows.
+
 If you use [claude-uni-workspace](https://github.com/Cassius2584/claude-uni-workspace), its `setup-tutor` skill does steps 3 to 6 for you: open a Claude Code session in the workspace and say "set up the tutor". See [UNI-WORKSPACE.md](UNI-WORKSPACE.md).
 
 ## 1. Prerequisites
