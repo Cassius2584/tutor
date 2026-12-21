@@ -2,7 +2,7 @@
 
 ## The easy way: set it up by chatting with Claude
 
-You don't need a terminal or any coding. This is the same route as the [README's quick setup](../README.md#quick-setup).
+This is the same route as the [README's quick setup](../README.md#quick-setup).
 
 1. **Install the [Claude desktop app](https://claude.com/download)** (Mac) and sign in with the account you use for Claude Code.
 2. **Open the Code tab** (any folder is fine) and paste:

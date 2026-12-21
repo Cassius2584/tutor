@@ -10,7 +10,7 @@ It is one HTML file (`tutor.html`) that runs as a Claude artifact app on a Mac, 
 
 ## Quick setup
 
-No terminal and no coding: you do everything by chatting with Claude in the desktop app. It takes about 15 minutes, plus a few minutes per course to turn your notes into something Tutor can read. Tutor needs a Mac; an iPad is optional.
+You set Tutor up by chatting with Claude in the desktop app. It takes about 15 minutes, plus a few minutes per course to turn your notes into something Tutor can read. Tutor needs a Mac; an iPad is optional.
 
 1. **Install the [Claude desktop app](https://claude.com/download)** and sign in with an account that has access to Claude Code.
 2. **Download Tutor.** Open the app's **Code** tab (any folder is fine) and paste this:
@@ -131,6 +131,10 @@ Runs nine suites in Node, no browser: ink logic, timetable block parsing and ses
 - Google Chirp with real audio (the helper is not covered by the test suite).
 - Whether it teaches well. The prompts encode ideas about retrieval practice and hints; I have not measured learning.
 - Windows, Linux and Intel Macs (voice ducking and the desktop app features are macOS-specific).
+
+## About
+
+I built Tutor for my own exam revision. I couldn't find a tool that turned my course materials into interactive tutoring sessions on top of an AI subscription I already had, so I made one, and I use it day to day, mostly for maths. I'm sharing it in case it helps other students, or gets people thinking about how AI can teach rather than just give answers. It is a personal project: feedback and ideas are welcome as GitHub issues. If you also use [claude-uni-workspace](https://github.com/Cassius2584/claude-uni-workspace), my set of Claude Code skills for a uni year, Tutor can attach to it (see above).
 
 ## Licence
 
