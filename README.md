@@ -132,10 +132,6 @@ Runs nine suites in Node, no browser: ink logic, timetable block parsing and ses
 - Whether it teaches well. The prompts encode ideas about retrieval practice and hints; I have not measured learning.
 - Windows, Linux and Intel Macs (voice ducking and the desktop app features are macOS-specific).
 
-## About
-
-I built Tutor for my own exam revision. I couldn't find a tool that turned my course materials into interactive tutoring sessions on top of an AI subscription I already had, so I made one, and I use it day to day, mostly for maths. I'm sharing it in case it helps other students, or gets people thinking about how AI can teach rather than just give answers. It is a personal project: feedback and ideas are welcome as GitHub issues. If you also use [claude-uni-workspace](https://github.com/Cassius2584/claude-uni-workspace), my set of Claude Code skills for a uni year, Tutor can attach to it (see above).
-
 ## Licence
 
 MIT, see [LICENSE](LICENSE). `tutor.html` embeds Rough.js (MIT) and the Shantell Sans font (SIL OFL 1.1) via agent-kit; their notices are in [agent-kit's NOTICE](https://github.com/Cassius2584/agent-kit/blob/main/NOTICE).
