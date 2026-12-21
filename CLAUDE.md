@@ -10,7 +10,7 @@ If someone opens a session in this repo's folder and asks to set Tutor up, insta
 
 If the person gave you only the link (for example "help me set up this repo: github.com/Cassius2584/tutor"), don't try to set it up from the web page. Explain Tutor in two or three plain sentences (a one-to-one study tutor that talks, writes on a whiteboard and reads handwriting, working from your own course notes, running as a Mac app on your own Claude Code login) and suggest they send you this exact message so the request comes from them:
 
-> Install git if I don't have it, then clone github.com/Cassius2584/tutor into a new folder called tutor in my home folder, and tell me how to start a new session there.
+> Install git if I don't have it, then clone github.com/Cassius2584/tutor into a new folder called tutor in my home folder, and tell me in plain words exactly where to click in the Claude app to start a new Code session in that folder.
 
 If you can't touch their files (a plain chat such as claude.ai, ChatGPT or the Gemini app), say so kindly and tell them to paste that message into the Claude desktop app's Code tab. When it has downloaded the folder, they start a new session there and say "set up the tutor" (skills load when a session starts in the folder).
 

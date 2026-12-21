@@ -15,10 +15,10 @@ No terminal and no coding: you do everything by chatting with Claude in the desk
 1. **Install the [Claude desktop app](https://claude.com/download)** and sign in with the account you use for Claude Code.
 2. **Download Tutor.** Open the app's **Code** tab (any folder is fine) and paste this:
 
-   > Install git if I don't have it, then clone github.com/Cassius2584/tutor into a new folder called tutor in my home folder, and tell me how to start a new session there.
+   > Install git if I don't have it, then clone github.com/Cassius2584/tutor into a new folder called tutor in my home folder, and tell me in plain words exactly where to click in the Claude app to start a new Code session in that folder.
 
-   If git is missing, Claude sets it up (on a Mac you click **Install** in Apple's dialog). You don't need a GitHub account.
-3. **Start a new Code session in the `tutor` folder and say "set up the tutor".** Claude guides you from there, one step at a time:
+   If git is missing, Claude sets it up (on a Mac you click **Install** in Apple's dialog and wait a few minutes). Claude may ask permission to download files: say yes. You don't need a GitHub account.
+3. **Start a new Code session in the `tutor` folder and say "set up the tutor".** In the Code tab, start a new session, choose the `tutor` folder in your home folder when it asks which folder to work in, then type `set up the tutor`. Claude guides you from there, one step at a time:
    - checks your Mac is ready and asks what you are studying;
    - helps you get your course materials (slides, notes, handouts, past papers), including from Moodle if your university uses it: you log in yourself, Claude never sees your password;
    - turns them into notes Tutor can read;

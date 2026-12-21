@@ -7,10 +7,10 @@ You don't need a terminal or any coding. This is the same route as the [README's
 1. **Install the [Claude desktop app](https://claude.com/download)** (Mac) and sign in with the account you use for Claude Code.
 2. **Open the Code tab** (any folder is fine) and paste:
 
-   > Install git if I don't have it, then clone github.com/Cassius2584/tutor into a new folder called tutor in my home folder, and tell me how to start a new session there.
+   > Install git if I don't have it, then clone github.com/Cassius2584/tutor into a new folder called tutor in my home folder, and tell me in plain words exactly where to click in the Claude app to start a new Code session in that folder.
 
    Claude checks for git and sets it up if needed (on a Mac, click **Install** in Apple's dialog), then downloads Tutor into `~/tutor`. No GitHub account is needed. It keeps the folder's hidden `.git` directory, which is how you get updates later.
-3. **Start a new Code session in the `tutor` folder.** Claude loads the repo's `first-run` skill when a session starts there, so don't try to continue in the first session. Say **"set up the tutor"** (or just "hello").
+3. **Start a new Code session in the `tutor` folder** (in the Code tab, start a new session and choose the `tutor` folder in your home folder when it asks which folder to work in). Claude loads the repo's `first-run` skill when a session starts there, so don't try to continue in the first session. Say **"set up the tutor"** (or just "hello").
 4. **Follow along.** Claude does these in order, skips anything already done and waits where you need to click or approve something:
    - checks your Mac, Claude Code and (optionally) Chrome for voice;
    - asks what you are studying and whether you also use [claude-uni-workspace](https://github.com/Cassius2584/claude-uni-workspace);
