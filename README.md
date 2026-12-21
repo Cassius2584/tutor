@@ -12,7 +12,7 @@ It is one HTML file (`tutor.html`) that runs as a Claude artifact app on a Mac, 
 
 No terminal and no coding: you do everything by chatting with Claude in the desktop app. It takes about 15 minutes, plus a few minutes per course to turn your notes into something Tutor can read. Tutor needs a Mac; an iPad is optional.
 
-1. **Install the [Claude desktop app](https://claude.com/download)** and sign in with the account you use for Claude Code.
+1. **Install the [Claude desktop app](https://claude.com/download)** and sign in with an account that has access to Claude Code.
 2. **Download Tutor.** Open the app's **Code** tab (any folder is fine) and paste this:
 
    > Install git if I don't have it, then clone github.com/Cassius2584/tutor into a new folder called tutor in my home folder, and tell me in plain words exactly where to click in the Claude app to start a new Code session in that folder.

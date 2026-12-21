@@ -66,7 +66,7 @@ Tutor reads Markdown files; it does not read PDFs or slides itself. Make one stu
 
 Every folder and file is optional; a missing one only switches that feature off. The layout is configurable (`studyLayout` in a pack, see [packs/README.md](../packs/README.md)).
 
-Open Claude Code in the study folder and paste this, with your own paths and module:
+Open Claude Code and paste this, with your own paths and module (the guided route above does this step for you):
 
 ```text
 I use a tutor app that reads Markdown files in this folder. Convert my course materials into notes for it.
@@ -75,7 +75,7 @@ Materials: ~/Downloads/<module-materials> (PDFs, slides, handouts, past papers)
 Module: <CODE> <title>
 
 Create <CODE>-<short-name>/ with:
-- MODULE.md: front matter (kind: module, code, title, credits, assessment), a short description of the course, and a ## Log section.
+- MODULE.md: front matter (kind: module, code, title, credits, assessment; leave out any the materials don't state), a short description of the course, and a ## Log section.
 - chapters/ch<N>-<topic>.md: one note per chapter. Keep every definition, theorem, method and worked example, in the author's order. Do not summarise anything away. Start each note with a "# Ch<N> <title>" heading. Under "##" section headings, give each result a "### Name" heading followed straight away by a card:
   > [!def] Definition 1.1   for definitions
   > [!thm] Theorem 1.2      for theorems, lemmas, propositions

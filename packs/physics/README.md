@@ -13,7 +13,7 @@ What it changes:
 It is not built into `tutor.html`. To use it, put the folder where Tutor can find it and point `packs` at that folder in `~/.config/crew-room/profile.json`, then set the subject:
 
 ```json
-{ "packs": ["~/Code/tutor/packs"], "tutor": { "subject": "physics" } }
+{ "packs": ["~/tutor/packs"], "tutor": { "subject": "physics" } }
 ```
 
 (`packs` may name this repo's `packs` folder, or any folder holding a `physics/` folder.) The base pack, `maths`, is found inside the app. Format and field list: [packs/README.md](../README.md).
