@@ -8,6 +8,28 @@ It is one HTML file (`tutor.html`) that runs as a Claude artifact app on a Mac, 
 
 *Screenshots are frames from a screen recording of a demo session on a sample first-year calculus module (invented notes, no real coursework), except the Results panel, which is from a scripted demo.*
 
+## Quick setup
+
+No terminal and no coding: you do everything by chatting with Claude in the desktop app. It takes about 15 minutes, plus a few minutes per course to turn your notes into something Tutor can read. Tutor needs a Mac; an iPad is optional.
+
+1. **Install the [Claude desktop app](https://claude.com/download)** and sign in with the account you use for Claude Code.
+2. **Download Tutor.** Open the app's **Code** tab (any folder is fine) and paste this:
+
+   > Install git if I don't have it, then clone github.com/Cassius2584/tutor into a new folder called tutor in my home folder, and tell me how to start a new session there.
+
+   If git is missing, Claude sets it up (on a Mac you click **Install** in Apple's dialog). You don't need a GitHub account.
+3. **Start a new Code session in the `tutor` folder and say "set up the tutor".** Claude guides you from there, one step at a time:
+   - checks your Mac is ready and asks what you are studying;
+   - helps you get your course materials (slides, notes, handouts, past papers), including from Moodle if your university uses it: you log in yourself, Claude never sees your password;
+   - turns them into notes Tutor can read;
+   - publishes Tutor as your own private Claude app, then you click once to install it as a Mac app;
+   - writes your settings (name, study folder) for you.
+
+   Interrupted? Say "set up the tutor" again and it carries on where it stopped.
+4. **Open Tutor** from your Applications folder, start a session and pick your course. The iPad as a writing screen and spoken replies are optional extras (see [iPad and Apple Pencil](#ipad-and-apple-pencil) and [Voice](#voice)).
+
+To update later, open a session in the `tutor` folder and say "update Tutor". Prefer to do it by hand, or want to work on the code? See [docs/INSTALL.md](docs/INSTALL.md).
+
 ## How a session works
 
 1. **Start.** Pick a topic folder from your study folder (or a free chat), a session type, and Sonnet or Opus. The maths pack's sessions are: open, learn new results, proofs, derivations, problems, consolidate, recall drill, flashcard quiz, timed paper, marking and weak spots. If you use a timetable, a study block can start the right session type for you.
@@ -79,9 +101,9 @@ Tutor reads a study folder with one folder per module or course: `MODULE.md`, `c
 
 **If you use claude-uni-workspace.** [claude-uni-workspace](https://github.com/Cassius2584/claude-uni-workspace) is my set of Claude Code skills and conventions for a uni year. You can attach Tutor to it in one step: in Tutor's start sheet, choose the workspace folder as your study folder. If `<folder>/timetable/blocks/` exists, Tutor also switches on the timetable adapter (`tutor.timetable: "obsidian-full-calendar"`), so your study blocks appear on the start sheet. Tutor also recognises the workspace layout and reads topics from `projects/`, and says "Linked to your vault" on the start sheet. The workspace has a `setup-tutor` skill ("set up the tutor") that does the whole setup, including converting your materials. The two share **file conventions, not code**: nothing in the workspace calls Tutor, and Tutor calls none of its skills. Several workspace outputs are what Tutor reads (`MODULE.md`, flashcard notes, `practice.md`, Full Calendar study blocks); some of what Tutor needs (a `chapters/` folder, a block-done script) the public workspace does not create. What matches, what needs a small config and what is manual is in [docs/UNI-WORKSPACE.md](docs/UNI-WORKSPACE.md). I have not run the two end to end against a fresh workspace.
 
-## Install
+## Requirements and manual install
 
-Needs a Mac with the Claude desktop app, the [Claude Code](https://claude.com/claude-code) CLI installed and signed in, optionally Chrome (for Claude's experimental voice) and Node 18+ for the tests and build scripts. Full steps are in [docs/INSTALL.md](docs/INSTALL.md), or open Claude Code in a clone of this repo and say "set up the tutor": the repo's `first-run` skill guides you through them. In outline: publish `tutor.html` as your own Claude artifact, install it as a Mac app from the artifact menu (it asks for `full-access`, `menu-bar` and `shortcuts`), have Claude convert your course materials into Markdown in a study folder, create the profile, choose the folder on the first session, optionally turn on a voice (see [Voice](#voice)). Without the Mac app the page still opens but cannot run the tutor: it shows "Mac offline".
+Needs a Mac with the Claude desktop app and the [Claude Code](https://claude.com/claude-code) CLI signed in. Chrome is optional (for Claude's experimental voice), and Node 18+ is only for the tests and build scripts. The [quick setup](#quick-setup) above is the easy route; [docs/INSTALL.md](docs/INSTALL.md) has the manual steps and troubleshooting. In outline: publish `tutor.html` as your own Claude artifact, install it as a Mac app from the artifact menu (it asks for `full-access`, `menu-bar` and `shortcuts`), convert your course materials into Markdown in a study folder, create the profile, choose the folder on the first session, and optionally turn on a voice (see [Voice](#voice)). Without the Mac app the page still opens but cannot run the tutor: it shows "Mac offline".
 
 ## Privacy and safety
 

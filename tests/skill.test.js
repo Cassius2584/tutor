@@ -28,5 +28,15 @@ t("CLAUDE.md links all resolve", links(path.join(root, "CLAUDE.md")), []);
 t("CLAUDE.md names the skill", /first-run/.test(fs.readFileSync(path.join(root, "CLAUDE.md"), "utf8")), true);
 t("skill points at the INSTALL.md conversion section rather than copying the card format", [/INSTALL\.md#4-convert-your-materials-to-markdown/.test(text), /\[!thm\]/.test(text)], [true, false]);
 t("INSTALL.md and README mention the route", [/first-run/.test(fs.readFileSync(path.join(root, "docs", "INSTALL.md"), "utf8")), /first-run|set up Tutor/i.test(fs.readFileSync(path.join(root, "README.md"), "utf8"))], [true, true]);
+// the quick setup is near the top of the README, needs no terminal, and uses the same paste-in message as CLAUDE.md
+const readme = fs.readFileSync(path.join(root, "README.md"), "utf8"), claudeMd = fs.readFileSync(path.join(root, "CLAUDE.md"), "utf8"), install = fs.readFileSync(path.join(root, "docs", "INSTALL.md"), "utf8");
+const MSG = "Install git if I don't have it, then clone github.com/Cassius2584/tutor into a new folder called tutor in my home folder, and tell me how to start a new session there.";
+const quick = (/## Quick setup\n([\s\S]*?)\n## /.exec(readme) || [])[1] || "";
+t("README has Quick setup before How a session works", [readme.indexOf("## Quick setup") > 0, readme.indexOf("## Quick setup") < readme.indexOf("## How a session works")], [true, true]);
+t("README quick setup has no code block or git clone, and uses the paste-in message", [/```/.test(quick), /git clone/.test(quick), quick.includes(MSG)], [false, false, true]);
+t("CLAUDE.md and INSTALL.md use the same paste-in message", [claudeMd.includes(MSG), install.includes(MSG)], [true, true]);
+t("INSTALL.md leads with the easy way, before the manual clone", [install.indexOf("## The easy way") > 0, install.indexOf("## The easy way") < install.indexOf("## 2. Get the code")], [true, true]);
+t("AGENTS.md links resolve", links(path.join(root, "AGENTS.md")), []);
+t("skill tells Claude to assume no terminal and covers updating", [/never used a terminal/.test(text), /## 7\. Updating later/.test(text)], [true, true]);
 console.log(fail ? `${n - fail}/${n} passed, ${fail} failed` : `${n}/${n} passed`);
 process.exit(fail ? 1 : 0);

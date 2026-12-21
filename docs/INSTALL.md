@@ -1,10 +1,33 @@
 # Install
 
-These steps are what the code expects; I have followed them on one Mac only. The route is the same for any subject: get your course materials into Markdown files in one folder, then point Tutor at it.
+## The easy way: set it up by chatting with Claude
 
-The quickest route: open Claude Code in your clone of this repo and say "set up the tutor" or just "hello". The repo's `first-run` skill (`.claude/skills/first-run/`) walks you through the steps below and waits where you need to click something. The numbered steps are the manual route and the reference it follows.
+You don't need a terminal or any coding. This is the same route as the [README's quick setup](../README.md#quick-setup).
 
-If you use [claude-uni-workspace](https://github.com/Cassius2584/claude-uni-workspace), its `setup-tutor` skill does steps 3 to 6 for you: open a Claude Code session in the workspace and say "set up the tutor". See [UNI-WORKSPACE.md](UNI-WORKSPACE.md).
+1. **Install the [Claude desktop app](https://claude.com/download)** (Mac) and sign in with the account you use for Claude Code.
+2. **Open the Code tab** (any folder is fine) and paste:
+
+   > Install git if I don't have it, then clone github.com/Cassius2584/tutor into a new folder called tutor in my home folder, and tell me how to start a new session there.
+
+   Claude checks for git and sets it up if needed (on a Mac, click **Install** in Apple's dialog), then downloads Tutor into `~/tutor`. No GitHub account is needed. It keeps the folder's hidden `.git` directory, which is how you get updates later.
+3. **Start a new Code session in the `tutor` folder.** Claude loads the repo's `first-run` skill when a session starts there, so don't try to continue in the first session. Say **"set up the tutor"** (or just "hello").
+4. **Follow along.** Claude does these in order, skips anything already done and waits where you need to click or approve something:
+   - checks your Mac, Claude Code and (optionally) Chrome for voice;
+   - asks what you are studying and whether you also use [claude-uni-workspace](https://github.com/Cassius2584/claude-uni-workspace);
+   - helps you get your course materials, including from Moodle if your university uses it (you log in; Claude never types or sees your password);
+   - converts them into Markdown notes in a study folder (default `~/study`);
+   - publishes `tutor.html` as your own private Claude artifact, and you click **Install as Mac app** from its menu (it asks for `full-access`, `menu-bar` and `shortcuts`: Claude explains what that means first);
+   - writes `~/.config/crew-room/profile.json` for you, merging into an existing one, never overwriting it;
+   - walks you through your first session.
+
+   Interrupted? Open a new session in `~/tutor` and say "set up the tutor" again.
+5. **Updating.** Open a session in `~/tutor` and say "update Tutor". Claude downloads the latest version and, if you agree, publishes it as a new version of your artifact so the installed app updates.
+
+I have followed the manual route below on one Mac only, and I have not run this guided route end to end with a new user. If you use claude-uni-workspace, its `setup-tutor` skill does the same job from inside the workspace: open a session there and say "set up the tutor" (see [UNI-WORKSPACE.md](UNI-WORKSPACE.md)).
+
+## The manual route and reference
+
+Sections 1 to 9 below are the reference the guided route follows, and the route for anyone who prefers to do it by hand or wants to work on the code. The route is the same for any subject: get your course materials into Markdown files in one folder, then point Tutor at it.
 
 ## 1. Prerequisites
 
