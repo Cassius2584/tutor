@@ -127,7 +127,6 @@ Runs nine suites in Node, no browser: ink logic, timetable block parsing and ses
 - Other iPads and Pencils, iPad Safari, and the points listed under "Not checked" above. The author's own iPad and Pencil in the Claude app are used daily.
 - Any subject other than maths is only lightly covered. The pack mechanism is tested and [`packs/physics/`](packs/physics/README.md) is a small example, but there is no fully written non-maths pack: other subjects get the maths prompts with your changes on top until someone writes one.
 - Anyone else's study folder. The layout was built around one student's Obsidian vault and is configurable, but it is tested only against the shipped defaults. Converting slides and PDFs into the expected Markdown with Claude, as described in the install guide, is a path I have not run end to end with someone else's materials.
-- Claude's voice: real Claude speech and dictation in the voice strip and in the corner window, the fn-fn shortcut (whether Chrome delivers fn to the page), the strip in the Claude desktop app's main window, the rate-limit retry, and whether the corner window keeps working when fully covered.
 - Google Chirp with real audio (the helper is not covered by the test suite).
 - Whether it teaches well. The prompts encode ideas about retrieval practice and hints; I have not measured learning.
 - Windows, Linux and Intel Macs (voice ducking and the desktop app features are macOS-specific).
